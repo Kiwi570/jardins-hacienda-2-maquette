@@ -244,7 +244,8 @@ export function init(root) {
   /* Les soirées se dessinent dans Offres (v7.10.0) ; les autres onglets, dans Site. */
   const corps = (v) => (['evenements', 'soirees'].includes(v) ? $('[data-esp-rendu="carte"] [data-esp-panneau]', root) : ['horaires', 'textes', 'messages', 'photos', 'publication'].includes(v) ? $('[data-esp-rendu="site"] [data-esp-panneau]', root) : $(`[data-esp-rendu="${v}"]`, root));
   function enAttenteTotal() { const a = vDemandes.attente(); return a.tables.length + a.autres.length; }
-  const X = { root, $, $$, e, S, A, D, ctx, etat, agir, dire, corps, ligneResa, rendre, allerVue, viser, feter, enAttenteTotal, plusTard: (f, cle) => plus_tard(f, cle) };
+  const outils = (v) => $(`[data-esp-outils-vue="${v}"]`, root);   /* v7.17.0 : la place des outils d'un écran, dans la ligne de son titre */
+  const X = { root, $, $$, e, S, A, D, ctx, etat, agir, dire, corps, outils, ligneResa, rendre, allerVue, viser, feter, enAttenteTotal, plusTard: (f, cle) => plus_tard(f, cle) };
   const vDemandes = creerDemandes(X);
   /* v7.12.0 : les dossiers de réception (suivi dans Demandes, dossier à onglets, documents). Masqués en mode connecté. */
   const vReceptions = creerReceptions(X);
@@ -477,9 +478,12 @@ export function init(root) {
   function rendreUneFois() {
     viderEcritures();
     contexte = null;
+    for (const o of $$('[data-esp-outils-vue]', root)) if (o.dataset.espOutilsVue === etat.vue) o.innerHTML = '';   /* v7.17.0 : la ligne du titre ne garde pas les outils d'un autre écran */
     ({ jour: rendreJour, demandes: () => { if (etat.commerce && vCommerce.rendre()) return; if (!(etat.dossier && !API && vReceptions.rendreDossier())) vDemandes.rendre(); }, resas: rendreResas, carte: vCarte.rendre, clients: vClients.rendre, site: rendreSite })[etat.vue]();
     marquerNavMobile(); rendreScene();
     { const h = vMise.retourHtml(); zoneRetourMise.innerHTML = h; zoneRetourMise.hidden = !h; }
+    /* v7.17.0 : quand un écran secondaire est ouvert (un dossier, une commande, un bilan : il a son lien de retour et son propre titre), le nom de la rubrique devient un simple repère au-dessus. */
+    for (const v of $$('.esp-vue', root)) v.classList.toggle('est-sous-ecran', !!$('.esp-vue__corps :is(.esp-rec-retour, .esp-retour)', v));
     const n = enAttenteTotal();
     for (const b of $$('[data-esp-badge]', root)) { const on = b.dataset.espBadge === 'demandes' && n > 0; b.hidden = !on; if (on) { b.textContent = n; b.setAttribute('aria-label', `${n} à traiter`); } }
   }
@@ -491,7 +495,7 @@ export function init(root) {
   document.addEventListener('click', (ev) => { const p = $('[data-esp-plusnav]', root); if (p && !p.hidden && !ev.target.closest('[data-esp-plusnav], [data-esp-plusnav-bouton]')) ouvrirPlusNav(false); });
   function marquerNavMobile() {
     const sv = $('[data-esp-service]', root), pl = $('[data-esp-plusnav-bouton]', root); if (!sv || !pl) return;
-    /* v7.16.1 : toute la rubrique Agenda allume « Service » (ses cinq onglets partagent le même rail) ; « Plus » ne s'allume que pour Offres, Clients et Site. */
+    /* v7.16.1, v7.17.0 : toute la rubrique Agenda allume « Agenda » dans la barre du bas (ses cinq onglets partagent le même rail) ; « Plus » ne s'allume que pour Offres, Clients et Site. */
     const service = etat.vue === 'resas', plus = ['carte', 'clients', 'site'].includes(etat.vue);
     if (service) sv.setAttribute('aria-current', 'page'); else sv.removeAttribute('aria-current'); if (plus) pl.setAttribute('aria-current', 'page'); else pl.removeAttribute('aria-current');
   }
@@ -673,9 +677,10 @@ export function init(root) {
   root.addEventListener('click', (ev) => {
     const t = ev.target;
     if (t.closest('[data-esp-plus]')) { ouvrirPlus(panneauPlus.hidden); return; }
+    /* v7.17.0 : au téléphone, « Agenda » (barre du bas) ouvre la rubrique sur le service du moment ; il est traité avant la navigation ordinaire. */
+    if (t.closest('[data-esp-service]')) { const ps = prochainServiceIci(); etat.evEdite = null; if (ps) { etat.jour = ps.date; etat.serviceVu = ps.service; } etat.ongletResas = 'service'; allerVue('resas'); return; }
     const nav = t.closest('[data-esp-vue]'); if (nav) { etat.miseRetour = false; etat.evEdite = null; etat.dossier = null; etat.commerce = null; etat.ecranJour = ''; try { sessionStorage.removeItem('jh-espace-dossier'); } catch { /* rien */ } if (nav.dataset.espVue === 'resas' && nav.closest('[data-esp-plusnav]')) etat.ongletResas = 'agenda'; allerVue(nav.dataset.espVue); return; }
     /* Téléphone : « Service » ouvre le service en cours ou le prochain ; « Plus », les autres rubriques. */
-    if (t.closest('[data-esp-service]')) { const ps = prochainServiceIci(); etat.evEdite = null; if (ps) { etat.jour = ps.date; etat.serviceVu = ps.service; } etat.ongletResas = 'service'; allerVue('resas'); return; }
     if (t.closest('[data-esp-plusnav-bouton]')) { ouvrirPlusNav($('[data-esp-plusnav]', root).hidden); return; }
     if (t.closest('[data-voir-demande], [data-aller], [data-rec-ouvrir], [data-voir-resa]')) etat.commerce = null;
     if (t.closest('[data-bilan-ouvrir]')) { ouvrirPlus(false, false); ouvrirPlusNav(false); }

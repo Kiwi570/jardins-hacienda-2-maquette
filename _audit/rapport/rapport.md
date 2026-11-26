@@ -1,11 +1,11 @@
 # Rapport d’audit
 
-Projet : `jardins-hacienda-2-maquette` · 26/11/2026 03:12:54 · 64 min · 1 page(s) · audit complet ciblé sur /espace (étapes : fichiers, mesures, parcours)
+Projet : `jardins-hacienda-2-maquette` · 26/11/2026 05:55:33 · 64 min · 1 page(s) · audit complet ciblé sur /espace (étapes : fichiers, mesures, parcours)
 
 ## Résumé
 
 - Statut : **tout a tourné, aucun échec**
-- Passe : `20261126-010859-complet-cible-partiel` · version ?v=7
+- Passe : `20261126-035158-complet-cible-partiel` · version ?v=7
 - Échecs : **0**
 - À regarder : **0**
 - Non lancé : **0**
@@ -181,7 +181,9 @@ Chaque passe garde son rapport dans `_audit/passes/` : une relance ciblée ne fa
 | 20261124-203413-complet-cible-partiel | complet | /,/a-emporter,/espace | fichiers, mesures, parcours | 0 | 2 | 0 | complet |
 | 20261125-170243-complet-cible-partiel | complet | /espace | fichiers, mesures, parcours | 1 | 0 | 1 | échecs |
 | 20261125-180911-complet-cible-partiel | complet | /espace | fichiers, mesures, parcours | 0 | 0 | 0 | complet |
-| **20261126-010859-complet-cible-partiel** (celle-ci) | complet | /espace | fichiers, mesures, parcours | 0 | 0 | 0 | complet |
+| 20261126-010859-complet-cible-partiel | complet | /espace | fichiers, mesures, parcours | 0 | 0 | 0 | complet |
+| 20261126-021254-complet-cible-partiel | complet | /,/reserver,/infos-pratiques,/la-carte,/votre-venue | mesures | 0 | 0 | 0 | complet |
+| **20261126-035158-complet-cible-partiel** (celle-ci) | complet | /espace | fichiers, mesures, parcours | 0 | 0 | 0 | complet |
 
 ## Échecs
 
