@@ -56,7 +56,9 @@ test('téléphone : la barre du bas porte les noms de l\'ordinateur ; « Agenda 
   assert.match(PAGE, /\['jour', 'Aujourd\\'hui', 'Aujourd\\'hui',/);
   assert.match(PAGE, /data-esp-service data-esp-vue="resas">[\s\S]{0,120}<span class="esp-court">Agenda<\/span>/);
   assert.match(PAGE, /!\['jour', 'demandes', 'resas'\]\.includes\(id\)/);
-  assert.ok(ESPACE.indexOf("if (t.closest('[data-esp-service]'))") < ESPACE.indexOf("const nav = t.closest('[data-esp-vue]')"), '« Agenda » (barre du bas) est traité avant la navigation ordinaire');
+  const bas = ESPACE.indexOf("if (t.closest('[data-esp-service]') && (etat.vue === 'resas' || !etat.agendaVu))");
+  assert.ok(bas > 0 && bas < ESPACE.indexOf("const nav = t.closest('[data-esp-vue]')"), 'première ouverture ou second appui : le service du moment ; sinon la navigation ordinaire, qui garde le jour et l\'onglet');
+  assert.match(ESPACE, /if \(v === 'resas'\) etat\.agendaVu = true;/);
 });
 
 test('plan de salle : sur un écran étroit, la liste suit le plan quand tout le monde est placé, et n\'est jamais retirée', () => {

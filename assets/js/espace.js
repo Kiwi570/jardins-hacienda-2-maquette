@@ -500,6 +500,7 @@ export function init(root) {
     if (service) sv.setAttribute('aria-current', 'page'); else sv.removeAttribute('aria-current'); if (plus) pl.setAttribute('aria-current', 'page'); else pl.removeAttribute('aria-current');
   }
   function allerVue(v, focus = true) {
+    if (v === 'resas') etat.agendaVu = true;   /* v7.17.0 : la rubrique Agenda a été ouverte dans cette session (voir la barre du bas du téléphone) */
     if (v !== 'jour') etat.ecranJour = '';
     etat.vue = v; try { sessionStorage.setItem('jh-espace-vue', v); } catch { /* rien */ }
     for (const s of $$('.esp-vue', root)) s.hidden = s.dataset.vue !== v;
@@ -677,8 +678,10 @@ export function init(root) {
   root.addEventListener('click', (ev) => {
     const t = ev.target;
     if (t.closest('[data-esp-plus]')) { ouvrirPlus(panneauPlus.hidden); return; }
-    /* v7.17.0 : au téléphone, « Agenda » (barre du bas) ouvre la rubrique sur le service du moment ; il est traité avant la navigation ordinaire. */
-    if (t.closest('[data-esp-service]')) { const ps = prochainServiceIci(); etat.evEdite = null; if (ps) { etat.jour = ps.date; etat.serviceVu = ps.service; } etat.ongletResas = 'service'; allerVue('resas'); return; }
+    /* v7.17.0 : au téléphone, « Agenda » (barre du bas) remplace « Service » et l'entrée « Agenda » de « Plus », sans rien perdre des deux.
+       Première ouverture de la session, ou second appui quand on y est déjà : la rubrique s'ouvre sur le service du moment (l'ancien « Service »).
+       Retour depuis une autre rubrique : on la retrouve où on l'a laissée, jour et onglet compris (l'ancien « Plus, Agenda ») ; c'est alors la navigation ordinaire, juste dessous. */
+    if (t.closest('[data-esp-service]') && (etat.vue === 'resas' || !etat.agendaVu)) { const ps = prochainServiceIci(); etat.evEdite = null; etat.miseRetour = false; etat.dossier = null; etat.commerce = null; etat.ecranJour = ''; if (ps) { etat.jour = ps.date; etat.serviceVu = ps.service; } etat.ongletResas = 'service'; allerVue('resas'); return; }
     const nav = t.closest('[data-esp-vue]'); if (nav) { etat.miseRetour = false; etat.evEdite = null; etat.dossier = null; etat.commerce = null; etat.ecranJour = ''; try { sessionStorage.removeItem('jh-espace-dossier'); } catch { /* rien */ } if (nav.dataset.espVue === 'resas' && nav.closest('[data-esp-plusnav]')) etat.ongletResas = 'agenda'; allerVue(nav.dataset.espVue); return; }
     /* Téléphone : « Service » ouvre le service en cours ou le prochain ; « Plus », les autres rubriques. */
     if (t.closest('[data-esp-plusnav-bouton]')) { ouvrirPlusNav($('[data-esp-plusnav]', root).hidden); return; }
