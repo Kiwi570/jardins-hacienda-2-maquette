@@ -104,6 +104,23 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**L'essentiel d'abord : l'organisation des écrans (v7.17.0)**
+
+L'organisation des écrans de l'espace restaurateur, d'après l'audit de l'expérience du 26 novembre 2026. Aucune règle, aucune donnée, aucun scénario modifié : les nouveaux accès ouvrent les écrans et les actions qui existaient. Les constats métier reçus le même jour sont suivis à part (`suivi-constats-metier.md`) et ne font pas partie de cette version.
+
+- **Aujourd'hui, à l'ordinateur (1280 px et plus) :** le temps fort et les priorités côte à côte, le fil de la journée sous le temps fort. À 1366 × 768, les priorités commencent à 369 px au lieu de 1 222.
+- **Aujourd'hui, écran plus étroit :** « À faire d'abord » en tête, avec la première priorité, sa raison et son bouton (qui actionne celui de la liste). Le temps fort et la liste des priorités restent entiers dessous ; aucun texte n'est raccourci ni masqué.
+- **« Voir comme »** passe dans la ligne du titre. Ordinateur : les quatre rôles et un « ? » pour l'explication. Moins de 1200 px : un bouton « Voir comme · Direction » qui dit le rôle choisi. Une tâche en cours de saisie est conservée quand on change de rôle.
+- **Le temps fort :** trois tuiles (réservations, couverts, tables), les chiffres d'appoint en une ligne chacun.
+- **Dossier de réception :** une bande d'état d'une ligne (Avancement, Espaces, Proposition, Préparation) à la place de quatre cartes ; « Détail » ouvre les précisions et reste ouvert d'un onglet à l'autre. Les onglets du dossier sont dans le premier écran.
+- **Écran secondaire** (dossier, commande, carte, bilan, mise en main) : son titre devient le grand titre ; le nom de la rubrique reste en repère.
+- **Demandes :** trois onglets nommés, toujours visibles : « Demandes reçues », « Préparation et retraits », « Cartes cadeaux émises ». Le filtre choisi est gardé.
+- **Téléphone :** la recherche est un rond dans la barre du haut ; le bouton rouge flottant disparaît. La barre du bas porte les noms de l'ordinateur : « Aujourd'hui », « Demandes », « Agenda », « Plus » ; « Agenda » ouvre la rubrique sur le service du moment et ne figure plus dans « Plus ».
+- **Plan de salle :** au téléphone, quand tout le monde est placé, le plan vient avant la liste des réservations (« Déplacer une réservation ») ; à l'ordinateur, la mention sous une table occupée est lisible.
+- **Dispositions souples :** ligne de titre, raccourcis, bande d'état et onglets passent à la ligne d'eux-mêmes ; sous 360 px, la barre du haut se replie sur deux lignes.
+- **Contrôles :** `organisation-v7170.test.mjs` (9 contrôles) ; les parcours d'audit suivent les nouveaux écrans (premier bloc au téléphone, noms de la barre du bas, rubrique Agenda).
+- **Documents :** `livraison-v7.17.0.md`, `suivi-constats-metier.md`, `captures-v7.17.0/` (quatre planches avant et après) ; le contrôle en ligne de la v7.16.1 est ajouté à `livraison-v7.16.1.md`.
+
 **Cinq correctifs visibles (v7.16.1)**
 
 Les cinq défauts d'affichage relevés par l'audit de l'expérience du 26 novembre 2026 (`_exploitation/audit-experience-v7.16.0.md`). Aucune fonction nouvelle, aucune règle ni donnée modifiée.

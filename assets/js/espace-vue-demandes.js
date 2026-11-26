@@ -57,9 +57,10 @@ export function creerDemandes(X) {
     /* v7.12.0 : le filtre « Réceptions » montre le suivi des dossiers, phase par phase ; les demandes qui n'ont pas encore de dossier y figurent. */
     const suivi = f === 'reception' ? (X.suiviReceptions?.() || '') : '';
     corps('demandes').innerHTML = `
+      ${X.accesCommerce ? X.accesCommerce('demandes') : ''}
       <p class="esp-bonjour">${nb ? `${pluriel(nb, 'demande')} ${nb > 1 ? 'attendent' : 'attend'} une réponse.` : 'Tout a une réponse.'} ${ctx().exemples === false ? 'Les demandes de table du site arrivent ici, sur tous vos appareils. Réception, traiteur, carte cadeau et question ne sont pas encore partagées.' : 'Les cinq formulaires du site arrivent ici : table, réception, traiteur, carte cadeau, question.'}</p>
       <div class="esp-filtres" role="group" aria-label="Filtrer les demandes">${FILTRES.map(([id, nom]) => `<button type="button" class="esp-filtre" data-filtre-demandes="${id}" aria-pressed="${id === f}">${nom}${compte[id] ? `<span class="esp-filtre__n" aria-label="${compte[id]} à traiter">${compte[id]}</span>` : ''}</button>`).join('')}</div>
-      ${suivi}${X.accesCommerce && ['tout', 'traiteur', 'cadeau'].includes(f) ? X.accesCommerce() : ''}
+      ${suivi}
       ${f === 'reception' && ctx().exemples !== false ? '<h3 class="esp-sous">Les demandes reçues</h3>' : '<h3 class="esp-sous">À traiter</h3>'}
       ${tables.length || neuves.length ? `${tables.length ? `<ul class="esp-resas esp-resas--demandes">${tables.map(table).join('')}</ul>` : ''}${neuves.length ? `<ul class="esp-dems">${neuves.map((d) => carte(d)).join('')}</ul>` : ''}`
         : `<p class="esp-vide esp-vide--fete"><span class="esp-vide__sceau" aria-hidden="true"></span><span><b>Tout a une réponse.</b> ${f === 'tout' ? 'Les prochaines demandes faites sur le site arriveront ici.' : 'Rien à traiter dans cette catégorie.'}</span></p>`}

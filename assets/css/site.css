@@ -5842,8 +5842,6 @@ html.js[data-arrivee="intro"]:not(.calme):not(.secours):not(.intro-finie) .bande
 .esp-com-etats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .esp-com-etats li > b:not(.esp-pastille) { font-family: var(--police-titres); font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
 .esp-com-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
-.esp-com-acces { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
-.esp-com-acces .esp-bouton { display: inline-flex; align-items: center; gap: 8px; }
 .esp-com-table { overflow-x: auto; }
 .esp-com-lignes { width: 100%; border-collapse: collapse; font-size: 15px; }
 .esp-com-lignes :is(th, td) { padding: 10px 8px; border-bottom: 1px solid var(--couleur-ligne); text-align: left; vertical-align: top; }
@@ -6143,10 +6141,127 @@ div.esp-com-alerte.esp-carte { display: grid; gap: 4px; }
    ===================================================================================================================== */
 /* Le tableau des réceptions : voir « .esp-rec-phases », plus haut (à cinq colonnes fixes, les dates se coupaient lettre
    par lettre dès 1281 px de large ; à trois colonnes, elles se coupaient encore vers 1000 px). */
-/* Téléphone : le bouton flottant de recherche s'efface quand « Plus » est ouvert (il recouvrait le dernier libellé). */
-.espace:has(.esp-plusnav:not([hidden])) .esp-fab { transform: scale(.6); opacity: 0; pointer-events: none; }
+/* (v7.17.0 : le bouton flottant de recherche n'existe plus ; la recherche est dans la barre du haut, à toute largeur.) */
 /* Site : l'accès à la mise en main tient sur une ligne ; au téléphone, le lien seul, sans son explication. */
 @media (max-width: 760px) {
   .esp-mise__acces { margin: 0 0 4px; padding: 0; border: 0; border-radius: 0; }
   .esp-mise__acces span { display: none; }
 }
+
+/* =====================================================================================================================
+   v7.17.0 · L'essentiel d'abord : l'organisation des écrans de l'espace (aucune règle ni donnée modifiée).
+   ===================================================================================================================== */
+/* --- La ligne du titre d'un écran : le titre, et à sa droite les outils de l'écran. Elle se replie d'elle-même. --- */
+.esp-vue__tete { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 18px; }
+.esp-vue__tete .esp-vue__titre { margin: 0; }
+.esp-vue__outils { margin-left: auto; min-width: 0; }
+.esp-vue__outils:empty { display: none; }
+/* Un écran secondaire est ouvert : le nom de la rubrique devient un repère, le titre de l'écran prend la place. */
+.esp-vue.est-sous-ecran .esp-vue__tete { margin-bottom: 4px; }
+.esp-vue.est-sous-ecran .esp-vue__titre { font-family: var(--police-texte); font-size: 13px; font-weight: 800; letter-spacing: .12em; line-height: 1.5; text-transform: uppercase; color: var(--couleur-texte-doux); }
+.esp-vue.est-sous-ecran .esp-rec-tete__titre { font-size: clamp(1.7rem, 1.4rem + 1.2vw, 2.4rem); }
+/* --- Aujourd'hui : « Voir comme » dans la ligne du titre ; son explication à la demande ; replié, il dit le rôle choisi --- */
+.esp-metier--ordi { flex-wrap: wrap; gap: 6px 10px; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; }
+.esp-metier--ordi .esp-metier__titre { white-space: nowrap; }
+.esp-metier--ordi .esp-metier__bouton { padding: 0 14px; }
+.esp-metier__info { position: relative; }
+.esp-metier__info > summary { list-style: none; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--couleur-ligne); border-radius: 50%; background: var(--esp-carte); color: var(--couleur-texte-doux); font-size: 16px; font-weight: 800; cursor: pointer; }
+.esp-metier__info > summary::-webkit-details-marker { display: none; }
+.esp-metier__info > summary:hover, .esp-metier__info[open] > summary { border-color: var(--couleur-texte); color: var(--couleur-texte); }
+.esp-metier__info > summary:focus-visible, .esp-metier-tel > summary:focus-visible { outline: 3px solid var(--or-fonce); outline-offset: 2px; }
+.esp-metier__info .esp-metier__aide, .esp-metier-tel__panneau { position: absolute; top: calc(100% + 6px); right: 0; z-index: 8; width: min(340px, calc(100vw - 32px)); padding: 12px 14px; border-radius: 16px; border: 1px solid var(--couleur-ligne); background: var(--esp-carte); box-shadow: 0 24px 60px -24px rgba(28, 23, 18, .55); }
+.esp-metier__info .esp-metier__aide { flex: none; font-size: 14px; line-height: 1.45; }
+@media (max-width: 1199px) {
+  .esp-metier--ordi { display: none; }
+  .esp-metier-tel { display: block; position: relative; margin: 0; }
+  .esp-metier-tel > summary { list-style: none; display: inline-grid; grid-template-columns: auto auto; align-items: center; column-gap: 10px; min-height: 44px; padding: 3px 12px 3px 14px; border: 1px dashed color-mix(in oklab, var(--couleur-texte) 30%, transparent); border-radius: 14px; background: var(--esp-carte); font-size: 15px; line-height: 1.2; cursor: pointer; }
+  .esp-metier-tel > summary::-webkit-details-marker { display: none; }
+  .esp-metier-tel__mot { grid-column: 1; grid-row: 1; color: var(--couleur-texte-doux); font-size: 12px; font-weight: 700; }
+  .esp-metier-tel > summary b { grid-column: 1; grid-row: 2; }
+  .esp-metier-tel > summary::after { grid-column: 2; grid-row: 1 / 3; content: "▾"; font-size: 12px; }
+  .esp-metier-tel[open] > summary::after { content: "▴"; }
+  .esp-metier-tel .esp-metier__choix { margin: 0 0 8px; }
+  .esp-metier-tel .esp-metier__aide { margin: 0; color: var(--couleur-texte-doux); font-size: 14px; line-height: 1.45; }
+}
+/* --- Aujourd'hui : le temps fort et les priorités côte à côte ; le fil, s'il suit, sous le temps fort --- */
+/* Le temps fort : trois chiffres principaux en tuiles ; les chiffres d'appoint (demandes pour ce service, grandes tablées,
+   sans table) en une ligne chacun. */
+.esp-acc__service .esp-acc__chiffres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.esp-acc--cuisine .esp-acc__service .esp-acc__chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.esp-acc__service .esp-acc__chiffres li.est-second { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; padding: 6px 12px; border-radius: 12px; }
+.esp-acc__service .esp-acc__chiffres li.est-second b { font-size: 1.25rem; }
+.esp-acc__service .esp-acc__chiffres li.est-second span { font-size: 14px; }
+@media (max-width: 760px) { .esp-acc__service .esp-acc__chiffres li.est-second.est-zero { display: none; } }
+/* À l'ordinateur, la recherche est déjà dans la barre du haut : le raccourci vers l'assistant ferait doublon. */
+@media (min-width: 1000px) { .esp-acc__raccourcis [data-esp-quoi] { display: none; } }
+@media (min-width: 1280px) {
+  .esp-acc > .esp-acc__cote { grid-column: auto; }
+  .esp-acc > .esp-acc__sous { grid-column: 1; }
+  .esp-acc--prio-devant > .esp-acc__sous { grid-column: 2; }
+  .esp-acc--trio { grid-template-rows: auto auto 1fr; }
+  .esp-acc--trio > .esp-acc__priorites.esp-acc__cote { grid-row: span 2; }
+  .esp-acc__cote .esp-acc__chiffres li { padding: 10px 12px; }
+  .esp-acc__cote.esp-acc__service h3 small { display: block; margin: 4px 0 0; }
+  .esp-acc__cote .esp-conseil { grid-template-columns: minmax(0, 1fr); }
+  .esp-acc__cote .esp-conseil__actions { justify-content: flex-start; }
+  /* Dans une demi-largeur, les cartes de demande et les lignes de réservation prennent leur forme étroite. */
+  .esp-acc__cote .esp-dem { grid-template-columns: minmax(0, 1fr); padding-right: 6px; }
+  .esp-acc__cote .esp-dem__tete { grid-template-columns: auto minmax(0, 1fr); }
+  .esp-acc__cote .esp-dem__etat { grid-column: 2; justify-items: start; grid-auto-flow: column; justify-content: start; align-items: center; gap: 8px; }
+  .esp-acc__cote .esp-dem__actions { padding: 0 8px 8px; justify-content: flex-start; }
+  .esp-acc__cote .esp-resa { grid-template-columns: 62px minmax(0, 1fr); }
+  .esp-acc__cote .esp-resa__statut { grid-column: 2; }
+  .esp-acc__cote .esp-resa__actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .esp-acc__cote .esp-resa__actions:empty { display: none; }
+}
+/* « À faire d'abord » : la première priorité et son action, rappelées au-dessus du temps fort quand les deux blocs ne
+   tiennent pas côte à côte. La liste complète reste plus bas, entière. */
+.esp-acc__dabord { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding-block: 14px; background: var(--esp-attente-clair); border-color: color-mix(in oklab, var(--or) 60%, transparent); }
+.esp-acc__dabord p { margin: 0; }
+.esp-acc__dabord-texte { flex: 1 1 260px; min-width: 0; }
+.esp-acc__dabord .esp-acc__sur span { letter-spacing: 0; text-transform: none; font-weight: 700; }
+.esp-acc__dabord .esp-conseil__detail { color: var(--couleur-texte); }
+.esp-acc__dabord-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.esp-acc__dabord-actions .esp-bouton { min-height: 48px; }
+.esp-acc__dabord-actions .esp-lien { min-height: 44px; }
+@media (max-width: 640px) {
+  .esp-acc__dabord-actions { flex: 1 1 100%; }
+  .esp-acc__dabord-actions .esp-bouton { flex: 1 1 auto; justify-content: center; font-size: 16px; }
+}
+/* --- Dossier de réception : l'état en une bande d'une ligne, le détail à la demande --- */
+.esp-rec-bande { margin: 14px 0 10px; border-radius: 16px; border: 1px solid var(--couleur-ligne); background: var(--esp-carte); }
+.esp-rec-bande > summary { list-style: none; display: flex; align-items: center; gap: 6px 14px; min-height: 56px; padding: 8px 14px; border-radius: 16px; cursor: pointer; }
+.esp-rec-bande > summary::-webkit-details-marker { display: none; }
+.esp-rec-bande > summary:focus-visible { outline: 3px solid var(--or-fonce); outline-offset: 2px; }
+.esp-rec-bande__etats { flex: 1 1 0; display: flex; flex-wrap: wrap; gap: 8px 22px; min-width: 0; }
+.esp-rec-bande__etat { display: grid; gap: 3px; align-content: start; justify-items: start; min-width: 0; }
+.esp-rec-bande__etat .esp-pastille { white-space: normal; text-align: left; }
+.esp-rec-bande__plus { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--couleur-texte); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.esp-rec-bande__plus::after { content: "▾"; font-size: 12px; }
+.esp-rec-bande[open] .esp-rec-bande__plus::after { content: "▴"; }
+.esp-rec-bande:not([open]) .esp-rec-bande__fermer, .esp-rec-bande[open] .esp-rec-bande__ouvrir { display: none; }
+.esp-rec-bande__detail { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px 22px; margin: 0; padding: 10px 14px 14px; border-top: 1px solid var(--couleur-ligne); }
+.esp-rec-bande__detail dt { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--couleur-texte-doux); }
+.esp-rec-bande__detail dd { margin: 2px 0 0; }
+/* Disposition souple : les repères passent à la ligne d'eux-mêmes ; sur un petit écran, ils se rangent deux par deux. */
+@media (max-width: 700px) { .esp-rec-bande > summary { flex-wrap: wrap; } .esp-rec-bande__etats { flex: 1 1 100%; gap: 8px 12px; } .esp-rec-bande__etat { flex: 1 1 calc(50% - 6px); } .esp-rec-bande__plus { margin-left: auto; } }
+/* --- Téléphone et tablette : la recherche dans la barre du haut (un rond de 44 px), plus de bouton flottant sur le contenu --- */
+@media (max-width: 999px) {
+  .esp-quoi { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; color: var(--couleur-texte); }
+  .esp-quoi > span:not(.esp-quoi__ico) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .esp-fab { display: none; }
+}
+@media (max-width: 599px) { .esp-sauve { max-width: 96px; } .esp-outils { gap: 6px 8px; } }
+/* Très petit écran : la barre du haut se replie sur deux lignes plutôt que de pousser un bouton hors de l'écran. */
+@media (max-width: 359px) { .espace.est-connecte .esp-tete { flex-wrap: wrap; row-gap: 0; } .espace.est-connecte .esp-outils { flex: 1 1 100%; justify-content: flex-end; } .esp-sauve { max-width: none; } }
+/* --- Plan de salle : la mention sous une table occupée se lit sur le fond clair du plan (elle héritait du blanc de la table) --- */
+@media (min-width: 761px) { .esp-table.est-t-occupee .esp-table__qui { padding: 0 7px; border-radius: 999px; background: var(--esp-vert-clair); color: var(--couleur-texte); } }
+.esp-salle__apres { margin: 16px 0 8px; font-family: var(--police-titres); font-size: 1.12rem; font-weight: 600; }
+/* --- Demandes : ses trois écrans en onglets nommés (disposition souple : ils passent à la ligne s'il le faut) --- */
+.esp-rail { display: flex; flex-wrap: wrap; gap: 4px; width: fit-content; max-width: 100%; margin: 0 0 16px; padding: 4px; border-radius: 26px; background: var(--couleur-surface); }
+.esp-rail__onglet { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: var(--couleur-texte); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.esp-rail__onglet:hover { background: color-mix(in oklab, var(--couleur-texte) 8%, transparent); }
+.esp-rail__onglet[aria-current] { background: var(--couleur-texte); color: var(--couleur-fond); }
+.esp-rail__onglet:focus-visible { outline: 3px solid var(--or-fonce); outline-offset: 2px; }
+:is([data-com-preparation], [data-com-cartes]) > .esp-rec-tete .esp-rec-tete__titre { font-size: clamp(1.3rem, 1.1rem + .6vw, 1.6rem); }
+@media (max-width: 640px) { .esp-rail { width: auto; border-radius: 20px; } .esp-rail__onglet { flex: 1 1 auto; justify-content: center; gap: 6px; padding: 0 8px; border-radius: 16px; font-size: 14px; } }

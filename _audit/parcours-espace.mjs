@@ -67,7 +67,10 @@ export default async function ({ contexte, attendrePret, attendre, BASE, R, T })
   /* v7.10.0 : au téléphone, Agenda, Offres, Clients et Site sont derrière « Plus » ; « Site, Soirées » mène à Offres. */
   const aller = async (page, vue) => { const [v, onglet] = vue.split(':'), lien = page.locator(`[data-esp-vue="${v}"]:visible`).first();
     if (!(await lien.count())) { await page.locator('[data-esp-plusnav-bouton]').click(); await attendre(250); }
+    /* v7.17.0 : au téléphone, « Agenda » (barre du bas) ouvre la rubrique sur le service du moment ; un parcours qui demande la rubrique sans onglet attend le calendrier, comme à l'ordinateur. */
+    const parLeBas = v === 'resas' && !onglet && !!(await page.locator('[data-esp-service]:visible').count());
     await page.locator(`[data-esp-vue="${v}"]:visible`).first().click(); await attendre(400);
+    if (parLeBas) { await page.locator('[role="tab"][data-onglets-resas][data-onglet="agenda"]:visible').first().click(); await attendre(350); }
     if (onglet) { await page.locator(`[role="tab"][data-onglet="${onglet}"]:visible`).first().click(); await attendre(350); } };
 
   /* ---------- 1. Réserver sur le site, puis confirmer dans l'espace ---------- */
@@ -139,7 +142,7 @@ export default async function ({ contexte, attendrePret, attendre, BASE, R, T })
     const { ctx, page, erreurs } = await contexte({ taille });
     try {
       await entrer(page);
-      const ouvrir = async () => { if (tel) await page.locator('.esp-fab').click(); else await page.keyboard.press('Control+k'); await attendre(350); };
+      const ouvrir = async () => { if (tel) await page.locator('.esp-quoi').click(); else await page.keyboard.press('Control+k'); await attendre(350); };
       const memoire = () => page.evaluate(() => JSON.parse(localStorage.getItem('jh-espace:v1') || '{}'));
       const ecrire = async (t) => { await page.locator('#barre-champ').fill(t); await attendre(250); };
       await ouvrir();
@@ -298,7 +301,7 @@ export default async function ({ contexte, attendrePret, attendre, BASE, R, T })
       await page.reload({ waitUntil: 'load' }); await attendrePret(page); await attendre(300);
       if (await page.locator('.carte-resto__plat.est-epuise').count()) R.echec('espace : carte', 'un plat épuisé un autre jour reste indiqué épuisé sur le site', { page: '/la-carte', taille: taille.nom });
       /* La barre : « épuisé : foie gras ». */
-      await entrer(page); await page.locator('.esp-fab').click(); await attendre(350);
+      await entrer(page); await page.locator('.esp-quoi').click(); await attendre(350);
       await page.locator('#barre-champ').fill('épuisé : foie gras'); await attendre(250); await page.keyboard.press('Enter'); await attendre(500);
       const apres = await page.evaluate(() => ({ ep: Object.keys(JSON.parse(localStorage.getItem('jh-espace:v1') || '{}').carte?.epuises || {}).filter((k) => k === 'entrees/foie-gras-de-canard-maison').length, vue: !document.querySelector('[data-vue="carte"]').hidden }));
       if (!apres.ep || !apres.vue) R.echec('espace : carte', `« épuisé : foie gras » dans la barre : enregistré ${apres.ep}, rubrique Carte ouverte ${apres.vue}`, lieu);
@@ -682,7 +685,8 @@ export default async function ({ contexte, attendrePret, attendre, BASE, R, T })
       await entrer(page);
       /* La navigation : six rubriques sur ordinateur ; quatre entrées au téléphone, les autres dans « Plus ». */
       const nav = await page.evaluate(() => [...document.querySelectorAll('.esp-nav__liste > li')].filter((li) => li.offsetParent).map((li) => li.innerText.replace(/\s+/g, ' ').trim().replace(/ \d+$/, '')));
-      const attendu = tel ? ['Jour', 'Demandes', 'Service', 'Plus'] : ['Aujourd\'hui', 'Demandes', 'Agenda', 'Offres', 'Clients', 'Site'];
+      const attendu = tel ? ['Aujourd\'hui', 'Demandes', 'Agenda', 'Plus'] :   /* v7.17.0 : les noms de l'ordinateur */
+        ['Aujourd\'hui', 'Demandes', 'Agenda', 'Offres', 'Clients', 'Site'];
       if (nav.join('|') !== attendu.join('|')) R.echec(`${ou} : navigation`, `rubriques visibles « ${nav.join(' · ')} », attendu « ${attendu.join(' · ')} »`, lieu);
       for (const v of ['demandes', 'resas', 'carte', 'clients', 'site', 'jour']) { await aller(page, v); if (await vueOuverte() !== v || !(await texte(`[data-esp-rendu="${v}"]`))) R.echec(`${ou} : navigation`, `la rubrique « ${v} » ne s'ouvre pas ou est vide`, lieu); }
       /* Aujourd'hui : les quatre zones, et des compteurs qui correspondent aux listes. */
@@ -779,7 +783,7 @@ export default async function ({ contexte, attendrePret, attendre, BASE, R, T })
       if (renvoi.vue !== 'carte' || renvoi.onglet !== 'soirees') R.echec(`${ou} : Site → Offres`, `« Soirées » dans Site ouvre ${renvoi.vue}/${renvoi.onglet}`, lieu);
       /* Les vues métier : un aperçu qui change la mise en avant, pas les données. */
       await aller(page, 'jour');
-      for (const [v, absent] of [['cuisine', 't-attente'], ['salle', 't-attente'], ['accueil', null], ['direction', null]]) { if (tel && !(await page.locator('[data-metier-tel]').evaluate((d) => d.open))) { await page.locator('[data-metier-tel] > summary').click(); await attendre(150); } await page.locator(`[data-vue-metier="${v}"]:visible`).click(); await attendre(300);
+      for (const [v, absent] of [['cuisine', 't-attente'], ['salle', 't-attente'], ['accueil', null], ['direction', null]]) { if ((await page.locator('[data-metier-tel]').evaluate((d) => !!d.offsetParent && !d.open))) { await page.locator('[data-metier-tel] > summary').click(); await attendre(150); } await page.locator(`[data-vue-metier="${v}"]:visible`).click(); await attendre(300);
         const vu = await page.evaluate((a) => ({ presse: [...document.querySelectorAll('[data-vue-metier][aria-pressed="true"]')].find((b) => b.offsetParent)?.dataset.vueMetier || document.querySelector('[data-vue-metier][aria-pressed="true"]')?.dataset.vueMetier, la: a ? !!document.getElementById(a) : false, service: !!document.getElementById('t-prochain') }), absent);
         if (vu.presse !== v || vu.la || !vu.service) R.echec(`${ou} : vues métier`, `« ${v} » : ${JSON.stringify(vu)}`, lieu); }
       const large = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (large > 1) R.echec(`${ou} : débordement`, `Aujourd'hui dépasse de ${large} px`, lieu);
@@ -879,9 +883,12 @@ export default async function ({ contexte, attendrePret, attendre, BASE, R, T })
 
       /* ===== Scénario 3 : le service, avec et sans réservation ===== */
       await page.evaluate(() => { localStorage.clear(); sessionStorage.removeItem('jh-espace-vue'); }); await page.clock.setFixedTime(a('20:05')); await entrer(page); await aller(page, 'jour');
-      if (tel) { const h = await page.evaluate(() => { const d = document.querySelector('[data-metier-tel] > summary'), o = document.querySelector('.esp-metier--ordi'); return { h: d?.getBoundingClientRect().height || 0, ordi: !!o?.offsetParent, haut: document.querySelector('[data-prochain]')?.getBoundingClientRect().top + scrollY }; });
+      if (tel) { const h = await page.evaluate(() => { const d = document.querySelector('[data-metier-tel] > summary'), o = document.querySelector('.esp-metier--ordi'); return { h: d?.getBoundingClientRect().height || 0, ordi: !!o?.offsetParent, haut: (document.querySelector('.esp-acc__dabord') || document.querySelector('[data-prochain]'))?.getBoundingClientRect().top + scrollY, service: document.querySelector('[data-prochain]')?.getBoundingClientRect().top + scrollY, ecran: innerHeight, dabord: !!document.querySelector('.esp-acc__dabord'), bouton: document.querySelector('[data-dabord-faire]')?.getBoundingClientRect().bottom + scrollY || 0 }; });
         if (!h.h || h.h > 60 || h.ordi) R.echec(`${ou} : téléphone`, `le choix de la vue doit tenir sur une ligne (${Math.round(h.h)} px, bloc complet ${h.ordi ? 'visible' : 'masqué'})`, lieu);
-        if (h.haut > 420) R.echec(`${ou} : téléphone`, `le service commence à ${Math.round(h.haut)} px du haut de la page`, lieu); }
+        /* v7.17.0 : le premier bloc est « À faire d'abord » (la première priorité et son action) quand il y a une priorité, sinon le service ; le service commence dans le premier écran. */
+        if (h.haut > 420) R.echec(`${ou} : téléphone`, `le premier bloc (« À faire d'abord » ou le service) commence à ${Math.round(h.haut)} px du haut de la page`, lieu);
+        if (h.dabord && h.bouton > h.ecran - 70) R.echec(`${ou} : téléphone`, `l'action de la première priorité finit à ${Math.round(h.bouton)} px : elle n'est pas dans le premier écran (${h.ecran} px, barre du bas comprise)`, lieu);
+        if (h.service > h.ecran - 150) R.echec(`${ou} : téléphone`, `le service commence à ${Math.round(h.service)} px : il n'est pas dans le premier écran (${h.ecran} px)`, lieu); }
       for (const mot of ['réservation', 'couverts attendus', 'sans table']) if (!(await texte('[data-prochain] .esp-acc__chiffres')).includes(mot)) R.echec(`${ou} : Aujourd'hui`, `le libellé « ${mot} » manque dans le service`, lieu);
       if (!/toutes activités confondues/.test(await texte('.esp-bonjour'))) R.echec(`${ou} : Aujourd'hui`, 'le total des demandes ne précise pas « toutes activités confondues »', lieu);
       await onglet('service');
@@ -2288,14 +2295,14 @@ export default async function ({ contexte, attendrePret, attendre, BASE, R, T })
       await aller(page, 'demandes'); await ouvrirCmd('sc7-nadia'); await page.locator('[data-cmd-avancer="validee"]').click(); await attendre(600); await aller(page, 'jour');
       faux('priorité résolue', (await page.locator('[data-conseil="demandes-attente"]').count()) === 0 && (await etat('commande')).commerce.commandes['sc7-nadia'].etat === 'validee', 'la demande décidée, la priorité devrait disparaître');
       /* Les vues métiers : mêmes données, autres raccourcis et autre ordre ; le briefing suit la vue. */
-      const vues = {}; for (const v of ['direction', 'accueil', 'salle', 'cuisine']) { if (tel && !(await page.locator('[data-metier-tel]').evaluate((d) => d.open))) { await page.locator('[data-metier-tel] > summary').click(); await attendre(150); } await page.locator(`[data-vue-metier="${v}"]:visible`).click(); await attendre(300);
+      const vues = {}; for (const v of ['direction', 'accueil', 'salle', 'cuisine']) { if ((await page.locator('[data-metier-tel]').evaluate((d) => !!d.offsetParent && !d.open))) { await page.locator('[data-metier-tel] > summary').click(); await attendre(150); } await page.locator(`[data-vue-metier="${v}"]:visible`).click(); await attendre(300);
         vues[v] = await page.evaluate(() => ({ raccourcis: [...document.querySelectorAll('[data-raccourcis] button')].map((b) => b.textContent.trim().replace(/\s+\d+$/, '')).join(' | '), blocs: [...document.querySelectorAll('.esp-acc > :not([data-raccourcis])')].map((x) => x.querySelector('h3')?.id || x.dataset.comAuj !== undefined && 'commerce' || '').join(','), couverts: document.querySelector('.esp-acc__chiffres li b')?.textContent })); await debordement(page, `Aujourd'hui, vue ${v}`); }
       faux('vues métiers', new Set(Object.values(vues).map((x) => x.raccourcis)).size === 4 && /bilan/.test(vues.direction.raccourcis) && /Préparation et retraits/.test(vues.cuisine.raccourcis) && /Ouvrir la salle/.test(vues.salle.raccourcis) && /Ouvrir les demandes/.test(vues.accueil.raccourcis) && new Set(Object.values(vues).map((x) => x.couverts)).size === 1 && vues.accueil.blocs.startsWith('t-priorites') && vues.cuisine.blocs.startsWith('t-prochain'), `chaque vue devrait avoir ses raccourcis et son ordre, sur les mêmes chiffres : ${JSON.stringify(vues).slice(0, 440)}`);
       await page.locator('[data-raccourcis="cuisine"] [data-briefing]').click(); await attendre(450);
       const brief = await page.evaluate(() => ({ vue: document.querySelector('[data-brief-vue]')?.dataset.briefVue, blocs: [...document.querySelectorAll('.esp-brief__bloc h3')].map((h) => h.textContent.trim().slice(0, 30)), imprimer: !!document.querySelector('[data-brief-imprimer]') }));
       faux('briefing par vue', brief.vue === 'cuisine' && /^Occasions, allergies/.test(brief.blocs[0]) && brief.blocs.some((b) => /^Préparations et retraits/.test(b)) && brief.imprimer, `le briefing de la vue Cuisine : ${JSON.stringify(brief)}`); await debordement(page, 'le briefing');
       await page.keyboard.press('Escape'); await attendre(250);
-      if (tel && !(await page.locator('[data-metier-tel]').evaluate((d) => d.open))) { await page.locator('[data-metier-tel] > summary').click(); await attendre(150); } await page.locator('[data-vue-metier="direction"]:visible').click(); await attendre(300);
+      if ((await page.locator('[data-metier-tel]').evaluate((d) => !!d.offsetParent && !d.open))) { await page.locator('[data-metier-tel] > summary').click(); await attendre(150); } await page.locator('[data-vue-metier="direction"]:visible').click(); await attendre(300);
 
       /* ===== D. L'assistant ===== */
       let r = await barre('montre les commandes à retirer samedi');
@@ -2346,7 +2353,7 @@ export default async function ({ contexte, attendrePret, attendre, BASE, R, T })
         faux('visite : lanceur', /Commencer la visite/.test(await texte('[data-visite-carte]')) && (await page.locator('[data-demo-choisir]').count()) === 8, `le lanceur devrait proposer la visite et garder les huit démonstrations : « ${(await texte('[data-visite-carte]')).slice(0, 160)} »`); await page.locator('[data-visite-aller="0"]').click(); }
       await page.waitForURL(/demo=service/, { timeout: 8000 }); await attendrePret(page); await attendre(1300);
       const etape = async () => ({ n: await page.locator('[data-visite]').getAttribute('data-visite').catch(() => ''), sc: await page.locator('[data-esp-scene]').getAttribute('data-scenario'), titre: await texte('[data-visite-titre]'), vue: await page.locator('.esp-vue:not([hidden])').getAttribute('data-vue') });
-      let ev = await etape(); faux('visite : étape 1', ev.n === '1' && ev.sc === 'service' && ev.vue === 'jour' && /temps fort en cours/i.test(await texte('.esp-acc__service')) && /Voir comme/.test(await texte(tel ? '[data-metier-tel] summary' : '#t-metier')), `étape 1 : ${JSON.stringify(ev)}`); await debordement(page, 'la visite guidée, étape 1');
+      let ev = await etape(); faux('visite : étape 1', ev.n === '1' && ev.sc === 'service' && ev.vue === 'jour' && /temps fort en cours/i.test(await texte('.esp-acc__service')) && /Voir comme/.test(await texte('[data-esp-outils-vue="jour"]')), `étape 1 : ${JSON.stringify(ev)}`); await debordement(page, 'la visite guidée, étape 1');
       await page.locator('[data-visite-aller="1"]').focus(); await page.keyboard.press('Enter'); await attendre(600); ev = await etape(); faux('visite : étape 2', ev.n === '2' && ev.sc === 'service' && (await page.locator('[data-briefing]:visible').count()) >= 1, `étape 2 : ${JSON.stringify(ev)}`);
       await page.locator('[data-visite-aller="2"]').click(); await page.waitForURL(/demo=commande/, { timeout: 8000 }); await attendrePret(page); await attendre(1300); ev = await etape();
       faux('visite : étape 3', ev.n === '3' && ev.sc === 'commande' && ev.vue === 'jour' && /2 déc/.test(await texte('[data-scene-heure]')) && /déjà accomplie/.test(await texte('[data-visite-reserve]')) && (await etat('commande')).commerce.commandes['sc7-nadia']?.etat === 'validee', `étape 3 : la démonstration 7 devrait être reprise telle quelle (déjà jouée, et c'est dit) : ${JSON.stringify(ev)}`);

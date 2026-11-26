@@ -42,7 +42,7 @@ async function connecter(p, role) {
   return p.evaluate(() => document.documentElement.classList.contains('esp-dedans'));
 }
 /* v7.10.0 : au téléphone, Agenda, Offres, Clients et Site sont derrière « Plus ». */
-const vue = async (p, v) => { if (!(await p.locator(`[data-esp-vue="${v}"]:visible`).count())) { await p.locator('[data-esp-plusnav-bouton]').click(); await attendre(250); } await p.locator(`[data-esp-vue="${v}"]:visible`).first().click(); await attendre(500); };
+const vue = async (p, v) => { if (!(await p.locator(`[data-esp-vue="${v}"]:visible`).count())) { await p.locator('[data-esp-plusnav-bouton]').click(); await attendre(250); } const parLeBas = v === 'resas' && !!(await p.locator('[data-esp-service]:visible').count()); await p.locator(`[data-esp-vue="${v}"]:visible`).first().click(); await attendre(500); if (parLeBas) { await p.locator('[role="tab"][data-onglets-resas][data-onglet="agenda"]:visible').first().click(); await attendre(350); } };
 /** L'onglet Service du vendredi soir, dans Réservations. */
 async function serviceDuVendredi(p) {
   await vue(p, 'resas'); await p.locator('[role="tab"][data-onglets-resas][data-onglet="agenda"]').click(); await attendre(300);

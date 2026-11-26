@@ -48,7 +48,7 @@ const TEXTES = [
 /* Les rubriques : identifiant, nom, nom court (barre du bas, sur téléphone), icône. v7.7.2 : cinq rubriques ; « Site » regroupe
    en onglets les soirées, l'annonce et les horaires, les textes, les messages et les photos (dessinés par espace.js). */
 const VUES = [
-  ['jour', 'Aujourd\'hui', 'Jour', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>'],
+  ['jour', 'Aujourd\'hui', 'Aujourd\'hui', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>'],
   ['demandes', 'Demandes', 'Demandes', '<svg viewBox="0 0 24 24"><path d="M4 13.5V6.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7M4 13.5h4.5l1.2 2.5h4.6l1.2-2.5H20M4 13.5v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>'],
   ['resas', 'Agenda', 'Agenda', '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.6h17M8 3v4M16 3v4M8 13.5h2M14 13.5h2M8 17h2"/></svg>'],
   ['carte', 'Offres', 'Offres', '<svg viewBox="0 0 24 24"><path d="M6 3.5h9.5L19 7v13.5H6zM15 3.5V7.5h4M9 11.5h6.5M9 14.8h6.5M9 18h4"/></svg>'],
@@ -56,7 +56,6 @@ const VUES = [
   ['site', 'Site', 'Site', '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 9h17M6.5 7h.1M9 7h.1M7 13h6M7 16h10"/></svg>'],
 ];
 const ICO_LOUPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
-const ICO_SERVICE = '<svg viewBox="0 0 24 24"><path d="M4 17.5h16M5.5 17.5a6.5 6.5 0 0 1 13 0M12 8V6M10 6h4M3 20.5h18"/></svg>';
 const ICO_BILAN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15M7.5 16.5v-5M12 16.5v-9M16.5 16.5v-6.5"/></svg>';
 const ICO_REGLAGES = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>';
 const ICO_PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
@@ -132,21 +131,20 @@ export default (c) => {
       <nav class="esp-nav" aria-label="Rubriques de l'espace">
         <ul class="esp-nav__liste">
           ${VUES.map(([id, nom, court, ico], i) => html`<li${['jour', 'demandes'].includes(id) ? '' : brut(' class="esp-nav__ordi"')}><button type="button" class="esp-nav__lien" data-esp-vue="${id}"${i === 0 ? brut(' aria-current="page"') : ''}><span class="esp-ico" aria-hidden="true">${brut(ico)}</span><span class="esp-long">${nom}</span><span class="esp-court">${court}</span><span class="esp-nav__badge" data-esp-badge="${id}" hidden></span></button></li>`)}
-          <li class="esp-nav__tel"><button type="button" class="esp-nav__lien" data-esp-service><span class="esp-ico" aria-hidden="true">${brut(ICO_SERVICE)}</span><span class="esp-court">Service</span></button></li>
+          <li class="esp-nav__tel"><button type="button" class="esp-nav__lien" data-esp-service data-esp-vue="resas"><span class="esp-ico" aria-hidden="true">${brut(VUES[2][3])}</span><span class="esp-court">Agenda</span></button></li>
           <li class="esp-nav__tel"><button type="button" class="esp-nav__lien" data-esp-plusnav-bouton aria-expanded="false" aria-controls="esp-plusnav"><span class="esp-ico" aria-hidden="true">${brut(ICO_PLUS)}</span><span class="esp-court">Plus</span></button></li>
         </ul>
         <div class="esp-plusnav" id="esp-plusnav" data-esp-plusnav hidden>
           <p class="esp-plusnav__titre">Les autres rubriques</p>
-          <ul>${VUES.filter(([id]) => !['jour', 'demandes'].includes(id)).map(([id, nom, , ico]) => html`<li><button type="button" class="esp-plusnav__lien" data-esp-vue="${id}"><span class="esp-ico" aria-hidden="true">${brut(ico)}</span>${nom}</button></li>`)}
+          <ul>${VUES.filter(([id]) => !['jour', 'demandes', 'resas'].includes(id)).map(([id, nom, , ico]) => html`<li><button type="button" class="esp-plusnav__lien" data-esp-vue="${id}"><span class="esp-ico" aria-hidden="true">${brut(ico)}</span>${nom}</button></li>`)}
             <li><button type="button" class="esp-plusnav__lien esp-plusnav__lien--raccourci" data-aller="carte" data-onglet-carte="carte"><span class="esp-ico" aria-hidden="true">${brut(VUES[3][3])}</span>Modifier la carte</button></li>
             <li><button type="button" class="esp-plusnav__lien esp-plusnav__lien--raccourci" data-bilan-ouvrir="semaine"><span class="esp-ico" aria-hidden="true">${brut(ICO_BILAN)}</span>Bilans</button></li>
             <li><button type="button" class="esp-plusnav__lien esp-plusnav__lien--raccourci" data-mise-ouvrir><span class="esp-ico" aria-hidden="true">${brut(ICO_REGLAGES)}</span>Préparer l'outil pour votre restaurant</button></li></ul>
         </div>
       </nav>
-      <button type="button" class="esp-fab" data-esp-quoi aria-label="Que voulez-vous faire ?"><span aria-hidden="true">${brut(ICO_LOUPE)}</span></button>
       <div class="esp-vues">
         ${VUES.map(([id, nom], i) => html`<section class="esp-vue" data-vue="${id}" aria-labelledby="vue-${id}"${i ? brut(' hidden') : ''}>
-          <h2 class="esp-vue__titre" id="vue-${id}" tabindex="-1">${nom}</h2>
+          <div class="esp-vue__tete"><h2 class="esp-vue__titre" id="vue-${id}" tabindex="-1">${nom}</h2><div class="esp-vue__outils" data-esp-outils-vue="${id}"></div></div>
           <div class="esp-vue__corps" data-esp-rendu="${id}"></div>
         </section>`)}
       </div>

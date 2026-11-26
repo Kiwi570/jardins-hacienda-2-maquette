@@ -27,12 +27,12 @@ test('tableau des réceptions : plus de cinq colonnes fixes, une colonne garde a
   assert.doesNotMatch(CSS, /\.esp-rec-phases \{ grid-template-columns: repeat\((3|5)/, 'aucune autre règle ne refixe le nombre de colonnes');
 });
 
-test('téléphone : le bouton flottant de recherche s\'efface quand « Plus » est ouvert', () => {
-  const r = regle('.espace:has(.esp-plusnav:not([hidden])) .esp-fab');
-  assert.ok(r.includes('opacity: 0') && r.includes('pointer-events: none'));
+test('téléphone : plus de bouton flottant de recherche (v7.17.0 : la recherche est dans la barre du haut)', () => {
+  assert.doesNotMatch(PAGE, /class="esp-fab"/, 'le bouton flottant ne recouvre plus le contenu ni le menu « Plus »');
+  assert.match(CSS, /@media \(max-width: 999px\) \{\s*\.esp-quoi \{ display: inline-grid;/, 'la recherche reste accessible dans la barre du haut');
 });
 
-test('téléphone : toute la rubrique Agenda allume « Service », « Plus » ne s\'allume que pour Offres, Clients et Site', () => {
+test('téléphone : toute la rubrique Agenda allume son entrée de la barre du bas, « Plus » ne s\'allume que pour Offres, Clients et Site', () => {
   const i = ESPACE.indexOf('function marquerNavMobile()'), corps = ESPACE.slice(i, ESPACE.indexOf('\n  }', i));
   assert.match(corps, /const service = etat\.vue === 'resas', plus = \['carte', 'clients', 'site'\]\.includes\(etat\.vue\);/);
   assert.doesNotMatch(corps, /ongletResas/, 'l\'onglet ouvert ne change plus l\'entrée allumée');

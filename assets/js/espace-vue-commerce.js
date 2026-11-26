@@ -260,7 +260,7 @@ export function creerCommerce(X) {
     const k = C(), jours = joursEngages(), jour = k.jour === 'tous' ? '' : (jours.includes(k.jour) ? k.jour : jours.includes(A.iso) ? A.iso : jours.find((j) => j >= A.iso) || jours[0] || ''), moment = ['midi', 'soir'].includes(k.moment) ? k.moment : '';
     const p = preparation(S(), { jour, moment }); k.feuille = feuillePreparation(p, jour, moment);
     X.demoVu?.('cmd-preparation');
-    X.corps('demandes').innerHTML = typo(`<div class="esp-rec-dossier esp-com" data-com-preparation>${retour('liste', 'Toutes les demandes')}
+    X.corps('demandes').innerHTML = typo(`<div class="esp-rec-dossier esp-com" data-com-preparation>${acces('preparation')}
       <header class="esp-rec-tete"><h3 class="esp-rec-tete__titre" id="com-titre" tabindex="-1">Préparation et retraits</h3><p class="esp-rec-tete__sous">À partir des commandes validées. Une commande ne prend aucun couvert au restaurant.</p></header>
       ${p.aVerifier.length ? `<div class="esp-com-alerte" data-prep-a-verifier><p><b>Production historique à vérifier.</b> ${p.aVerifier.length > 1 ? 'Ces commandes ont été corrigées' : 'Cette commande a été corrigée'} après le début de la préparation, avant que la production soit gardée à part : les quantités engagées sont celles encore connues. Les capacités des produits concernés sont à confirmer.</p><p class="esp-com-actions">${p.aVerifier.map((x) => `<button type="button" class="esp-bouton" data-com-ouvrir="commande" data-com-id="${e(x.id)}" data-com-depuis="preparation">Vérifier ${e(x.ref)}</button>`).join('')}</p></div>` : ''}
       <div class="esp-barre"><p class="esp-filtres" role="group" aria-label="Jour du retrait">${[['tous', 'Tous les jours'], ...jours.map((j) => [j, `${maj(fmt(j, { weekday: 'short', day: 'numeric', month: 'short' }))}${j === A.iso ? ' (aujourd\'hui)' : ''}`])].map(([v, nom]) => `<button type="button" class="esp-filtre" aria-pressed="${(v === 'tous' && !jour) || v === jour}" data-prep-jour="${v}">${e(nom)}</button>`).join('')}</p>
@@ -320,7 +320,7 @@ export function creerCommerce(X) {
   function rendreCartes() {
     const k = C(), l = cartes(S()), v = validite(S()), trouve = k.code ? carteParCode(S(), k.code) : null;
     X.demoVu?.('cad-cartes');
-    X.corps('demandes').innerHTML = typo(`<div class="esp-rec-dossier esp-com" data-com-cartes>${retour('liste', 'Toutes les demandes')}
+    X.corps('demandes').innerHTML = typo(`<div class="esp-rec-dossier esp-com" data-com-cartes>${acces('cartes')}
       <header class="esp-rec-tete"><h3 class="esp-rec-tete__titre" id="com-titre" tabindex="-1">Cartes cadeaux émises</h3><p class="esp-rec-tete__sous">${l.length ? `${pluriel(l.length, 'carte')}, chacune avec son code, sa valeur et son solde.` : 'Aucune carte n\'a encore été émise.'}</p></header>
       <form class="esp-carte esp-com-chercher" data-form-carte-code novalidate><p class="esp-champ"><label for="carte-code">Retrouver une carte par son code</label><input id="carte-code" name="code" value="${e(k.code || '')}" placeholder="DEMO-XXXX-XXXX" autocomplete="off" autocapitalize="characters"></p>
         <p class="esp-com-actions"><button type="submit" class="bouton">Chercher</button></p>${k.code && !trouve ? '<p class="esp-erreur" role="alert" data-carte-introuvable>Aucune carte ne porte ce code. Vérifiez-le sur la carte du client.</p>' : ''}</form>
@@ -383,10 +383,16 @@ export function creerCommerce(X) {
     return '';
   }
   /** Les deux vues secondaires, depuis la rubrique Demandes. */
-  function acces() {
+  /* v7.17.0 : les trois écrans de la rubrique Demandes, en onglets nommés. « Préparation et retraits » et « Cartes cadeaux
+     émises » ne sont pas des demandes : ils ont maintenant leur nom dans la rubrique, à toute heure, quel que soit le filtre.
+     Ce sont les mêmes écrans et les mêmes actions qu'avant, ouverts par le même chemin (`data-com-ouvrir`). */
+  function acces(actif = 'demandes') {
     const p = priorites(dem(), S(), lieux(), A.iso), n = Object.values(S().commerce?.commandes || {}).filter((c) => ['validee', 'preparation'].includes(c.etat)).length, nc = cartes(S()).length;
-    return `<p class="esp-com-acces" data-com-acces><button type="button" class="esp-bouton" data-com-ouvrir="preparation">Préparation et retraits${n ? ` <span class="esp-filtre__n" aria-label="${n} à préparer">${n}</span>` : ''}</button>
-      <button type="button" class="esp-bouton" data-com-ouvrir="cartes">Cartes cadeaux émises${nc ? ` <span class="esp-filtre__n" aria-label="${nc} cartes">${nc}</span>` : ''}${p.cartesAEmettre.length ? ` <span class="esp-pastille esp-pastille--a-confirmer">${pluriel(p.cartesAEmettre.length, 'demande')} à émettre</span>` : ''}</button></p>`;
+    const og = (id, attr, texte) => `<button type="button" class="esp-rail__onglet" ${attr}${id === actif ? ' aria-current="page"' : ''}>${texte}</button>`;
+    return `<nav class="esp-rail" aria-label="Les écrans de la rubrique Demandes" data-com-acces>
+      ${og('demandes', actif === 'demandes' ? 'data-com-rail="demandes"' : 'data-com-retour="liste"', 'Demandes reçues')}
+      ${og('preparation', 'data-com-ouvrir="preparation"', `Préparation et retraits${n ? ` <span class="esp-filtre__n" aria-label="${n} à préparer">${n}</span>` : ''}`)}
+      ${og('cartes', 'data-com-ouvrir="cartes"', `Cartes cadeaux émises${nc ? ` <span class="esp-filtre__n" aria-label="${nc} cartes">${nc}</span>` : ''}${p.cartesAEmettre.length ? ` <span class="esp-pastille esp-pastille--a-confirmer">${pluriel(p.cartesAEmettre.length, 'demande')} à émettre</span>` : ''}`)}</nav>`;
   }
   /** Le bloc « Traiteur et cadeaux » de la rubrique Aujourd'hui : ce qui attend l'équipe, sans effet sur les couverts. */
   /* v7.15.0 : `sansDemandes` — les demandes à décider sont déjà listées juste au-dessus (« Les demandes qui attendent une
