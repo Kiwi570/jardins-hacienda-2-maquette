@@ -56,8 +56,8 @@ test('téléphone : la barre du bas porte les noms de l\'ordinateur ; « Agenda 
   assert.match(PAGE, /\['jour', 'Aujourd\\'hui', 'Aujourd\\'hui',/);
   assert.match(PAGE, /data-esp-service data-esp-vue="resas">[\s\S]{0,120}<span class="esp-court">Agenda<\/span>/);
   assert.match(PAGE, /!\['jour', 'demandes', 'resas'\]\.includes\(id\)/);
-  const bas = ESPACE.indexOf("if (t.closest('[data-esp-service]') && (etat.vue === 'resas' || !etat.agendaVu))");
-  assert.ok(bas > 0 && bas < ESPACE.indexOf("const nav = t.closest('[data-esp-vue]')"), 'première ouverture ou second appui : le service du moment ; sinon la navigation ordinaire, qui garde le jour et l\'onglet');
+  const bas = ESPACE.indexOf("if (t.closest('[data-esp-service]') && etat.vue !== 'resas' && !etat.agendaVu && etat.jour === A.iso)");
+  assert.ok(bas > 0 && bas < ESPACE.indexOf("const nav = t.closest('[data-esp-vue]')"), 'première ouverture de la session : le service du moment ; ensuite la navigation ordinaire, qui garde le jour et l\'onglet');
   assert.match(ESPACE, /if \(v === 'resas'\) etat\.agendaVu = true;/);
 });
 
