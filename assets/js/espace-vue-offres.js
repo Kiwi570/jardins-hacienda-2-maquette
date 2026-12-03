@@ -117,7 +117,12 @@ export function creerOffres(X) {
       <div class="esp-barre"><p class="esp-filtres" role="group" aria-label="Montrer">${FILTRES.map(([k, nom]) => `<button type="button" class="esp-filtre" aria-pressed="${k === f}" data-offre-filtre="${k}">${nom}</button>`).join('')}</p>
         <p class="esp-barre__actions"><button type="button" class="bouton esp-ajouter" data-offre-nouvelle><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nouvelle offre</span></button><button type="button" class="esp-bouton" data-offre-nouvelle="emporter">Nouveau produit à emporter</button></p></div>
       <p class="esp-aide"><span class="esp-pastille">Exemple</span> Les prix marqués « Exemple » sont des montants de démonstration : ils ne viennent pas du restaurant et restent à remplacer par les vôtres.</p>
-      <ul class="esp-offres" data-offres>${vus.map(ligne).join('') || '<li class="esp-vide">Aucune offre de ce genre pour l\'instant. <button type="button" class="esp-lien" data-offre-nouvelle>Créer une offre</button></li>'}</ul></div>`);
+      ${f === 'tout' && vus.length
+        /* v7.19.1 : sous « Tout », le catalogue se lit par genre, dans l'ordre des filtres ; mêmes lignes, mêmes actions.
+           Le titre d'un genre est de niveau 3 : il suit le titre de l'écran (niveau 2), sans sauter de niveau. */
+        ? FILTRES.slice(1).map(([k, nom]) => { const l = vus.filter((x) => x.type === k); return l.length ? `<section class="esp-offres-groupe" aria-labelledby="offres-g-${k}" data-offres-groupe="${k}"><h3 class="esp-offres-groupe__titre" id="offres-g-${k}">${nom} <small>${pluriel(l.filter((x) => !x.archive).length, 'offre')}${l.some((x) => x.archive) ? `, ${pluriel(l.filter((x) => x.archive).length, 'archivée')}` : ''}</small></h3><ul class="esp-offres" data-offres>${l.map(ligne).join('')}</ul></section>` : ''; }).join('')
+          + (() => { const reste = vus.filter((x) => !FILTRES.some(([k]) => k === x.type)); return reste.length ? `<ul class="esp-offres" data-offres>${reste.map(ligne).join('')}</ul>` : ''; })()
+        : `<ul class="esp-offres" data-offres>${vus.map(ligne).join('') || '<li class="esp-vide">Aucune offre de ce genre pour l\'instant. <button type="button" class="esp-lien" data-offre-nouvelle>Créer une offre</button></li>'}</ul>`}</div>`);
   }
 
   /* ---------- Site, onglet « Publication » : ce qui attend, l'historique, la reprise en brouillon ---------- */

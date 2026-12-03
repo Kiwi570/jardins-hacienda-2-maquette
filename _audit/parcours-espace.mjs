@@ -263,6 +263,18 @@ export default async function ({ contexte, attendrePret, attendre, BASE, R, T, s
     try {
       await entrer(page); await aller(page, 'carte:carte');
       const carte = () => page.evaluate(() => JSON.parse(localStorage.getItem('jh-espace:v1') || '{}').carte || {});
+      /* v7.19.1 : les flèches d'ordre ne sont plus sur chaque plat ; « Changer l'ordre » les ouvre pour une rubrique, au clavier
+         comme au clic, le premier plat descend, « Annuler » le remet, « Terminer l'ordre » referme et rend le focus. */
+      { const fleches = () => page.locator('[data-ordre]').count(), noms = () => page.locator('#rub-entrees [data-plat-nom]').allInnerTexts(), avant = await noms();
+        if (await fleches()) R.echec('espace : carte, ordre', `les flèches d'ordre devraient être repliées à l'ouverture (${await fleches()} affichées)`, lieu);
+        await page.locator('[data-ordre-rubrique="entrees"]').focus(); await page.keyboard.press('Enter'); await attendre(350);
+        if (await fleches() !== avant.length * 2 || !/^Descendre /.test(await page.evaluate(() => document.activeElement?.getAttribute('aria-label') || ''))) R.echec('espace : carte, ordre', `« Changer l'ordre » devrait ouvrir ${avant.length * 2} flèches et y porter le focus : ${await fleches()} flèches`, lieu);
+        await page.keyboard.press('Enter'); await attendre(400); const apres = await noms();
+        if (apres[0] !== avant[1] || apres[1] !== avant[0]) R.echec('espace : carte, ordre', `le premier plat devrait descendre d'un rang : ${apres.slice(0, 2).join(' / ')}`, lieu);
+        await page.locator('[data-esp-annuler]').click(); await attendre(400);
+        if ((await noms())[0] !== avant[0]) R.echec('espace : carte, ordre', '« Annuler » ne remet pas l\'ordre des plats', lieu);
+        await page.locator('[data-ordre-rubrique="entrees"]').click(); await attendre(300);
+        if (await fleches() || !(await page.evaluate(() => document.activeElement?.matches('[data-ordre-rubrique="entrees"]')))) R.echec('espace : carte, ordre', '« Terminer l\'ordre » devrait refermer les flèches et garder le focus sur le bouton', lieu); }
       const nomPlat = (await page.locator('[data-plat="plats/poisson-selon-l-arrivage"] [data-plat-nom]').innerText()).trim();
       await page.locator('[data-epuise="plats/poisson-selon-l-arrivage"]').click(); await attendre(400);
       const jour = Object.values((await carte()).epuises || {})[0];
@@ -1603,6 +1615,9 @@ export default async function ({ contexte, attendrePret, attendre, BASE, R, T, s
       await attendu('à l’ouverture', 1); await debordement(page, 'le catalogue');
       const types = await page.locator('[data-offres] [data-offre]').evaluateAll((l) => [...new Set(l.map((x) => x.dataset.offreType))].sort().join());
       if (types !== 'cadeau,emporter,formule,plat,prestation,soiree') R.echec(`${ou} : catalogue`, `le catalogue commun ne réunit pas tous les métiers (${types})`, lieu);
+      /* v7.19.1 : sous « Tout », un titre par genre, chacun avec son compte ; un filtre retire les titres. */
+      const groupes = await page.locator('.esp-offres-groupe').evaluateAll((l) => l.map((g) => ({ k: g.dataset.offresGroupe, titre: g.querySelector('h3').innerText.replace(/\s+/g, ' ').trim(), n: g.querySelectorAll('[data-offre]').length, memes: [...g.querySelectorAll('[data-offre]')].every((x) => x.dataset.offreType === g.dataset.offresGroupe) })));
+      if (groupes.map((g) => g.k).join() !== 'formule,prestation,plat,soiree,cadeau,emporter' || groupes.some((g) => !g.n || !g.memes || !/\d+ offres?/.test(g.titre))) R.echec(`${ou} : catalogue`, `le catalogue devrait se lire par genre : ${JSON.stringify(groupes).slice(0, 300)}`, lieu);
       /* 2. Préparer 49 € ; les cas d'erreur restent près du champ, la saisie est gardée. */
       await page.locator('[data-offre="menu-groupe"] [data-offre-editer]').click(); await attendre(400);
       for (const [champ, saisir, motif] of [['prix', async () => page.locator('#of-prix').fill('quarante-neuf'), /nombre positif/], ['unite', async () => { await page.locator('#of-prix').fill('49'); await page.locator('#of-unite').selectOption(''); }, /unité/], ['periode', async () => { await page.locator('#of-unite').selectOption('personne'); await page.locator('#of-du').fill('2026-12-20'); await page.locator('#of-au').fill('2026-12-01'); }, /avant de commencer/]]) {

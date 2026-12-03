@@ -27,7 +27,8 @@ export function creerCarte(X) {
       <p class="esp-plat__form-actions"><button type="button" class="esp-bascule" aria-pressed="${!p.masque}" data-plat-visible="${e(p.cle)}"><span class="esp-bascule__rail" aria-hidden="true"></span>Sur la carte</button><button type="button" class="esp-bouton" data-editer-plat="${e(p.cle)}">Fermer</button></p>
     </form>`;
   }
-  function lignePlat(p, i, tous) {
+  /* v7.19.1 : les flèches d'ordre ne s'affichent que dans la rubrique où « Changer l'ordre » est ouvert (`ordre`). */
+  function lignePlat(p, i, tous, ordre = false) {
     const ouvert = etat.platEdite === p.cle, vus = tous.filter((x) => !x.masque), rang = vus.indexOf(p), prep = lignePlat.prep.has(p.cle);
     return `<li class="esp-plat${p.epuise ? ' est-epuise' : ''}${p.masque ? ' est-masque' : ''}${ouvert ? ' est-ouvert' : ''}" data-plat="${e(p.cle)}">
       <div class="esp-plat__texte"><p class="esp-plat__nom"><b data-plat-nom>${e(p.nom)}</b>${p.epuise ? ` <span class="esp-pastille esp-pastille--refusee" data-plat-epuise>Épuisé ${ce()}</span>` : ''}${p.masque ? ' <span class="esp-pastille">Retiré de la carte</span>' : ''}${prep ? ' <span class="esp-pastille esp-pastille--cours" data-plat-prep>En préparation</span>' : p.nouveau ? ' <span class="esp-pastille esp-pastille--confirmee">Nouveau</span>' : p.modifie ? ' <span class="esp-pastille esp-pastille--confirmee">Modifié, publié</span>' : ''}</p>
@@ -35,7 +36,7 @@ export function creerCarte(X) {
         <p class="esp-plat__plus" data-plat-plus${p.vegetarien || p.allergenes.length ? '' : ' hidden'}>${[p.vegetarien ? 'Végétarien' : '', p.allergenes.length ? `Allergènes : ${p.allergenes.join(', ').toLowerCase()}` : ''].filter(Boolean).join(' · ')}</p></div>
       <p class="esp-plat__prix" data-plat-prix>${e(prixTexte(p.prix))}</p>
       <p class="esp-plat__actions"><button type="button" class="esp-bascule" aria-pressed="${p.epuise}" data-epuise="${e(p.cle)}"${p.masque ? ' disabled' : ''}><span class="esp-bascule__rail" aria-hidden="true"></span>Épuisé ${ce()}</button><button type="button" class="esp-bouton" data-editer-plat="${e(p.cle)}" aria-expanded="${ouvert}">Modifier</button>
-        <span class="esp-plat__ordre" role="group" aria-label="Place de ${e(p.nom)} dans la rubrique"><button type="button" class="esp-bouton esp-bouton--icone" data-ordre="-1" data-ordre-cle="${e(p.cle)}"${p.masque || rang <= 0 ? ' disabled' : ''} aria-label="Monter ${e(p.nom)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button type="button" class="esp-bouton esp-bouton--icone" data-ordre="1" data-ordre-cle="${e(p.cle)}"${p.masque || rang < 0 || rang >= vus.length - 1 ? ' disabled' : ''} aria-label="Descendre ${e(p.nom)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></span></p>
+        ${!ordre ? '' : `<span class="esp-plat__ordre" role="group" aria-label="Place de ${e(p.nom)} dans la rubrique"><button type="button" class="esp-bouton esp-bouton--icone" data-ordre="-1" data-ordre-cle="${e(p.cle)}"${p.masque || rang <= 0 ? ' disabled' : ''} aria-label="Monter ${e(p.nom)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button type="button" class="esp-bouton esp-bouton--icone" data-ordre="1" data-ordre-cle="${e(p.cle)}"${p.masque || rang < 0 || rang >= vus.length - 1 ? ' disabled' : ''} aria-label="Descendre ${e(p.nom)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></span>`}</p>
       ${ouvert ? editeur(p) : ''}</li>`;
   }
 
@@ -53,8 +54,8 @@ export function creerCarte(X) {
       <p class="esp-bonjour" data-carte-resume>${pluriel(sur.length, 'plat')} sur la carte${ep ? `, ${ep} épuisé${ep > 1 ? 's' : ''} ${ce()}` : ''}. En plein service : un toucher sur « Épuisé ${ce()} », la carte du site l'indique aussitôt, sans publication, et le plat revient tout seul au service suivant. Les prix, les textes et l'ordre des plats se préparent ici : le site ne change qu'à la publication. <a class="esp-voir" href="${e(D.pages.carte)}">Voir la carte sur le site</a></p>
       <p class="esp-filtres" role="group" aria-label="Aller à une rubrique">${c.map((r) => `<button type="button" class="esp-filtre" data-aller-rubrique="${e(r.id)}">${e(r.titre)}</button>`).join('')}</p>
       ${c.map((r) => `<section class="esp-rubrique" id="rub-${e(r.id)}" aria-labelledby="rub-t-${e(r.id)}">
-        <header class="esp-rubrique__tete"><h3 id="rub-t-${e(r.id)}">${e(r.titre)} <small>${pluriel(r.plats.filter((p) => !p.masque).length, 'plat')}</small></h3><button type="button" class="esp-bouton" data-ajouter-plat-carte="${e(r.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Ajouter un plat</span></button></header>
-        <ul class="esp-plats">${r.plats.map(lignePlat).join('')}</ul></section>`).join('')}</div>`);
+        <header class="esp-rubrique__tete"><h3 id="rub-t-${e(r.id)}">${e(r.titre)} <small>${pluriel(r.plats.filter((p) => !p.masque).length, 'plat')}</small></h3><p class="esp-rubrique__actions">${r.plats.filter((p) => !p.masque).length > 1 ? `<button type="button" class="esp-bouton esp-bouton--discret" data-ordre-rubrique="${e(r.id)}" aria-expanded="${etat.ordreCarte === r.id}" aria-label="${etat.ordreCarte === r.id ? 'Terminer l\'ordre' : 'Changer l\'ordre'} des plats, ${e(r.titre)}">${etat.ordreCarte === r.id ? 'Terminer l\'ordre' : 'Changer l\'ordre'}</button>` : ''}<button type="button" class="esp-bouton" data-ajouter-plat-carte="${e(r.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Ajouter un plat</span></button></p></header>
+        <ul class="esp-plats">${r.plats.map((p, i, tous) => lignePlat(p, i, tous, etat.ordreCarte === r.id)).join('')}</ul></section>`).join('')}</div>`);
   }
 
   function clic(t) {
@@ -65,6 +66,8 @@ export function creerCarte(X) {
       agir('epuise', { cle, date: A.iso, service: X.sv(), actif: on }, { msg: on ? `« ${p.nom} » : épuisé ${ce()}, la carte du site l'indique tout de suite. Il revient au service suivant.` : `« ${p.nom} » est de nouveau proposé.`, lien: D.pages.carte });
       X.rendre(); $(`[data-epuise="${CSS.escape(cle)}"]`, root)?.focus(); return true;
     }
+    /* v7.19.1 : « Changer l'ordre » ouvre les flèches d'une rubrique ; une seule rubrique à la fois. */
+    const orr = t.closest('[data-ordre-rubrique]'); if (orr) { const id = orr.dataset.ordreRubrique; etat.ordreCarte = etat.ordreCarte === id ? null : id; X.rendre(); (etat.ordreCarte ? $(`#rub-${CSS.escape(id)} [data-ordre]:not([disabled])`, root) : $(`[data-ordre-rubrique="${CSS.escape(id)}"]`, root))?.focus(); return true; }
     const od = t.closest('[data-ordre]'); if (od) { const cle = od.dataset.ordreCle, sens = +od.dataset.ordre;
       agir('ordrePlat', { cle, sens, base: D.carte }, { msg: 'Ordre des plats enregistré en préparation : publiez la carte pour que le site le suive.', groupe: `ordre-${cle}` });
       X.rendre(); const b = $(`[data-ordre="${sens}"][data-ordre-cle="${CSS.escape(cle)}"]`, root); (b && !b.disabled ? b : $(`[data-ordre="${-sens}"][data-ordre-cle="${CSS.escape(cle)}"]`, root))?.focus(); return true; }
