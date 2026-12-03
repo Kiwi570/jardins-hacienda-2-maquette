@@ -55,9 +55,10 @@ import { installerOutils, defilerTout, mesurer, mesurerRecouvrements } from './p
 const VUES = ['jour', 'demandes', 'resas:agenda', 'resas:service', 'resas:salle', 'resas:bilan', 'carte:carte', 'carte:ardoise', 'carte:catalogue', 'site:publication', 'site:soirees', 'site:horaires', 'site:textes', 'site:messages', 'site:photos'];
 const P = '/espace';
 
-export default async function ({ contexte, attendrePret, attendre, BASE, R, T }) {
+export default async function ({ contexte, attendrePret, attendre, BASE, R, T, seul = null }) {
   /* Pour la mise au point : PARCOURS_ESPACE=1-nonies ne joue que cette étape (plusieurs séparées par des virgules). Sans la variable, tout est joué. */
-  const SEUL = process.env.PARCOURS_ESPACE ? process.env.PARCOURS_ESPACE.split(',') : null;
+  /* v7.17.1 : `seul` (une liste d'identifiants) permet à l'audit de répartir les parcours entre plusieurs files ; la variable d'environnement sert à la mise au point. */
+  const SEUL = seul || (process.env.PARCOURS_ESPACE ? process.env.PARCOURS_ESPACE.split(',') : null);
   const axe = existsSync(new URL('./axe.min.js', import.meta.url)) ? readFileSync(new URL('./axe.min.js', import.meta.url), 'utf8') : '';
   const entrer = async (page) => {
     await page.goto(BASE + P, { waitUntil: 'load' }); await attendrePret(page);
@@ -426,11 +427,11 @@ export default async function ({ contexte, attendrePret, attendre, BASE, R, T })
       const lire = () => page.evaluate(() => ({ aPlacer: [...document.querySelectorAll('[data-esp-panneau-resas] [data-choisir-resa] small')].filter((x) => /à placer/.test(x.textContent)).length, etiquettes: document.querySelectorAll('[data-esp-panneau-resas] [data-choisir-resa]').length, conflits: document.querySelectorAll('.esp-table.est-conflit').length, resume: document.querySelector('.esp-service-tete__resume')?.textContent || '' }));
       /* Une réservation touchée : une seule table proposée, assez grande, en salle. */
       await chip.click(); await attendre(350);
-      const prop = await page.evaluate(() => { const l = [...document.querySelectorAll('.esp-table.est-proposee')]; return { n: l.length, id: l[0]?.dataset.table, dit: l[0]?.getAttribute('aria-label') || '', consigne: document.querySelector('.esp-salle__consigne')?.textContent || '', choisie: document.querySelector('[data-choisir-resa][aria-pressed="true"]')?.dataset.choisirResa }; });
+      const prop = await page.evaluate(() => { const l = [...document.querySelectorAll('.esp-table.est-proposee')]; return { n: l.length, id: l[0]?.dataset.table, dit: l[0]?.querySelector('[data-table-dit]')?.textContent || l[0]?.getAttribute('aria-label') || '', consigne: document.querySelector('.esp-salle__consigne')?.textContent || '', choisie: document.querySelector('[data-choisir-resa][aria-pressed="true"]')?.dataset.choisirResa }; });
       const places = +(prop.dit.match(/(\d+) places/) || [0, 0])[1];
       if (prop.n !== 1 || places < 4 || /Terrasse/.test(prop.dit) || !/Salle Essai/.test(prop.consigne) || prop.choisie !== r.id) R.echec('espace : plan de salle', `table proposée : ${prop.n} (« ${prop.dit.slice(0, 70)} »), consigne « ${prop.consigne.slice(0, 70)} »`, lieu);
       await page.locator(`${Pn} [data-table="${prop.id}"]`).click(); await attendre(450);
-      const assise = await page.evaluate((id) => document.querySelector(`[data-table="${id}"]`)?.getAttribute('aria-label') || '', prop.id);
+      const assise = await page.evaluate((id) => (document.querySelector(`[data-table="${id}"] [data-table-dit]`)?.textContent || document.querySelector(`[data-table="${id}"]`)?.getAttribute('aria-label') || ''), prop.id);
       if ((await etat()).resa?.tables?.[r.id] !== prop.id || !/Salle Essai/.test(assise) || !new RegExp(`table\\s${prop.id}`).test(await chip.innerText())) R.echec('espace : plan de salle', `la réservation n’est pas assise à la table ${prop.id} (enregistré ${JSON.stringify((await etat()).resa?.tables)}, table « ${assise.slice(0, 80)} »)`, lieu);
       await page.locator('[data-esp-annuler]').click(); await attendre(400);
       if ((await etat()).resa?.tables?.[r.id] || !/à placer/.test(await chip.innerText())) R.echec('espace : plan de salle', '« Annuler » ne relève pas la réservation de sa table', lieu);
@@ -767,10 +768,18 @@ export default async function ({ contexte, attendrePret, attendre, BASE, R, T })
       await page.keyboard.press('Enter'); await attendre(500);
       if (await vueOuverte() !== 'clients' || !/Camille R\./.test(await texte('.esp-modale--fiche:not([hidden]) #client-titre'))) R.echec(`${ou} : recherche`, 'Entrée sur la fiche trouvée n\'ouvre pas Clients avec la fiche', lieu);
       await page.keyboard.press('Escape'); await attendre(250);
-      const rs = await chercher('raclette'); if (!rs.some((x) => /Soirée/.test(x))) R.echec(`${ou} : recherche`, `« raclette » ne trouve pas la soirée : ${JSON.stringify(rs)}`, lieu);
-      await page.keyboard.press('Enter'); await attendre(500);
-      const offre = await page.evaluate(() => ({ vue: document.querySelector('.esp-vue:not([hidden])')?.dataset.vue, onglet: document.querySelector('[data-onglets-carte][aria-selected="true"]')?.dataset.onglet, titre: document.querySelector('#ev-titre')?.value || '' }));
-      if (offre.vue !== 'carte' || offre.onglet !== 'soirees' || !/raclette/i.test(offre.titre)) R.echec(`${ou} : recherche → offre`, `la soirée trouvée ouvre ${offre.vue}/${offre.onglet} « ${offre.titre} »`, lieu);
+      /* v7.17.1 : la recherche ne propose que les soirées à venir ; on cherche donc la prochaine de l'agenda, au lieu
+         d'une soirée écrite en dur (la soirée raclette du 28 novembre 2026 est passée). Sans soirée à venir, le
+         contrôle est signalé « à regarder » : il ne peut pas être joué. */
+      const aujParis = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      const soiree = JSON.parse(readFileSync(new URL('../donnees/agenda.json', import.meta.url), 'utf8')).dates.filter((x) => x.type === 'Soirée' && x.debut >= aujParis).sort((x, y) => x.debut.localeCompare(y.debut))[0];
+      if (!soiree) R.regarder(`${ou} : recherche d'une soirée`, `aucune soirée à venir dans donnees/agenda.json après le ${aujParis} : la recherche d'une soirée n'a pas pu être jouée`, lieu);
+      else {
+        const mot = soiree.titre.split(' ').pop().toLowerCase(), rs = await chercher(mot); if (!rs.some((x) => /Soirée/.test(x))) R.echec(`${ou} : recherche`, `« ${mot} » ne trouve pas la soirée : ${JSON.stringify(rs)}`, lieu);
+        await page.keyboard.press('Enter'); await attendre(500);
+        const offre = await page.evaluate(() => ({ vue: document.querySelector('.esp-vue:not([hidden])')?.dataset.vue, onglet: document.querySelector('[data-onglets-carte][aria-selected="true"]')?.dataset.onglet, titre: document.querySelector('#ev-titre')?.value || '' }));
+        if (offre.vue !== 'carte' || offre.onglet !== 'soirees' || !offre.titre.toLowerCase().includes(mot)) R.echec(`${ou} : recherche → offre`, `la soirée trouvée ouvre ${offre.vue}/${offre.onglet} « ${offre.titre} »`, lieu);
+      }
       await chercher('zzzzqq'); if (!/^Je n'ai pas compris « zzzzqq »$/.test((await texte('#barre-liste li b')).replace(/\s+/g, ' '))) R.echec(`${ou} : recherche`, `une recherche sans résultat ne le dit pas : « ${await texte('#barre-liste li b')} »`, lieu);
       await page.keyboard.press('Escape'); await attendre(200);
       /* Offres et Site : un seul éditeur pour les soirées ; les outils du site sont toujours là. */
@@ -1317,7 +1326,7 @@ export default async function ({ contexte, attendrePret, attendre, BASE, R, T })
       await mesurerEcran(page, taille, 'agenda, jour d\'une option', false);
       /* Le plan de salle de ce soir-là : les neuf tables sont retenues, et le disent. */
       await page.locator('[role="tab"][data-onglets-resas][data-onglet="salle"]').click(); await attendre(450);
-      const salle = await page.evaluate(() => ({ notice: document.querySelector('.esp-salle-carte [data-rec-notice]')?.innerText.replace(/\s+/g, ' ') || '', retenues: [...document.querySelectorAll('.esp-table')].filter((t) => /retenue pour une réception/.test(t.getAttribute('aria-label') || '')).length }));
+      const salle = await page.evaluate(() => ({ notice: document.querySelector('.esp-salle-carte [data-rec-notice]')?.innerText.replace(/\s+/g, ' ') || '', retenues: [...document.querySelectorAll('.esp-table')].filter((t) => /retenue pour une réception/.test(t.querySelector('[data-table-dit]')?.textContent || t.getAttribute('aria-label') || '')).length }));
       if (!/Réception · option/i.test(salle.notice) || !/toute la salle du restaurant est retenue/.test(salle.notice) || salle.retenues !== 9) R.echec(`${ou} : plan de salle`, `le plan devrait dire que la salle est retenue (9 tables) : ${JSON.stringify(salle).slice(0, 260)}`, lieu);
       await mesurerEcran(page, taille, 'plan de salle, tables retenues par une option', false);
       await page.locator('[role="tab"][data-onglets-resas][data-onglet="agenda"]').click(); await attendre(400);
@@ -2471,8 +2480,14 @@ export default async function ({ contexte, attendrePret, attendre, BASE, R, T })
       let t = await tuile('rec-acceptees'); faux('bilan : versions', /Versions de propositions acceptées/i.test(t) && /\b0 version\b/.test(t) && /Somme des montants de ces versions : 0 €/.test(t), `la tuile des propositions : « ${t} »`);
       t = await tuile('resa-recus'); faux('bilan : couverts notés arrivés', /Couverts notés arrivés/i.test(t) && /10 couverts/.test(t) && /2 groupes notés arrivés à ce stade/.test(t), `la tuile des arrivées : « ${t} »`);
       t = await tuile('resa-venue'); faux('bilan : part des couverts notés arrivés', /Part des couverts notés arrivés/i.test(t) && /Sur les jours commencés/.test(t) && /56 %/.test(t) && /10 sur 18 couverts/.test(t), `la tuile du pourcentage : « ${t} »`);
+      /* v7.17.1 : le scénario se joue le prochain vendredi (aujourd'hui compris) ; la semaine attendue se calcule, elle
+         n'est plus écrite en dur (le contrôle ne passait que la semaine du 23 novembre 2026). */
+      const jourParis = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d), nomJour = (d) => new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Paris', weekday: 'short' }).format(d);
+      let vd = new Date(); while (nomJour(vd) !== 'Fri') vd = new Date(vd.getTime() + 86400000);
+      const decale = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10), ven = jourParis(vd), lun = decale(ven, -4), dim = decale(ven, 2);
+      const dateDite = (iso, annee) => new RegExp(new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', ...(annee ? { year: 'numeric' } : {}) }).format(new Date(`${iso}T12:00:00Z`)).replace(/ 1(er)? /, ' 1(?:er)? ').replace(/\s/g, '\\s'));
       await page.locator('[data-bilan-ind="resa-venue"]').focus(); await page.keyboard.press('Enter'); await attendre(400); await page.locator('[data-bilan-detail="resa-venue"] [data-bilan-definition] > summary').click(); await attendre(250); const def = await texte('[data-bilan-detail="resa-venue"] [data-bilan-definition]');
-      faux('bilan : définition du pourcentage', /Numérateur/.test(def) && /Dénominateur/.test(def) && /jours déjà commencés/.test(def) && /non renseignée ne prouve pas une absence/.test(def) && /Jours commencés/.test(def) && /27 novembre 2026/.test(def) && /10 couverts notés arrivés ÷ 18 couverts \(confirmés, arrivés ou absents\) = 56 %/.test(def) && /Période : du lundi 23 novembre au dimanche 29 novembre 2026/.test(await texte('[data-bilan-dates]')), `la définition : « ${def.slice(-380)} » ; période : « ${await texte('[data-bilan-dates]')} »`);
+      faux('bilan : définition du pourcentage', /Numérateur/.test(def) && /Dénominateur/.test(def) && /jours déjà commencés/.test(def) && /non renseignée ne prouve pas une absence/.test(def) && /Jours commencés/.test(def) && dateDite(ven, true).test(def) && /10 couverts notés arrivés ÷ 18 couverts \(confirmés, arrivés ou absents\) = 56 %/.test(def) && new RegExp(`Période : du ${dateDite(lun, false).source} au ${dateDite(dim, true).source}`).test(await texte('[data-bilan-dates]')), `la définition : « ${def.slice(-380)} » ; période : « ${await texte('[data-bilan-dates]')} »`);
       await page.locator('[data-bilan-ind="rec-acceptees"]').click(); await attendre(400); const note = await texte('[data-bilan-note]');
       faux('bilan : note des versions', /plusieurs versions acceptées/.test(note) && /additionne les versions comptées/.test(note) && /pas nécessairement la valeur actuelle des réceptions confirmées/.test(note) && /pas des encaissements/.test(note) && /aucune version comptée/.test(await texte('[data-bilan-detail="rec-acceptees"] h5')), `la note : « ${note} »`);
       await debordement(page, 'le bilan aux nouveaux libellés');

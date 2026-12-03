@@ -130,8 +130,9 @@ export async function init(root, options = {}) {
     const ajouter = (zone, nom) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'pds__filtre'; b.dataset.zone = zone; b.setAttribute('aria-pressed', String(zone === ''));
       const libres = tables.filter((t) => (!zone || t.zone === zone) && !t.prise).length;
-      b.innerHTML = '<span></span><span class="pds__filtre-nb"></span>'; b.firstChild.textContent = nom; b.lastChild.textContent = String(libres);
-      b.setAttribute('aria-label', `${nom}, ${libres} table${libres > 1 ? 's' : ''} libre${libres > 1 ? 's' : ''}`);
+      /* v7.17.1 : le nom lu contient ce qu'on voit (« Cheminée 4 »), suivi de sa précision masquée à l'œil (« tables libres »). */
+      b.innerHTML = '<span></span> <span class="pds__filtre-nb"></span><span class="visuellement-cache"></span>'; b.firstChild.textContent = nom; b.querySelector('.pds__filtre-nb').textContent = String(libres);
+      b.lastChild.textContent = ` table${libres > 1 ? 's' : ''} libre${libres > 1 ? 's' : ''}`;
       boiteFiltres.append(b); filtres.push(b);
     };
     ajouter('', T.toutes); zones.forEach(([z, nom]) => ajouter(z, nom));

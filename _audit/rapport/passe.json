@@ -1,17 +1,17 @@
 {
- "id": "20261126-035158-complet-cible-partiel",
- "date": "2026-11-26T04:55:33.684Z",
+ "id": "20261203-150344-complet-partiel",
+ "date": "2026-12-03T15:48:53.683Z",
  "niveau": "complet",
- "pages": "/espace",
+ "pages": "toutes",
  "etapes": [
   "fichiers",
   "mesures",
   "parcours"
  ],
  "version": "7",
- "echecs": 0,
- "aRegarder": 0,
+ "echecs": 2,
+ "aRegarder": 5,
  "nonLances": 0,
  "manquants": 0,
- "statut": "complet"
+ "statut": "échecs"
 }

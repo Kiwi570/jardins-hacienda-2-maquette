@@ -104,6 +104,21 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**Sûr à montrer (v7.17.1)**
+
+Première étape de l'audit complet du 3 décembre 2026 (`audit-complet-v7.17.0.md`). Aucune règle, aucune donnée, aucun scénario modifié ; rien ne change à l'œil ni à la souris.
+
+- **Accessibilité du site :** les sept points du plan du domaine (Infos pratiques) ont un nom ; le nom lu à voix haute d'un bouton commence par le texte affiché (jours de Réserver, filtres du plan de salle, cases du calendrier de l'avent, catégories du déjeuner) ; les bandes d'avis se parcourent au clavier et montrent le focus ; la barre fixe du téléphone est un repère de navigation nommé.
+- **Accessibilité de l'espace :** les tables du plan de salle et le bouton « + 15 min » des démonstrations suivent la même règle.
+- **Mesure :** 0 défaut relevé par axe-core (règles par défaut) sur les 10 pages du site, ordinateur et téléphone, et sur 46 écrans de l'espace. Avant, sur le site, en comptant les deux tailles d'écran : 14 boutons sans nom (7 par taille), 67 noms qui ne contenaient pas le texte affiché, 2 zones défilantes hors clavier, 9 contenus hors repère.
+- **Ouverture de l'espace en démonstration :** l'écran d'entrée ne s'affiche plus un instant avant l'espace. Le décalage mesuré passe de 0,09–0,11 à 0 ; le poids de l'ouverture de 1 183 à 750 Ko. Le site connecté n'est pas concerné : son entrée reste la connexion.
+- **Un débordement évité :** un texte masqué placé dans la rangée de filtres du plan de salle élargissait la page Réserver de 343 px au téléphone. Relevé par l'audit pendant cette version, corrigé avant livraison : chaque bouton qui porte un texte masqué est son repère.
+- **Audit :** les parcours de l'espace se jouent en parallèle (`JH_PARCOURS_PARALLELES`, 4 par défaut ; `1` pour l'ancien ordre) : 25 minutes mesurées au lieu d'une heure environ. axe-core, déjà embarqué dans `_audit/axe.min.js` (licence MPL 2.0), passe de la version 4.12.1 à la 4.14.1.
+- **Deux contrôles d'audit qui dépendaient du jour :** la semaine du bilan et la soirée cherchée étaient écrites en dur (semaine du 23 novembre, soirée raclette du 28 novembre) ; ils se calculent maintenant d'après la date du jour. Ce sont des contrôles, pas l'outil : son comportement n'a pas changé.
+- **Constats métier :** les six constats reçus le 26 novembre 2026 sont rejoués avec des données fictives : **les six sont reproduits, aucun n'est corrigé** (`suivi-constats-metier.md`, scripts dans `_exploitation/constats/`).
+- **Contrôles :** `accessibilite-v7171.test.mjs` (8 contrôles).
+- **Documents :** `livraison-v7.17.1.md`, `audit-complet-v7.17.0.md`, `suivi-constats-metier.md`, `limites.md` (partie A.7 quater).
+
 **L'essentiel d'abord : l'organisation des écrans (v7.17.0)**
 
 L'organisation des écrans de l'espace restaurateur, d'après l'audit de l'expérience du 26 novembre 2026. Aucune règle, aucune donnée, aucun scénario modifié : les nouveaux accès ouvrent les écrans et les actions qui existaient. Les constats métier reçus le même jour sont suivis à part (`suivi-constats-metier.md`) et ne font pas partie de cette version.

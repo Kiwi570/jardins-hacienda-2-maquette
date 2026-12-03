@@ -122,8 +122,9 @@ export async function init(root, options = {}) {
     const etiquette = `${nom ? nom + ', ' : ''}${dateLongue(iso)} : ${ok ? dispoTexte(d) : ferme ? 'fermé' : 'complet'}`;
     /* v7.11.0 : un jour complet reste choisissable : on y propose d'autres moments et la liste d'attente. Un jour fermé, non. */
     const plein = !ok && services.some((sv) => complet(iso, sv.id));
-    return `<button type="button" class="resa__jour${plein ? ' est-complet' : ''}" ${attrs} aria-pressed="${pressee}" ${ok || plein ? '' : 'disabled'} aria-label="${echap(etiquette)}${plein ? ' : voir les autres possibilités' : ''}">`
-      + `<span class="resa__jour-mois">${court(iso, { month: 'short' })}</span><b class="resa__jour-n">${+iso.slice(8)}</b><span class="resa__jour-nom">${nom === "Aujourd'hui" ? '<span class="resa__nom-long">Aujourd\'hui</span><span class="resa__nom-court">Auj.</span>' : nom || maj(court(iso, { weekday: 'short' }))}</span>`
+    return `<button type="button" class="resa__jour${plein ? ' est-complet' : ''}" ${attrs} aria-pressed="${pressee}" ${ok || plein ? '' : 'disabled'}>`
+      /* v7.17.1 : le nom complet d'abord, masqué à l'œil ; puis le texte affiché. Le nom lu contient ainsi ce qu'on voit (commande vocale). */
+      + `<span class="sr-only">${echap(etiquette)}${plein ? ' : voir les autres possibilités' : ''}. </span><span class="resa__jour-mois">${court(iso, { month: 'short' })}</span><b class="resa__jour-n">${+iso.slice(8)}</b><span class="resa__jour-nom">${nom === "Aujourd'hui" ? '<span class="resa__nom-long">Aujourd\'hui</span><span class="resa__nom-court">Auj.</span>' : nom || maj(court(iso, { weekday: 'short' }))}</span>`
       + `<span class="resa__jour-dispo">${ok ? d.map((x) => `<i class="resa__dispo${x.libre ? ' est-libre' : ''}">${ICO[x.sv.id] || ''}</i>`).join('') : `<small>${ferme ? 'fermé' : 'complet'}</small>`}</span></button>`;
   }
   function rendreJours() {

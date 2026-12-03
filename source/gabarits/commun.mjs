@@ -168,7 +168,7 @@ function pied(c) {
 
 function barre(c) {
   const a = c.site.actionEntete;
-  return html`<div data-barre-fixe>
+  return html`<div data-barre-fixe role="navigation" aria-label="Appeler ou réserver">
   <a class="bouton bouton--contour" href="tel:${c.site.contact.telephoneLien}">${c.t('commun.appeler')}</a>
   <a class="bouton" href="${c.url(a.page, a.ancre || '')}" data-libelle="${c.libelle(a.page)}">${c.t('commun.actionEntete')}</a>
 </div>`;

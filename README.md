@@ -78,8 +78,10 @@ Transition entre les pages (v7.5) : un papier crème qui monte en cloche depuis 
 | Dates des pool parties | « Les dates sont annoncées sur Instagram. » |
 | Assiettes générées | jamais présentées comme un plat de la carte : les plats gardent leurs noms et leurs prix à côté, l'image porte « Illustration générée » |
 
-## L'espace restaurateur (démonstration, v7.17.0)
+## L'espace restaurateur (démonstration, v7.17.1)
 
+> **v7.17.1 — sûr à montrer.** Accessibilité du site et de l'espace (0 défaut mesuré par axe-core sur 10 pages et 46 écrans), plus de saut d'écran à l'ouverture de l'espace en démonstration, audit de l'espace joué en parallèle. Aucune règle ni donnée modifiée. Six constats de fiabilité métier sont reproduits et **non corrigés** : `_exploitation/suivi-constats-metier.md`. Détail : `_exploitation/livraison-v7.17.1.md`.
+>
 > **v7.17.0 — l'essentiel d'abord.** L'organisation des écrans de l'espace : sur Aujourd'hui, le temps fort et les priorités côte à côte à l'ordinateur, « À faire d'abord » en tête sur un écran plus étroit ; « Voir comme » dans la ligne du titre ; le dossier de réception avec une bande d'état d'une ligne ; trois onglets nommés dans Demandes ; au téléphone, la recherche dans la barre du haut et une barre du bas aux noms de l'ordinateur. Aucune règle ni donnée modifiée. Détail : `_exploitation/livraison-v7.17.0.md`.
 
 > **v7.16.1 — cinq correctifs visibles.** Le pied de page du site ne montre plus de barres crème ; le tableau des réceptions est lisible à toute largeur ; au téléphone, « Plus » n'est plus recouvert par le bouton de recherche et toute la rubrique Agenda allume « Service » ; dans Site, l'accès à la mise en main tient sur une ligne. Aucune fonction nouvelle. Détail : `_exploitation/livraison-v7.16.1.md`.
