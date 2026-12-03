@@ -2642,12 +2642,15 @@ export default async function ({ contexte, attendrePret, attendre, BASE, R, T, s
     try {
       await entrer(page);
       for (const v of VUES) {
-        await aller(page, v); const fautes = [];
+        await aller(page, v); const fautes = [], barre = [];
         for (let w = 320; w <= 1920; w += 40) {
           await page.setViewportSize({ width: w, height: 800 }); await attendre(60);
           const d = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - document.documentElement.clientWidth);
           if (d > 1) fautes.push(w);
+          /* v7.19.0 : la barre du haut ne déborde pas la page (elle la coupe) : chacun de ses boutons visibles doit tenir dans l'écran. */
+          if (v === VUES[0]) { const hors = await page.evaluate(() => [...document.querySelectorAll('[data-esp-outils] :is(button, a)')].filter((e) => e.offsetParent !== null && e.getBoundingClientRect().width > 0 && !e.closest('[hidden], .esp-menu__panneau')).filter((e) => { const r = e.getBoundingClientRect(); return r.right > document.documentElement.clientWidth + 1 || r.left < -1; }).map((e) => (e.getAttribute('aria-label') || e.textContent).replace(/\s+/g, ' ').trim().slice(0, 30))); if (hors.length) barre.push(`${w} px (${hors.join(', ')})`); }
         }
+        if (v === VUES[0] && barre.length) R.echec('barre du haut hors de l\'écran', barre.length > 4 ? `${barre[0]} … ${barre.at(-1)} (${barre.length} largeurs)` : barre.join(' ; '), { page: P, taille: 'balayage 320–1920' });
         if (fautes.length) R.echec('débordement horizontal', `rubrique ${v} — largeurs : ${fautes.length > 6 ? `${fautes[0]} à ${fautes.at(-1)} px (${fautes.length} largeurs)` : fautes.join(', ') + ' px'}`, { page: P, taille: 'balayage 320–1920' });
       }
       R.ok('espace : balayage');
