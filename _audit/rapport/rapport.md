@@ -1,15 +1,15 @@
 # Rapport d’audit
 
-Projet : `jardins-hacienda-2-maquette` · 03/12/2026 16:48:53 · 45 min · 12 page(s) · audit complet (étapes : fichiers, mesures, parcours)
+Projet : `jardins-hacienda-2-maquette` · 03/12/2026 18:24:31 · 27 min · 1 page(s) · audit complet ciblé sur /espace (étapes : fichiers, mesures, parcours)
 
 ## Résumé
 
-- Statut : **2 échec(s)**
-- Passe : `20261203-150344-complet-partiel` · version ?v=7
-- Échecs : **2**
-- À regarder : **5**
+- Statut : **tout a tourné, aucun échec**
+- Passe : `20261203-165728-complet-cible-partiel` · version ?v=7
+- Échecs : **0**
+- À regarder : **0**
 - Non lancé : **0**
-- Contrôles passés : vercel.json (1), .vercelignore (1), robots.txt (1), numéro de version (1), langues (1), mesures (468), balayage (11), intro accélérable et passable (7), menu (1), clavier (12), liens et boutons (12), liens profonds (16), liens vers la page en cours (11), changements de hauteur (7), espace : prête à présenter (1366×768) (1), espace : réceptions (1366×768) (1), espace : prête à présenter (768×1024) (1), espace : prête à présenter (390×844) (1), espace : réceptions (390×844) (1), espace : offres (1366×768) (1), espace : consolidation (1366×768) (1), espace : la journée en main (1366×768) (1), espace : commerce (1366×768) (1), espace : la journée en main (390×844) (1), espace : commerce (390×844) (1), espace : démonstrations (1366×768) (1), espace : un service parfaitement accompagné (1366×768) (1), espace : offres (390×844) (1), espace : consolidation (390×844) (1), toute la maison v7.10.0 (1366×768) (1), espace : un service parfaitement accompagné (390×844) (1), espace : démonstrations (390×844) (1), toute la maison v7.10.0 (390×844) (1), espace : plan de salle et fiche client (1), cohérence : mêmes règles pour le site et l’équipe (1), stabilisation v7.8.1 (1), espace : tout arrive ici (1), espace : barre « Que voulez-vous faire ? » (2), espace : la carte en main (1), espace : service (1), espace : réserver puis confirmer (1), espace : suggestions, bilan, écran d’accueil (1), espace : réserver et réceptions (390×844) (1), espace : mesures (5), espace : balayage (1), parcours du projet (1)
+- Contrôles passés : vercel.json (1), .vercelignore (1), robots.txt (1), numéro de version (1), langues (1), mesures (39), balayage (1), intro accélérable et passable (7), menu (1), clavier (1), liens et boutons (1), liens profonds (4), liens vers la page en cours (1), espace : prête à présenter (1366×768) (1), espace : réceptions (1366×768) (1), espace : prête à présenter (768×1024) (1), espace : prête à présenter (390×844) (1), espace : réceptions (390×844) (1), espace : offres (1366×768) (1), espace : consolidation (1366×768) (1), espace : la journée en main (1366×768) (1), espace : commerce (1366×768) (1), espace : la journée en main (390×844) (1), espace : commerce (390×844) (1), espace : démonstrations (1366×768) (1), espace : un service parfaitement accompagné (1366×768) (1), espace : offres (390×844) (1), espace : consolidation (390×844) (1), toute la maison v7.10.0 (1366×768) (1), espace : un service parfaitement accompagné (390×844) (1), espace : démonstrations (390×844) (1), toute la maison v7.10.0 (390×844) (1), espace : plan de salle et fiche client (1), cohérence : mêmes règles pour le site et l’équipe (1), stabilisation v7.8.1 (1), espace : tout arrive ici (1), espace : barre « Que voulez-vous faire ? » (2), espace : la carte en main (1), espace : service (1), espace : réserver puis confirmer (1), espace : suggestions, bilan, écran d’accueil (1), espace : réserver et réceptions (390×844) (1), espace : mesures (5), espace : balayage (1), parcours du projet (1)
 
 ## Passes de cette version (?v=7)
 
@@ -185,27 +185,19 @@ Chaque passe garde son rapport dans `_audit/passes/` : une relance ciblée ne fa
 | 20261126-021254-complet-cible-partiel | complet | /,/reserver,/infos-pratiques,/la-carte,/votre-venue | mesures | 0 | 0 | 0 | complet |
 | 20261126-035158-complet-cible-partiel | complet | /espace | fichiers, mesures, parcours | 0 | 0 | 0 | complet |
 | 20261203-142608-complet-cible-partiel | complet | /espace | parcours | 6 | 0 | 1 | échecs |
-| **20261203-150344-complet-partiel** (celle-ci) | complet | toutes | fichiers, mesures, parcours | 2 | 5 | 0 | échecs |
+| 20261203-150344-complet-partiel | complet | toutes | fichiers, mesures, parcours | 2 | 5 | 0 | échecs |
+| 20261203-154919-complet-cible-partiel | complet | / | fichiers, mesures | 0 | 0 | 0 | complet |
+| 20261203-155127-complet-cible-partiel | complet | /reserver | parcours | 0 | 1 | 0 | complet |
+| 20261203-160220-complet-cible-partiel | complet | /espace | fichiers | 0 | 0 | 0 | complet |
+| **20261203-165728-complet-cible-partiel** (celle-ci) | complet | /espace | fichiers, mesures, parcours | 0 | 0 | 0 | complet |
 
 ## Échecs
 
-### textes qui se chevauchent (2)
-
-- **textes qui se chevauchent** — `/` — h2#chef-titre > div.fx-ligne-mask:nth-of-type(2) > div.fx-ligne « de notre cuisine » — avec section#chef > div.conteneur.chef__grille > div.chef__texte:nth-of-type(2) > p.chef__signature:nth-of-type(2) « Une signature culinaire entre tradition et créativ » _(1920×1080 normal, 1440×900 sansWebgl)_
-- **textes qui se chevauchent** — `/` — h2#venir-titre > div.fx-ligne-mask:nth-of-type(2) > div.fx-ligne « à 19 km de Metz » — avec section#venir > div.conteneur.venir__grille > div.venir__texte:nth-of-type(1) > p:nth-of-type(2) « À Moineville, entre Metz, Thionville, Nancy et le  » _(1440×900 sansWebgl)_
+Aucun.
 
 ## À regarder
 
-### bouton sans effet visible (2)
-
-- **bouton sans effet visible** — `/les-fetes` — IPour commencer _(1366×768)_
-- **bouton sans effet visible** — `/les-fetes` — IIEntrée _(1366×768)_
-
-### rechargement au milieu de la page (3)
-
-- **rechargement au milieu de la page** — `/infos-pratiques` — écran différent à la même position après rechargement (8.1 %), voir comparaisons/rechargement-infos-pratiques-*.png _(1366×768)_
-- **rechargement au milieu de la page** — `/la-carte` — écran différent à la même position après rechargement (50.3 %), voir comparaisons/rechargement-la-carte-*.png _(1366×768)_
-- **rechargement au milieu de la page** — `/reserver` — écran différent à la même position après rechargement (63.2 %), voir comparaisons/rechargement-reserver-*.png _(1366×768)_
+Rien.
 
 ## Non lancé
 
@@ -221,10 +213,7 @@ Tout a été lancé.
 - Journal : « corrections d'après le visiteur et le regard neuf (assiette en vraie photo, agenda, Saint-Sylvestre, heures, typographie, ancres) » 45 min pour 30 prévues.
 - Journal : « audit complet, corrections et contre-audit ciblé » 64 min pour 30 prévues.
 - Accessibilité : axe-core 4.14.1 en plus des contrôles intégrés.
-- Changements de hauteur /a-emporter : aucun effet ScrollTrigger, rien à recalculer.
 - Changements de hauteur /espace : aucun effet ScrollTrigger, rien à recalculer.
-- Changements de hauteur /votre-reception : aucun effet ScrollTrigger, rien à recalculer.
-- Changements de hauteur /votre-venue : aucun effet ScrollTrigger, rien à recalculer.
 - Mode calme retiré de la maquette (config.sansModeCalme) : étape sans objet.
 
 ## Fichiers
@@ -233,12 +222,3 @@ Tout a été lancé.
 - Films : `films/` (planches contact de l’ouverture, des transitions, des retours, des ancres et des épinglages ; ⚠ = image signalée)
 - Comparaisons : `comparaisons/`
 - Détail complet : `rapport.json`
-
-
-## Relancer seulement ce qui a échoué
-
-Après correction, si elle ne touche que ces pages (sinon, relancer l’audit standard en entier) :
-
-```
-node _audit/audit.mjs --complet --pages=/ --seulement=fichiers,mesures
-```

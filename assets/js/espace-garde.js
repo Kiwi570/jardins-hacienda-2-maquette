@@ -12,9 +12,10 @@
 import { CAPACITE, enMin, heure, verifierResa, trouverResa } from './espace-regles.js?v=7';
 import { dureeDe } from './espace-service.js?v=7';
 import { planDuService, libre, tableApres, placeDe, avisPlace } from './espace-salle.js?v=7';
-import { refusInstallation } from './espace-presence.js?v=7';
+import { refusInstallation, refusRetourATable } from './espace-presence.js?v=7';
 import { refusAttente } from './espace-attente.js?v=7';
-import { refusReception } from './espace-receptions.js?v=7';
+import { refusReception, conflits, dossiersDe } from './espace-receptions.js?v=7';
+import { retenueActive } from './disponibilites.js?v=7';
 import { refusOffre } from './espace-offres.js?v=7';
 import { refusCommerce, ouvertureRetraits } from './commerce.js?v=7';
 
@@ -84,6 +85,8 @@ function reglesDeBase(ctx, S, salle, nom, args = {}) {
   if (nom.startsWith('attente')) { const refus = refusAttente(ctx, S, salle, nom, args); return refus ? non(refus) : oui; }
   /* v7.11.0 : l'accueil pendant le service. */
   if (nom === 'installer' && salle) { const refus = refusInstallation(ctx, S, salle, trouverResa(ctx, S, args.id), args.minute ?? ctx.minute ?? 0); return refus ? non(refus) : oui; }
+  /* v7.18.0 : « Ils sont encore à table » ne remet pas un groupe à une table où un autre est installé depuis. */
+  if (nom === 'presenceRetirer' && args.vers === 'installe' && salle) { const refus = refusRetourATable(ctx, S, salle, trouverResa(ctx, S, args.id), args.minute ?? ctx.minute ?? 0); return refus ? non(refus) : oui; }
   if (nom === 'depart') { const r = trouverResa(ctx, S, args.id); if (!r) return non('Cette réservation est introuvable.'); return r.statut === 'arrivee' && S.service?.presence?.[r.id]?.etat === 'installe' ? oui : non('Ce groupe n\'est pas installé : il n\'y a pas de départ à noter.'); }
   if (nom === 'passage' && salle) {
     const r = args.resa || {}; if (trouverResa(ctx, S, r.id)) return non('Ce groupe est déjà noté.');
@@ -105,6 +108,50 @@ function reglesDeBase(ctx, S, salle, nom, args = {}) {
     return oui;
   }
   return oui;
+}
+
+/**
+ * v7.18.0 · Ce que les règles disent d'une annulation (« Annuler », Ctrl+Z) : { refus, suites, note }.
+ * Annuler rétablit des valeurs ; entre-temps, un autre onglet a pu engager ce que ces valeurs supposaient libre. L'état
+ * rétabli repasse donc par les règles qui valent pour le geste équivalent :
+ * - une réservation qui redevient active, qui retrouve une table ou une heure : comme « remettre une réservation », elle ne
+ *   reprend pas une table donnée entre-temps (la table est retirée, la note le dit) ;
+ * - un groupe qui redevient « installé » : comme « Ils sont encore à table », refusé si un autre groupe y est installé ;
+ * - des espaces de réception qui redeviennent retenus : comme « retenir », refusé s'ils ont été pris entre-temps.
+ * `avant` : l'état courant ; `apres` : l'état que l'annulation veut écrire.
+ */
+export function reglesAnnulation(ctx, avant, apres, salle) {
+  const oui = { refus: '', suites: [], note: '' }; if (!salle) return oui;
+  const suites = [], notes = [], ids = (a, b) => [...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])];
+  /* Les groupes qui redeviennent installés. */
+  for (const id of ids(avant.service?.presence, apres.service?.presence)) {
+    if (apres.service?.presence?.[id]?.etat !== 'installe' || avant.service?.presence?.[id]?.etat === 'installe') continue;
+    const r = trouverResa(ctx, apres, id); if (!r) continue;
+    const refus = refusRetourATable(ctx, avant, salle, r, ctx.minute ?? 0); if (refus) return { refus: `Annulation impossible : ${refus.charAt(0).toLowerCase()}${refus.slice(1)}`, suites: [], note: '' };
+  }
+  /* Les réservations qui redeviennent actives, ou qui retrouvent une table. */
+  let etat = apres;
+  for (const id of ids({ ...(avant.resa?.statuts || {}), ...(avant.resa?.tables || {}) }, { ...(apres.resa?.statuts || {}), ...(apres.resa?.tables || {}) })) {
+    const r0 = trouverResa(ctx, avant, id), r1 = trouverResa(ctx, etat, id);
+    if (!r1 || !r1.table || INACTIFS.includes(r1.statut)) continue;
+    /* Rien à revoir si la réservation était déjà active à cette table, à la même heure, pour autant de couverts. */
+    if (r0 && !INACTIFS.includes(r0.statut) && String(r0.table || '') === String(r1.table) && r0.date === r1.date && r0.service === r1.service && r0.heure === r1.heure && +r0.couverts >= +r1.couverts) continue;
+    /* La table est jugée sans cette réservation dessus : qui d'autre l'occupe à cette heure-là ? */
+    const sans = { ...etat, resa: { ...(etat.resa || {}), tables: { ...(etat.resa?.tables || {}), [id]: '' } } };
+    const ta = tableApres(ctx, sans, salle, { ...trouverResa(ctx, sans, id), table: r1.table }, {}, { places: false });
+    if (ta.convient) continue;
+    suites.push({ nom: 'placerResa', args: { id, table: '' } }); etat = sans;
+    notes.push(`La table ${ta.table} ${/prise/.test(ta.raison) ? 'a été donnée entre-temps' : `ne convient plus (${ta.raison})`} : la réservation${r1.nom ? ` de ${r1.nom}` : ''} est à placer.`);
+  }
+  /* Les espaces de réception qui redeviennent retenus. */
+  const maintenant = ctx.maintenant || '';
+  for (const d of dossiersDe(apres)) {
+    const d0 = dossiersDe(avant).find((x) => x.id === d.id);
+    if (!retenueActive(d.retenue, maintenant) || (d0 && retenueActive(d0.retenue, maintenant) && JSON.stringify([d0.jour, d0.horaires, d0.espaces?.retenus]) === JSON.stringify([d.jour, d.horaires, d.espaces?.retenus]))) continue;
+    const c = conflits(ctx, etat, salle, d, { jour: d.jour, horaires: d.horaires, espaces: d.espaces?.retenus || [], invites: d.projet?.invitesConfirmes || d.projet?.invitesAnnonces }).bloquants.filter((b) => ['reception', 'resa', 'capacite', 'saison'].includes(b.type));
+    if (c.length) return { refus: `Annulation impossible : les espaces de « ${d.projet?.intitule || d.client?.nom || 'ce dossier'} » ne peuvent plus être retenus. ${c[0].texte}`, suites: [], note: '' };
+  }
+  return { refus: '', suites, note: notes.join(' ') };
 }
 
 /** Le garde-fou seul : '' si l'action est possible, sinon la phrase qui dit pourquoi (sans contrôle des tables). */

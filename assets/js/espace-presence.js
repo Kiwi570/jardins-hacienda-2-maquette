@@ -95,6 +95,19 @@ export function refusInstallation(ctx, S, salle, r, minute = ctx.minute ?? 0) {
 }
 
 /**
+ * v7.18.0 · « Ils sont encore à table » : corriger un départ noté par erreur relit la table maintenant. Le groupe ne
+ * peut pas y être remis si un autre groupe y est installé depuis. '' si la correction est possible.
+ */
+export function refusRetourATable(ctx, S, salle, r, minute = ctx.minute ?? 0) {
+  if (!r) return 'Cette réservation est introuvable : elle a peut-être été supprimée ailleurs.';
+  if (!r.table) return 'Ce groupe n\'a plus de table : il ne peut pas être noté « encore à table ».';
+  const plan = planDuService(ctx, S, salle, r.date, r.service, r.date === ctx.auj ? minute : null), t = placeDe(plan, r.table);
+  if (!t) return `La ${nomPlace(r.table)} n'est pas sur le plan.`;
+  const gene = (t.assemblage ? t.composantes : [t]).find((c) => c.occupant && c.occupant.id !== r.id);
+  return gene ? `La table ${gene.id} est maintenant occupée par ${gene.occupant.nom || 'un autre groupe'} : ce départ ne peut plus être corrigé ici. Vérifiez sur le plan la table de chaque groupe.` : '';
+}
+
+/**
  * Des clients se présentent sans réservation : ce qu'on peut leur proposer maintenant.
  * @returns {{ service: string, places: { id, nom, places, raison }[], refus: { id, raison }[], prochaine: { id, heure }|null }}
  */

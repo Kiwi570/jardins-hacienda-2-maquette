@@ -188,6 +188,59 @@ test('capacité garantie et placement choisi : une table seulement retenue par l
   assert.equal(retire.corps.reservation.placement, 'technique'); assert.ok(retire.corps.reservation.table, 'à placer, mais toujours garantie');
 });
 
+/* v7.18.0 · Le suivi entre appareils (constat A6 de `_exploitation/suivi-constats-metier.md`). */
+test('suivi : une réservation déplacée par le serveur pour libérer une table est signalée aux autres appareils', async () => {
+  const b = await baseNeuve(), accueil = await equipe(b, 'accueil');
+  await b.db.q(`update tables_salle set active = id in ('2', '4')`);
+  const creer = async (nom, cle) => (await accueil.appel('POST', '/api/reservations', { corps: demande({ nom, telephone: '', couverts: 3 }), cle })).corps.reservation;
+  const alpha = await creer('Alpha', 'suivi-deplacee-0001'), bravo = await creer('Bravo', 'suivi-deplacee-0002');
+  const curseur = (await accueil.appel('GET', '/api/suivi?depuis=-1')).corps.numero;
+  const place = await accueil.appel('PUT', `/api/reservations/${bravo.id}/table`, { corps: { table: alpha.table, version: bravo.version } }); assert.equal(place.statut, 200);
+  const suivi = (await accueil.appel('GET', `/api/suivi?depuis=${curseur}`)).corps, vue = (id) => suivi.reservations.find((x) => x.id === id);
+  assert.ok(vue(bravo.id), 'la réservation placée est signalée'); assert.ok(vue(alpha.id), 'la réservation déplacée l\'est aussi');
+  assert.equal(vue(bravo.id).table, alpha.table); assert.equal(vue(alpha.id).table, bravo.table); assert.equal(vue(alpha.id).placement, 'technique');
+  assert.equal(vue(alpha.id).version, alpha.version + 1, 'sa version monte : un autre appareil qui la modifierait reçoit la fiche à jour');
+  /* La même chose quand la table est choisie dès la création au téléphone. */
+  const c2 = (await accueil.appel('GET', '/api/suivi?depuis=-1')).corps.numero, hors = (await accueil.appel('POST', `/api/reservations/${bravo.id}/statut`, { corps: { statut: 'annulee', version: vue(bravo.id).version } })); assert.equal(hors.statut, 200);
+  const c3 = (await accueil.appel('GET', '/api/suivi?depuis=-1')).corps.numero; assert.ok(c3 > c2);
+  const apres = (await accueil.appel('GET', `/api/reservations?du=${VENDREDI}&au=${VENDREDI}`)).corps.reservations.find((x) => x.id === alpha.id);
+  const charlie = await accueil.appel('POST', '/api/reservations', { corps: { ...demande({ nom: 'Charlie', telephone: '', couverts: 3 }), tableChoisie: apres.table }, cle: 'suivi-deplacee-0003' }); assert.equal(charlie.statut, 201, JSON.stringify(charlie.corps));
+  const s2 = (await accueil.appel('GET', `/api/suivi?depuis=${c3}`)).corps; assert.ok(s2.reservations.some((x) => x.id === alpha.id), 'Alpha, déplacée par la création, est signalée');
+});
+
+test('suivi : le curseur ne dépasse jamais un changement qu\'il n\'a pas transmis', async () => {
+  const b = await baseNeuve(), accueil = await equipe(b, 'accueil'), M = await import('../src/metier.mjs'), compte = { id: null, role: 'direction' };
+  await accueil.appel('POST', '/api/reservations', { corps: demande({ nom: 'Avant', telephone: '' }), cle: 'suivi-curseur-0001' });
+  const depart = (await M.suivre(b.db, compte, { depuis: -1 })).numero;
+  /* Sans rien de neuf, le curseur ne bouge pas, et une seule lecture est faite. */
+  let lectures = 0; const compteur = { ...b.db, q: async (sql, p) => { if (/from suivi/.test(sql)) lectures += 1; return b.db.q(sql, p); } };
+  assert.equal((await M.suivre(compteur, compte, { depuis: depart })).numero, depart); assert.equal(lectures, 1);
+  /* Une écriture intercalée juste après la lecture vide : elle est transmise à l'appel suivant. */
+  let fait = false; const db = { ...b.db, q: async (sql, p) => { const r = await b.db.q(sql, p); if (!fait && /from suivi where numero >/.test(sql) && !r.rows.length) { fait = true; await accueil.appel('POST', '/api/reservations', { corps: demande({ nom: 'Pendant', telephone: '', heure: '20:15' }), cle: 'suivi-curseur-0002' }); } return r; } };
+  const s1 = await M.suivre(db, compte, { depuis: depart }), s2 = await M.suivre(b.db, compte, { depuis: s1.numero });
+  assert.equal(s1.numero, depart); assert.deepEqual(s2.reservations.map((x) => x.nom), ['Pendant']);
+});
+
+test('suivi : les numéros sont validés dans leur ordre (une écriture attend la fin de celle qui a pris un numéro avant elle)', async () => {
+  const b = await baseNeuve(), accueil = await equipe(b, 'accueil'), attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+  let finie = false, envoi = null;
+  /* Une transaction ouverte tient le verrou du suivi, comme une écriture qui a pris son numéro et n'est pas encore validée. */
+  await b.db.transaction(async (c) => {
+    await c.query('select pg_advisory_xact_lock(779002)'); await c.query(`insert into suivi (quoi, id) values ('reglages', 'essai')`);
+    envoi = accueil.appel('POST', '/api/reservations', { corps: demande({ nom: 'Ensuite', telephone: '' }), cle: 'suivi-ordre-0001' }).then((r) => { finie = true; return r; });
+    await attendre(500); assert.equal(finie, false, 'l\'écriture suivante attend');
+  });
+  assert.equal((await envoi).statut, 201);
+  const l = (await b.db.q('select quoi, id from suivi order by numero desc limit 2')).rows; assert.equal(l[0].quoi, 'reservation'); assert.equal(l[1].id, 'essai');
+  /* Dix créations simultanées pendant qu'un appareil suit : toutes lui parviennent, aucune n'est dépassée. */
+  const M = await import('../src/metier.mjs'), compte = { id: null, role: 'direction' }; let curseur = (await M.suivre(b.db, compte, { depuis: -1 })).numero; const recues = new Set(); let stop = false;
+  const suivre = (async () => { while (!stop) { const s = await M.suivre(b.db, compte, { depuis: curseur }); s.reservations.forEach((x) => recues.add(x.id)); curseur = s.numero; await attendre(5); } const s = await M.suivre(b.db, compte, { depuis: curseur }); s.reservations.forEach((x) => recues.add(x.id)); })();
+  const jours = [VENDREDI, SAMEDI], faites = await Promise.all(Array.from({ length: 10 }, (_, k) => accueil.appel('POST', '/api/reservations', { corps: demande({ nom: `Simultanée ${k}`, telephone: '', date: jours[k % 2], heure: k % 2 ? '19:30' : '20:00' }), cle: `suivi-ordre-1${String(k).padStart(3, '0')}` })));
+  stop = true; await suivre;
+  const ids = faites.filter((r) => r.statut === 201).map((r) => r.corps.reservation.id); assert.ok(ids.length >= 4, `des créations ont abouti (${ids.length})`);
+  assert.deepEqual(ids.filter((id) => !recues.has(id)), [], 'aucune création n\'a échappé au suivi');
+});
+
 test('une panne du serveur ne produit jamais de faux succès', async () => {
   const b = await baseNeuve(), v = b.session();
   await b.fermer(); /* la base ne répond plus */

@@ -317,7 +317,16 @@ export function refusOffre(S, nom, args = {}, { resas = [] } = {}) {
   if (nom === 'offre') {
     /* Le formulaire envoie ce qui est écrit (`saisie`) ; sinon on vérifie l'offre telle qu'elle serait après le changement. */
     const o = { ...((args.base || []).find((x) => x.id === args.id) || {}), ...(S.offres?.modifs?.[args.id] || {}), ...((S.offres?.ajouts || []).find((x) => x.id === args.id) || {}), ...(args.champs || {}) };
-    const e = validerOffre(args.saisie ? { type: o.type, vente: o.vente, site: !!o.usages?.site, ...args.saisie } : { nom: o.nom, prix: o.prix, unite: o.unite, periode: o.periode, type: o.type, vente: o.vente, site: !!o.usages?.site }); return e.length ? e[0].message : '';
+    const e = validerOffre(args.saisie ? { type: o.type, vente: o.vente, site: !!o.usages?.site, ...args.saisie } : { nom: o.nom, prix: o.prix, unite: o.unite, periode: o.periode, type: o.type, vente: o.vente, site: !!o.usages?.site }); if (e.length) return e[0].message;
+    /* v7.18.0 : l'unité d'un produit à emporter ne change pas sous des commandes en cours, ni sous une capacité de production
+       comptée dans l'ancienne unité : les quantités déjà engagées ne voudraient plus rien dire. */
+    const avant = { ...((args.base || []).find((x) => x.id === args.id) || {}), ...(S.offres?.modifs?.[args.id] || {}), ...((S.offres?.ajouts || []).find((x) => x.id === args.id) || {}) }, nouvelle = cleUnite(args.saisie?.unite ?? o.unite);
+    if (o.type === 'emporter' && avant.unite && UNITES[nouvelle] && nouvelle !== avant.unite) {
+      const enCours = Object.values(S.commerce?.commandes || {}).filter((c) => ['validee', 'preparation', 'prete'].includes(c.etat) && (c.lignes || []).some((l) => l.offre === args.id)), cap = S.commerce?.capacites?.production?.[args.id];
+      if (enCours.length) return `« ${o.nom || avant.nom} » a ${enCours.length > 1 ? `${enCours.length} commandes` : 'une commande'} en cours, ${enCours.length > 1 ? 'comptées' : 'comptée'} « ${UNITES[avant.unite]} » (${enCours.map((c) => c.ref).slice(0, 4).join(', ')}${enCours.length > 4 ? '…' : ''}) : son unité ne peut pas changer avant leur retrait ou leur annulation. Pour vendre « ${UNITES[nouvelle]} » dès maintenant, créez un autre produit.`;
+      if (typeof cap === 'number') return `« ${o.nom || avant.nom} » a une capacité de production comptée « ${UNITES[avant.unite]} » (${cap} par jour) : retirez cette capacité avant de changer l'unité, puis redonnez-la dans la nouvelle unité.`;
+    }
+    return '';
   }
   if (nom === 'offPublier') {
     if (args.vu != null && (S.publie?.n || 0) !== args.vu) return 'Le site a été publié ailleurs pendant que cet écran était ouvert (un autre onglet). Rien n\'a été publié ici : relisez les changements, puis publiez de nouveau.';

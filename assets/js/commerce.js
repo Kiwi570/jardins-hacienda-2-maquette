@@ -27,6 +27,8 @@ const nb = (n) => String(arr3(n)).replace('.', ',');
 export const euros = (n) => `${String(arr(n)).replace('.', ',')} €`;
 const NOMS_UNITE = { piece: ['pièce', 'pièces'], kilo: ['kg', 'kg'], formule: ['formule', 'formules'], personne: ['personne', 'personnes'], forfait: ['forfait', 'forfaits'], carte: ['carte', 'cartes'] };
 /** Une quantité dite avec son unité : « 2 pièces », « 1,5 kg ». Sans unité connue, le nombre seul n'est jamais présenté comme des pièces. */
+/** Le nom d'une unité, pour une phrase : « à la pièce », « au kilo ». */
+export const nomUnite = (u) => ({ piece: 'à la pièce', kilo: 'au kilo', formule: 'à la formule', personne: 'par personne', forfait: 'au forfait', carte: 'à la carte' }[u] || 'sans unité');
 export const quantite = (q, unite) => { const u = NOMS_UNITE[unite]; return u ? `${nb(q)} ${+q > 1 ? u[1] : u[0]}` : `${nb(q)} (unité à préciser)`; };
 const MOMENTS = { midi: 'à midi', soir: 'le soir' };
 export const momentTexte = (m) => MOMENTS[m] || 'moment à préciser';
@@ -116,7 +118,9 @@ const lanceeLe = (c) => (c.historique || []).find((h) => h.quoi === 'preparation
 export function lotsDe(c) { return c?.production ? c.production.lots || [] : preparationCommencee(c) ? lotsDeLignes(c, lanceeLe(c), 'reprise') : []; }
 /** La production de cette commande est-elle « à vérifier » (son historique ne permet pas de la reconstituer avec certitude) ? */
 export const productionAVerifier = (c) => (c?.production ? !!c.production.aVerifier : preparationCommencee(c) && corrigeeAvant(c));
-const cleProduit = (x) => x.offre || `nom:${x.nom}`;
+/* v7.18.0 : un produit se regroupe par référence ET par unité. Deux pièces et un kilo et demi de la même référence ne
+   s'additionnent jamais (une référence a pu changer d'unité entre deux commandes) : ce sont deux lignes. */
+const cleProduit = (x) => `${x.offre || `nom:${x.nom}`}|${x.unite || ''}`;
 const parProduit = (liste) => { const m = new Map(); for (const x of liste || []) { const k = cleProduit(x), y = m.get(k) || { offre: x.offre || '', nom: x.nom, unite: x.unite, quantite: 0 }; y.quantite = arr3(y.quantite + (+x.quantite || 0)); m.set(k, y); } return m; };
 /** Une commande dont la préparation a commencé et à laquelle il manque de la production (après une rectification) : ce qui manque, produit par produit. Vide pour une commande terminée. */
 export const manqueDe = (c) => (c && ['preparation', 'prete'].includes(c.etat) ? resteAProduire(c) : []);
@@ -134,16 +138,18 @@ export function resteAProduire(c, lignes = c?.lignes) {
  * créneau sont recalculés par l'appelant ; ses lots, eux, restent comptés : ils sont produits).
  */
 export function engagements(S, jour, sauf = '') {
-  const engagee = {}, reservee = {}, retraits = { midi: 0, soir: 0 }, aVerifier = [], plus = (o, k, q) => { o[k] = arr3((o[k] || 0) + q); };
+  const engagee = {}, reservee = {}, retraits = { midi: 0, soir: 0 }, aVerifier = [], vues = {}, plus = (o, k, q, u) => { o[k] = arr3((o[k] || 0) + q); (vues[k] ||= new Set()).add(u || ''); };
   for (const c of Object.values(S?.commerce?.commandes || {})) {
-    for (const l of lotsDe(c)) if (l.offre && l.jour === jour && l.quantite > 0) plus(engagee, l.offre, l.quantite);
+    for (const l of lotsDe(c)) if (l.offre && l.jour === jour && l.quantite > 0) plus(engagee, l.offre, l.quantite, l.unite);
     if (productionAVerifier(c)) aVerifier.push(c.ref);
     if (c.id === sauf || c.jour !== jour) continue;
-    if (ACTIVES.includes(c.etat)) for (const r of resteAProduire(c)) if (r.offre) plus(reservee, r.offre, r.quantite);
+    if (ACTIVES.includes(c.etat)) for (const r of resteAProduire(c)) if (r.offre) plus(reservee, r.offre, r.quantite, r.unite);
     if (ENGAGEES.includes(c.etat) && c.moment) retraits[c.moment] = (retraits[c.moment] || 0) + 1;
   }
-  const production = { ...engagee }; for (const [k, q] of Object.entries(reservee)) plus(production, k, q);
-  return { production, engagee, reservee, retraits, aVerifier };
+  const production = { ...engagee }; for (const [k, q] of Object.entries(reservee)) production[k] = arr3((production[k] || 0) + q);
+  /* v7.18.0 · `unites` : les unités dans lesquelles chaque référence est comptée ce jour-là. Plus d'une : la somme par
+     référence mêle des unités, elle ne peut pas être comparée à une capacité. */
+  return { production, engagee, reservee, retraits, aVerifier, unites: Object.fromEntries(Object.entries(vues).map(([k, v]) => [k, [...v]])) };
 }
 /**
  * Cette commande tient-elle dans les capacités de son jour de retrait ? `sauf` : la commande elle-même quand on la
@@ -155,9 +161,13 @@ export function disponibilite(S, { jour, moment, lignes = [], sauf = '' }) {
   const cap = capacites(S), e = engagements(S, jour, sauf), refus = [], production = [];
   const propre = sauf ? S?.commerce?.commandes?.[sauf] : null, deja = parProduit(propre ? lotsDe(propre) : []);
   for (const x of parProduit(lignes.filter((l) => l.offre)).values()) {
-    const fait = deja.get(x.offre)?.quantite || 0, demande = Math.max(0, arr3(x.quantite - fait)), c = cap.production[x.offre], engage = e.production[x.offre] || 0;
+    const fait = deja.get(cleProduit(x))?.quantite || 0, demande = Math.max(0, arr3(x.quantite - fait)), c = cap.production[x.offre], engage = e.production[x.offre] || 0;
+    /* v7.18.0 : la même référence comptée dans une autre unité ce jour-là, ou dans cette commande même. */
+    const autres = [...new Set([...(e.unites[x.offre] || []), ...lignes.filter((l) => l.offre === x.offre).map((l) => l.unite || '')])].filter((u) => u !== (x.unite || ''));
     const ligne = { offre: x.offre, nom: x.nom, unite: x.unite, aRemettre: x.quantite, dejaEngage: fait, demande, engage, engagee: e.engagee[x.offre] || 0, reservee: e.reservee[x.offre] || 0 };
     if (typeof c !== 'number') { production.push({ ...ligne, capacite: null, reste: null }); continue; }
+    if (autres.length) { production.push({ ...ligne, capacite: null, reste: null, melange: true });
+      refus.push(`« ${x.nom} » : cette référence est comptée dans deux unités pour le ${jourTexte(jour)} (${[x.unite || '', ...autres].map(nomUnite).join(' et ')}). Sa capacité de production ne peut pas être contrôlée : remettez les commandes dans la même unité, ou retirez la capacité de cette référence.`); continue; }
     const reste = Math.max(0, arr3(c - engage)); production.push({ ...ligne, capacite: c, reste });
     if (demande > reste) refus.push(reste > 0 ? `« ${x.nom} » : il ne reste que ${quantite(reste, x.unite)} à produire pour le ${jourTexte(jour)} (demande : ${quantite(demande, x.unite)}${fait ? ' en plus' : ''} ; capacité : ${quantite(c, x.unite)}).` : `« ${x.nom} » : la production du ${jourTexte(jour)} est complète (capacité ${quantite(c, x.unite)}).`);
   }
@@ -191,7 +201,10 @@ export function preparation(S, { jour = '', moment = '' } = {}) {
       if (c.etat === 'annulee' || total.get(k).quantite !== r || lots.some((y) => cleProduit(y) === k && y.jour !== c.jour)) p.ecarts.push({ id: c.id, ref: c.ref, etat: c.etat, engage: x.quantite, aRemettre: r, manque: ACTIVES.includes(c.etat) ? Math.max(0, arr3(r - total.get(k).quantite)) : 0, retrait: c.jour, moment: c.moment, jours: [...new Set(lots.filter((y) => cleProduit(y) === k).map((y) => y.jour))] });
     }
   }
-  return { produits: [...par.values()].sort((a, b) => a.nom.localeCompare(b.nom, 'fr')), commandes: l.sort((a, b) => `${a.jour}${a.moment === 'midi' ? 0 : 1}`.localeCompare(`${b.jour}${b.moment === 'midi' ? 0 : 1}`) || a.ref.localeCompare(b.ref)),
+  /* v7.18.0 : une référence présente dans deux unités a deux lignes ; sa capacité n'est comparée à aucune. */
+  const nbUnites = new Map(); for (const x of par.values()) if (x.offre) nbUnites.set(x.offre, (nbUnites.get(x.offre) || 0) + 1);
+  for (const x of par.values()) if (x.offre && nbUnites.get(x.offre) > 1) { x.melange = true; x.capacite = null; }
+  return { produits: [...par.values()].sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || String(a.unite).localeCompare(String(b.unite))), commandes: l.sort((a, b) => `${a.jour}${a.moment === 'midi' ? 0 : 1}`.localeCompare(`${b.jour}${b.moment === 'midi' ? 0 : 1}`) || a.ref.localeCompare(b.ref)),
     aVerifier: toutes.filter(productionAVerifier).map((c) => ({ id: c.id, ref: c.ref })) };
 }
 /** Les jours où quelque chose est à préparer, à remettre ou déjà engagé en production. */
@@ -390,12 +403,18 @@ const tel = (t) => String(t || '').replace(/\D/g, '').replace(/^33/, '0');
 /**
  * Ce qui revient à un client dans sa fiche : ses commandes, les cadeaux qu'il a achetés, les cartes dont il est le
  * bénéficiaire. Le rattachement est sûr ou n'est pas : le téléphone ou l'e-mail du client, ou une association faite à la
- * main (`liens`). Un nom seul, une signature « De la part de » ou un prénom de bénéficiaire ne suffisent jamais.
+ * main (`liens`). Un nom seul, une signature « De la part de » ou un prénom de bénéficiaire ne suffisent jamais, ni un
+ * numéro de téléphone que plusieurs clients identifiés partagent.
  */
-export function commerceDuClient(client, demandes, S, lieux) {
+export function commerceDuClient(client, demandes, S, lieux, { telephonePartage = false } = {}) {
   const t = tel(client?.telephone), m = String(client?.email || '').toLowerCase().trim(), liens = S?.commerce?.liens || {};
+  /* v7.18.0 · `telephonePartage` : le numéro de ce client est partagé par plusieurs clients identifiés (l'appelant le sait
+     par `partagesConnus`). Pour la fiche d'un client identifié, un tel numéro ne prouve plus rien : il ne rattache aucune
+     commande. Restent les demandes rangées dans la fiche, l'e-mail et l'association faite à la main. La fiche tenue par
+     le seul numéro n'est pas concernée. Cette règle ne charge aucun autre module : la page À emporter du site l'utilise. */
+  const partage = !!(t && telephonePartage && String(client?.id || '').startsWith('c:'));
   /* `client.demandes` : les demandes déjà rangées dans cette fiche par sa clé (son téléphone, ou la demande elle-même). */
-  const siennes = new Set(client?.demandes || []), meme = (x) => (t && tel(x?.telephone) === t) || (m && String(x?.email || '').toLowerCase().trim() === m);
+  const siennes = new Set(client?.demandes || []), meme = (x) => (!partage && t && tel(x?.telephone) === t) || (m && String(x?.email || '').toLowerCase().trim() === m);
   const cmd = commandes(demandes, S, lieux).filter((c) => liens[`commande:${c.id}`] === client.id || (!liens[`commande:${c.id}`] && (siennes.has(c.id) || meme(c.client))));
   const cad = cadeaux(demandes, S, lieux).filter((c) => liens[`cadeau:${c.id}`] === client.id || (!liens[`cadeau:${c.id}`] && (siennes.has(c.id) || meme(c.acheteur))));
   const recues = cartes(S).filter((c) => liens[`carte:${c.id}`] === client.id);
@@ -648,7 +667,8 @@ export function refusCommerce(S, nom, args = {}, ctx = {}) {
       if (offre && typeof cap === 'number') {
         const apres = effetRectification(S, args);
         for (const j of [...new Set([x?.jour, args.jour, c.jour].filter(Boolean))]) {
-          const a = engagements(S, j).production[offre] || 0, b = engagements(apres, j).production[offre] || 0;
+          const ea = engagements(apres, j), a = engagements(S, j).production[offre] || 0, b = ea.production[offre] || 0;
+          if ((ea.unites[offre] || []).length > 1 && b > a) return `« ${nomP} » : cette référence est comptée dans deux unités pour le ${jourTexte(j)} (${ea.unites[offre].map(nomUnite).join(' et ')}). Sa capacité de production ne peut pas être contrôlée : rien n'a été changé.`;
           if (b > cap && b > a) return j === args.jour && (!x || args.jour !== x.jour || q > x.quantite)
             ? `« ${nomP} » : la capacité du ${jourTexte(j)} est de ${quantite(cap, unite)}, et la production déjà comptée ce jour-là est de ${quantite(arr3(a - (x && x.jour === j ? x.quantite : 0)), unite)}. Avec ${quantite(q, unite)} de plus, elle serait dépassée : rien n'a été changé.`
             : `« ${nomP} » : après cette rectification, il resterait ${quantite(arr3(b - a), unite)} de plus à produire pour le ${jourTexte(j)}, jour du retrait, où la capacité est de ${quantite(cap, unite)} (déjà ${quantite(a, unite)} comptés). Rien n'a été changé : corrigez d'abord ce que le client retire, ou le jour du retrait.`;
