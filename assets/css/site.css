@@ -6265,3 +6265,13 @@ div.esp-com-alerte.esp-carte { display: grid; gap: 4px; }
 .esp-rail__onglet:focus-visible { outline: 3px solid var(--or-fonce); outline-offset: 2px; }
 :is([data-com-preparation], [data-com-cartes]) > .esp-rec-tete .esp-rec-tete__titre { font-size: clamp(1.3rem, 1.1rem + .6vw, 1.6rem); }
 @media (max-width: 640px) { .esp-rail { width: auto; border-radius: 20px; } .esp-rail__onglet { flex: 1 1 auto; justify-content: center; gap: 6px; padding: 0 8px; border-radius: 16px; font-size: 14px; } }
+
+/* =====================================================================================================================
+   v7.17.1 · Accessibilité (contrôle axe-core du 3 décembre 2026) : aucun changement visible à la souris.
+   ===================================================================================================================== */
+/* La rangée d'avis défile : elle se prend au clavier, et le montre. */
+.avis-defile__rang:focus-visible { outline: 3px solid var(--or, #e9a23b); outline-offset: 4px; border-radius: 12px; }
+/* L'étiquette d'un point du plan n'apparaît qu'au survol : son nom est porté par le bouton lui-même. */
+/* Un texte masqué (position absolue) placé dans une rangée qui défile sort de la rangée si son bouton n'est pas son
+   repère : la page s'élargit. Chaque bouton qui porte un texte masqué est donc son propre repère. */
+.pds__filtre, .dej-cat__bouton, .resa__jour, .avent__cellule { position: relative; }

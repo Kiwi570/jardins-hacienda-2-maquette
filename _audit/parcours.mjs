@@ -1,11 +1,24 @@
 /* Parcours propres aux Jardins de l'Hacienda (2) : carte cadeau (total), filtre végétarien de la carte,
    table choisie sur le plan qui passe à la réservation, statut « ouvert maintenant », comptes à rebours. */
+import { readFileSync } from 'node:fs';
 import parcoursEspace from './parcours-espace.mjs';
 
 export default async function (outils) {
   await parcoursSite(outils);
-  /* v7.7.0 : l'espace restaurateur, de l'intérieur (réserver puis confirmer, chaque rubrique mesurée). */
-  await parcoursEspace(outils);
+  /* v7.7.0 : l'espace restaurateur, de l'intérieur (réserver puis confirmer, chaque rubrique mesurée).
+     v7.17.1 : les parcours de l'espace sont indépendants (chacun ouvre son propre navigateur isolé) ; ils se répartissent entre
+     plusieurs files, la plus longue d'abord. Mesuré : environ 22 minutes à quatre files, contre 62 à la suite.
+     JH_PARCOURS_PARALLELES=1 les rejoue à la suite ; PARCOURS_ESPACE=<identifiants> n'en joue que certains (mise au point). */
+  const files = Math.max(1, Math.min(6, +(process.env.JH_PARCOURS_PARALLELES || 4) || 1));
+  if (process.env.PARCOURS_ESPACE || files === 1) { await parcoursEspace(outils); return; }
+  const source = readFileSync(new URL('./parcours-espace.mjs', import.meta.url), 'utf8');
+  const reperes = [...source.matchAll(/SEUL\.includes\('([^']+)'\)/g)].filter((m, i, l) => l.findIndex((x) => x[1] === m[1]) === i);
+  const attente = reperes.map((m, i) => ({ id: m[1], poids: (reperes[i + 1]?.index ?? source.length) - m.index })).sort((a, b) => b.poids - a.poids).map((x) => x.id);
+  let arret = null;
+  await Promise.all(Array.from({ length: files }, async () => {
+    for (let id = attente.shift(); id && !arret; id = attente.shift()) { try { await parcoursEspace({ ...outils, seul: [id] }); } catch (e) { arret = arret || e; } }
+  }));
+  if (arret) throw arret;
 }
 
 async function parcoursSite({ contexte, attendrePret, attendre, BASE, R, T }) {

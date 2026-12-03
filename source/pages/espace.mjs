@@ -87,7 +87,7 @@ export default (c) => {
   };
   return html`
 <section class="espace" id="espace" data-espace aria-labelledby="espace-titre">
-  ${brut(`<script>try{if(sessionStorage.getItem('jh-espace-session')==='1')document.documentElement.classList.add('esp-dedans')}catch(e){}</script>`)}
+  ${brut(`<script>try{if(sessionStorage.getItem('jh-espace-session')==='1'||(/[?&]demo=[a-z0-9-]{1,24}(&|$)/.test(location.search)&&!document.querySelector('meta[name="jh-api"]')))document.documentElement.classList.add('esp-dedans')}catch(e){}</script>`)}
   <div class="conteneur espace__cadre">
     <header class="esp-tete">
       <p class="esp-tete__sur"><span class="esp-demo"><span class="esp-long">Démonstration</span><span class="esp-court">Démo</span></span> <span class="esp-tete__maison">Les Jardins de l'Hacienda</span></p>

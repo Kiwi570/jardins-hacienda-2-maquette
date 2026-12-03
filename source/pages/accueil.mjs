@@ -85,7 +85,7 @@ function bandeAvis(c) {
   /* Rang 1 : tous les avis ; rang 2 : les mêmes, dans un autre ordre (sur un écran bas, seul le rang 1 reste). */
   const A = c.donnees.avis, S = A.sources, L = A.avis, moitie = Math.ceil(L.length / 2);
   const rangs = [L, [...L.slice(moitie), ...L.slice(0, moitie)]];
-  return rangs.map((r, k) => `<div class="avis-defile__rang${k ? ' avis-defile__rang--2' : ''}"><ul class="avis-defile__piste">${r.map((a) => carteAvis(a, S, false)).join('')}${r.map((a) => carteAvis(a, S, true)).join('')}</ul></div>`).join('');
+  return rangs.map((r, k) => `<div class="avis-defile__rang${k ? ' avis-defile__rang--2' : ''}" tabindex="0" role="group" aria-label="Avis des clients, rangée ${k + 1}"><ul class="avis-defile__piste">${r.map((a) => carteAvis(a, S, false)).join('')}${r.map((a) => carteAvis(a, S, true)).join('')}</ul></div>`).join('');
 }
 
 const PV = (lat, lon) => [Math.round((lon - 5.55) * 300), Math.round((49.75 - lat) * 455)];
@@ -251,8 +251,8 @@ if(k==='hiver-jour')return;var a='data-t-'+k,l=document.querySelectorAll('#midi 
           <p class="dej-semaine__texte">${c.t('accueil.dejeuner.semaine.texte')}</p>
           <ol class="dej-cats" data-effet="dej-semaine" aria-label="${c.s('accueil.dejeuner.semaine.categories')}">
             ${semaine.map((x, i) => html`<li class="dej-cat" style="--i:${i}" data-dej-cat="${i}">
-              <button type="button" class="dej-cat__bouton" data-dej-aller="${i}" aria-label="${c.s('accueil.dejeuner.semaine.aller', { nom: c.s(`accueil.dejeuner.semaine.${x.cle}`) })}">
-                <span class="dej-cat__num" aria-hidden="true">0${i + 1}</span>
+              <button type="button" class="dej-cat__bouton" data-dej-aller="${i}">
+                <span class="visuellement-cache">${c.s('accueil.dejeuner.semaine.aller', { nom: '' }).trim()} </span><span class="dej-cat__num" aria-hidden="true">0${i + 1}</span>
                 <span class="dej-cat__corps"><span class="dej-cat__nom">${c.t(`accueil.dejeuner.semaine.${x.cle}`)}</span><span class="dej-cat__detail"><span><strong>${x.fourchette}</strong> · ${x.nombre}</span></span></span>
               </button>
             </li>`)}

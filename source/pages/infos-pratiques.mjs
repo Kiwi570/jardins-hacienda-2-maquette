@@ -155,7 +155,7 @@ export default (c) => {
       <div class="plan-domaine__carte" data-effet="plan-domaine">
         ${brut(PLAN_SVG)}
         <div class="plan-domaine__points" role="group" aria-label="${c.s('receptions.planLieux')}">
-          ${PLAN.map((p, i) => html`<button type="button" class="plan-domaine__point" style="left:${p.x}%;top:${p.y}%" data-plan-point="${p.cle}" aria-pressed="${i === 0 ? 'true' : 'false'}" aria-controls="plan-fiche-${p.cle}"><span>${c.t(`receptions.plan.${p.cle}.nom`)}</span></button>`)}
+          ${PLAN.map((p, i) => html`<button type="button" class="plan-domaine__point" style="left:${p.x}%;top:${p.y}%" data-plan-point="${p.cle}" aria-pressed="${i === 0 ? 'true' : 'false'}" aria-controls="plan-fiche-${p.cle}" aria-label="${c.s(`receptions.plan.${p.cle}.nom`)}"><span aria-hidden="true">${c.t(`receptions.plan.${p.cle}.nom`)}</span></button>`)}
         </div>
       </div>
       <div class="plan-domaine__fiches" aria-live="polite">
