@@ -49,7 +49,7 @@ test('Demandes : trois onglets nommés, qui ouvrent les écrans existants par le
 
 test('un écran secondaire prend le grand titre ; la rubrique devient un repère', () => {
   assert.match(ESPACE, /classList\.toggle\('est-sous-ecran', !!\$\('\.esp-vue__corps :is\(\.esp-rec-retour, \.esp-retour\)', v\)\)/);
-  assert.match(CSS, /\.esp-vue\.est-sous-ecran \.esp-vue__titre \{[^}]*font-size: 13px;/);
+  assert.match(CSS, /\.esp-vue\.est-sous-ecran \.esp-vue__titre \{[^}]*font-size: var\(--e-t-petit\);/);   /* v7.19.0 : la taille vient du système (13 px) */
 });
 
 test('téléphone : la barre du bas porte les noms de l\'ordinateur ; « Agenda » n\'est plus en double dans « Plus »', () => {

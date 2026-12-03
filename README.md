@@ -78,8 +78,10 @@ Transition entre les pages (v7.5) : un papier crème qui monte en cloche depuis 
 | Dates des pool parties | « Les dates sont annoncées sur Instagram. » |
 | Assiettes générées | jamais présentées comme un plat de la carte : les plats gardent leurs noms et leurs prix à côté, l'image porte « Illustration générée » |
 
-## L'espace restaurateur (démonstration, v7.18.0)
+## L'espace restaurateur (démonstration, v7.19.0)
 
+> **v7.19.0 — le système visuel de l'espace.** Une couleur pour agir (le rouge de la maison ; le vert dit un état acquis), trois formes pour trois gestes (onglet souligné, puce rectangulaire, pilule d'action), un corps de texte à 16 px, trois arrondis, des valeurs écrites une fois (`--e-…` dans `assets/css/site.css`). Seule l'apparence change. Détail : `_exploitation/livraison-v7.19.0.md`.
+>
 > **v7.18.0 — des règles qui tiennent.** Les six constats de fiabilité métier sont corrigés dans les règles communes : l'effectif d'une réception ne dépasse plus la capacité des espaces retenus ; « Ils sont encore à table » et « Annuler » ne contournent plus les règles (une table donnée entre-temps n'est pas reprise) ; deux unités d'un même produit ne s'additionnent plus ; un téléphone partagé ne rattache plus une commande à deux fiches ; sur le site d'essai connecté, le suivi entre appareils ne manque plus un changement. Détail : `_exploitation/livraison-v7.18.0.md` et `_exploitation/suivi-constats-metier.md`.
 >
 > **v7.17.1 — sûr à montrer.** Accessibilité du site et de l'espace (0 défaut mesuré par axe-core sur 10 pages et 46 écrans), plus de saut d'écran à l'ouverture de l'espace en démonstration, audit de l'espace joué en parallèle. Aucune règle ni donnée modifiée. Six constats de fiabilité métier y sont reproduits ; ils sont corrigés en v7.18.0. Détail : `_exploitation/livraison-v7.17.1.md`.
