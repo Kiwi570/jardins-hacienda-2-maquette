@@ -6292,6 +6292,8 @@ div.esp-com-alerte.esp-carte { display: grid; gap: 4px; }
   --e-surface: #fffdf8;
   --e-action: var(--rouge, #b8322c); --e-action-fonce: #98261f;
   --e-ombre: 0 24px 46px -40px rgba(28, 23, 18, .45);
+  /* v7.19.1 · La largeur d'une ligne de lecture : 58 fois la largeur du « 0 », soit 70 à 75 caractères réels. */
+  --e-ligne: 58ch;
 }
 .espace { --esp-carte: var(--e-surface); }
 
@@ -6322,7 +6324,7 @@ html[data-page="espace"] .bouton { min-height: 44px; padding: 0 18px; border: 1p
 .esp-choix__b { border-radius: var(--e-r-champ); font-size: var(--e-t-corps); }
 
 /* ---------- Lire : des lignes de 75 caractères au plus. ---------- */
-.esp-aide, .esp-intro, .esp-vide, .esp-note-demo, .esp-bonjour { max-width: 75ch; }
+.esp-aide, .esp-intro, .esp-vide, .esp-note-demo, .esp-bonjour { max-width: var(--e-ligne); }
 
 /* ---------- La taille de base. Sans taille propre, un texte de l'espace est au corps (16 px), à l'ordinateur comme au
    téléphone. La navigation de gauche, à l'ordinateur, reste un cran au-dessus. ---------- */
@@ -6348,3 +6350,18 @@ html[data-page="espace"] body { font-size: var(--e-t-corps); }
 @media (min-width: 1100px) and (max-width: 1499px) { .esp-quoi__touche { display: none; } .esp-quoi { padding-right: 16px; } }
 .esp-outils { gap: 6px 12px; }
 @media (min-width: 1280px) and (max-width: 1339px) { .esp-outils { gap: 6px 8px; } }
+
+/* =====================================================================================================================
+   v7.19.1 · La densité (audit du 3 décembre 2026, recommandation R16). Moins d'actions à l'ouverture d'un écran, sans
+   rien retirer : ce qui sert rarement s'ouvre à la demande. Des lignes de lecture de 75 caractères au plus.
+   ===================================================================================================================== */
+/* Les paragraphes de lecture qui n'avaient pas encore de largeur. Les lignes d'une liste (un plat, une offre, une
+   réservation) ne sont pas des paragraphes : elles gardent toute la largeur de leur carte. */
+.esp-intro, .esp-demo-choix__intro, .esp-demo-visite p, .esp-bilan__dates, .esp-mise__intro, .esp-mise__sert, .esp-mise__limites li, .esp-rec-situation, .esp-rec-version p, .esp-plat__desc, .esp-offre__detail, .esp-ev__texte, .esp-dem__texte, .esp-cmd__option p { max-width: var(--e-ligne); }
+/* La carte : « Changer l'ordre » ouvre les flèches d'une rubrique ; elles ne sont plus sur chaque plat. */
+.esp-rubrique__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; }
+/* Le catalogue, sous « Tout » : un titre par genre. */
+.esp-offres-groupe { margin-top: 22px; }
+.esp-offres-groupe__titre { margin: 0 0 8px; font-family: var(--police-titres); font-size: var(--e-t-h4); font-weight: 600; }
+.esp-offres-groupe__titre small { margin-left: 6px; font-family: var(--police-texte); font-size: var(--e-t-note); font-weight: 600; color: var(--couleur-texte-doux); }
+

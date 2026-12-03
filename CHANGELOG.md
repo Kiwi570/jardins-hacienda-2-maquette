@@ -104,6 +104,18 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**La densité de l'espace (v7.19.1)**
+
+Seconde partie de l'étape « Beau » de l'audit du 3 décembre 2026 (recommandation R16). Rien n'est retiré : ce qui sert rarement s'ouvre à la demande. Aucune règle, aucune donnée, aucun texte.
+
+- **La mesure d'abord, et une cible corrigée.** L'audit visait 15 actions à l'ouverture d'un écran. Sur les 23 comptées à l'ordinateur, 10 sont la navigation et la barre du haut, présentes partout. Le contenu d'un écran porte en moyenne 13 actions à l'ordinateur et 8 au téléphone. Les écrans encore chargés le sont par nature (plan de salle, calendrier, ardoise).
+- **La carte :** les flèches « Monter » et « Descendre » ne sont plus sur chaque plat. Un bouton « Changer l'ordre » par rubrique les ouvre, « Terminer l'ordre » les referme ; au clavier comme au clic, le focus suit. L'écran passe de 22 à 17 actions à l'ouverture. L'action d'ordre et son annulation n'ont pas changé.
+- **Le catalogue :** sous « Tout », les offres se lisent par genre, avec un titre et un compte par genre. Un filtre garde la liste simple. Mêmes lignes, mêmes actions.
+- **Les lignes de lecture :** les textes d'aide, d'introduction et les descriptions ont une largeur écrite une fois (`--e-ligne`, 58 fois la largeur du « 0 », soit 70 à 75 caractères réels).
+- **Ce que la mesure dit :** le gain est modeste. Actions du contenu à l'ouverture : 13,1 → 12,9 à l'ordinateur, inchangé au téléphone (8,2).
+- **Contrôles :** `densite-v7191.test.mjs` (3 contrôles) ; « Changer l'ordre » et le catalogue par genre sont joués à l'écran par les parcours d'audit « la carte en main » et « offres ».
+- **Documents :** `livraison-v7.19.1.md`, `captures-v7.19.1/` ; le contrôle en ligne de la v7.19.0 est ajouté à `livraison-v7.19.0.md`.
+
 **Le système visuel de l'espace (v7.19.0)**
 
 Première partie de l'étape « Beau » de l'audit du 3 décembre 2026 (recommandations R14 et R15). Seule l'apparence de l'espace change : aucune règle, aucune donnée, aucun parcours, aucun texte (un libellé raccourci dans la barre du haut). Le site public n'est pas touché.
