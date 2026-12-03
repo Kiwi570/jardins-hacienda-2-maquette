@@ -381,8 +381,17 @@ export function refusReception(ctx, S, salle, nom, args = {}) {
   const clos = d.cloture?.etat;
   if (clos && !['recRouvrir', 'recModifier'].includes(nom)) return clos === 'sans-suite' ? 'Ce dossier est classé sans suite : rouvrez-le d\'abord.' : 'Cette réception est terminée.';
   if (nom === 'recModifier') {
-    const c = args.champs || {}, touche = ['jour', 'horaires', 'retenus'].some((k) => k in c);
-    return touche && retenueActive(d.retenue, maintenant) ? 'Des espaces sont retenus pour ce dossier : la date, les horaires et les espaces se changent avec « Vérifier et déplacer », qui recontrôle les disponibilités.' : '';
+    const c = args.champs || {}, touche = ['jour', 'horaires', 'retenus'].some((k) => k in c), active = retenueActive(d.retenue, maintenant);
+    if (touche && active) return 'Des espaces sont retenus pour ce dossier : la date, les horaires et les espaces se changent avec « Vérifier et déplacer », qui recontrôle les disponibilités.';
+    /* v7.18.0 : l'effectif saisi directement dans le dossier repasse par le contrôle de capacité des espaces retenus,
+       celui de `conflits` (le même que pour retenir, déplacer ou accepter un changement). Sans espaces retenus, rien
+       n'est engagé : la saisie reste libre, et la capacité sera contrôlée au moment de retenir. */
+    if (active && c.projet && ('invitesConfirmes' in c.projet || 'invitesAnnonces' in c.projet)) {
+      const p = { ...(d.projet || {}), ...c.projet }, avant = entier(d.projet?.invitesConfirmes) || entier(d.projet?.invitesAnnonces), apres = entier(p.invitesConfirmes) || entier(p.invitesAnnonces);
+      if (apres > avant) { const trop = conflits(ctx, S, salle, d, { jour: d.jour, horaires: d.horaires, espaces: d.espaces?.retenus || [], invites: apres }).bloquants.find((x) => x.type === 'capacite');
+        if (trop) return `${trop.texte.replace(/ : choisissez.*$/, '.')} Les espaces de ce dossier sont ${d.retenue.etat === 'ferme' ? 'réservés' : 'retenus'} : l'effectif n'est pas modifié. Changez d'abord d'espace avec « Vérifier et déplacer ».`; }
+    }
+    return '';
   }
   if (nom === 'recRetenir') {
     if (!['option', 'ferme'].includes(args.type)) return 'Cette retenue est inconnue.';

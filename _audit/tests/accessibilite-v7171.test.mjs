@@ -67,3 +67,7 @@ test('un texte masqué ne peut pas élargir la page : le bouton qui le porte est
      texte masqué sortait de la rangée et élargissait la page Réserver de 343 px. */
   assert.match(CSS, /\.pds__filtre, \.dej-cat__bouton, \.resa__jour, \.avent__cellule \{ position: relative; \}/);
 });
+
+test('v7.18.0 · le bouton des démonstrations (espace hors démonstration) : son nom contient ses deux textes, long et court', () => {
+  assert.match(balise(ESPACE, 'data-demo-lancer '), /aria-label="Démonstrations : lancer une démonstration"/);
+});

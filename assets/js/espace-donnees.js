@@ -200,9 +200,12 @@ const parId = (courante, sauvee) => [...courante, ...sauvee.filter((x) => !coura
  *   garde(nom, args, etat) : le garde-fou métier ; s'il rend une phrase, l'action est refusée et rien n'est enregistré.
  *   regle(nom, args, etat) : la forme complète, { refus?, suites?: [{ nom, args }], note? }. Les suites sont des
  *     actions appliquées dans le même enregistrement (une table retirée parce qu'elle ne convient plus) ; la note le dit.
+ *   annulation(avant, apres) : v7.18.0, les règles d'une annulation, { refus?, suites?, note? }. `avant` est l'état
+ *     courant, `apres` celui que l'annulation veut écrire. Un refus laisse tout en place ; les suites s'appliquent à
+ *     l'état rétabli, dans le même enregistrement (une table donnée entre-temps n'est pas reprise).
  *   derives : les listes calculées, recalculées après chaque action et chaque annulation, jamais comparées.
  */
-export function creerDepot(stockage = stockLocal, horloge = () => Date.now(), { garde, regle, derives = [] } = {}) {
+export function creerDepot(stockage = stockLocal, horloge = () => Date.now(), { garde, regle, annulation, derives = [] } = {}) {
   let etat = stockage.lire(), raison = '', note = '', conflits = 0, gardes = [], partiel = '';
   const pile = [], abonnes = new Set();
   const prevenir = (quoi) => { for (const f of abonnes) f(quoi); };
@@ -265,7 +268,13 @@ export function creerDepot(stockage = stockLocal, horloge = () => Date.now(), { 
      */
     annuler() {
       const p = pile.pop(); if (!p) return false;
-      const r = defaire(sansDerives(stockage.lire()), p.changements); deriver(r.etat);
+      const courant = sansDerives(stockage.lire()), r = defaire(courant, p.changements);
+      /* v7.18.0 : annuler ne contourne pas les règles. L'état rétabli leur est soumis ; un refus laisse tout en place (le
+         geste reste annulable plus tard), une suite s'applique dans le même enregistrement. */
+      const avis = annulation?.(courant, r.etat) || {}; raison = avis.refus || ''; note = '';
+      if (raison) { pile.push(p); prevenir({ type: 'refus', nom: 'annuler', raison }); return false; }
+      for (const s of avis.suites || []) r.etat = appliquer(r.etat, s.nom, s.args);
+      note = avis.note || ''; deriver(r.etat);
       if (!stockage.ecrire(r.etat)) { pile.push(p); prevenir({ type: 'refus', nom: 'annuler', raison: '' }); return false; }
       partiel = '';
       if (p.site && stockage.ecrireResasSite(parId(stockage.resasSite(), p.site)) === false) partiel = 'les réservations venues du site';

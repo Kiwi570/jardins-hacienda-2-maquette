@@ -5704,9 +5704,13 @@ var vue = (r) => ({
   placement: r.genre || ""
 });
 var lireResa = async (c, id, verrou = "") => (await c.query(`select ${COLONNES} ${DE} where r.id = $1 ${verrou}`, [id])).rows[0];
+async function signaler(c, quoi, id) {
+  await c.query("select pg_advisory_xact_lock(779002)");
+  await c.query("insert into suivi (quoi, id) values ($1, $2)", [quoi, String(id)]);
+}
 async function tracer(c, compte, action, cible, id, detail = {}) {
   await c.query("insert into journal (compte_id, role, action, cible, cible_id, detail) values ($1, $2, $3, $4, $5, $6)", [compte?.id || null, compte?.role || "public", action, cible, String(id), detail]);
-  await c.query("insert into suivi (quoi, id) values ($1, $2)", [cible, String(id)]);
+  await signaler(c, cible, id);
 }
 var ACTIFS = ["confirmee", "arrivee"];
 var verrouJour = (c, jour) => c.query("select pg_advisory_xact_lock(hashtext($1))", [`jour:${jour}`]);
@@ -5748,7 +5752,7 @@ async function affecter(c, r, { table = "", garder = "" } = {}) {
             throw e;
           }
         }
-        return { table, placement: "placement" };
+        return { table, placement: "placement", deplacees: genes.map((g) => g.id) };
       }
     }
     const o = genes.find((g) => g.genre === "placement") || genes[0];
@@ -5846,10 +5850,11 @@ async function creerParEquipe(db, compte, entree, { cle = "" } = {}) {
     const avis = verifier2(R, e, { public: false, auj: n.iso, minute: n.min });
     await verrouJour(c, e.date);
     const id = await inserer(c, e, R, { origine: "telephone", statut: "confirmee", compte });
-    const r = await lireResa(c, id);
-    await affecter(c, r, { table: texte(entree?.tableChoisie, 8) });
+    const r = await lireResa(c, id), res = await affecter(c, r, { table: texte(entree?.tableChoisie, 8) });
     if (cle) await c.query("update idempotence set reservation_id = $2 where cle = $1", [cle, id]);
+    for (const autre of res?.deplacees || []) await versionSuivante(c, autre);
     await tracer(c, compte, "creation", "reservation", id, { origine: "telephone", alerte: avis.alerte });
+    for (const autre of res?.deplacees || []) await signaler(c, "reservation", autre);
     return { reservation: vue(await lireResa(c, id)), alerte: avis.alerte, deja: false };
   });
 }
@@ -5929,10 +5934,12 @@ async function placer(db, compte, id, { table, version }) {
     if (jour) await verrouJour(c, jour);
     const r = await verrouiller(c, id, version);
     if (!ACTIFS.includes(r.statut)) throw new Refus("TRANSITION", "Cette r\xE9servation n'est plus active : remettez-la d'abord.", 409, { statut: r.statut });
-    if (table) await affecter(c, r, { table: texte(table, 8) });
-    else if (r.table_id) await c.query(`update affectations set genre = 'technique' where reservation_id = $1`, [id]);
+    const res = table ? await affecter(c, r, { table: texte(table, 8) }) : null;
+    if (!table && r.table_id) await c.query(`update affectations set genre = 'technique' where reservation_id = $1`, [id]);
     await versionSuivante(c, id);
-    await tracer(c, compte, "placement", "reservation", id, { table: table || "" });
+    for (const autre of res?.deplacees || []) await versionSuivante(c, autre);
+    await tracer(c, compte, "placement", "reservation", id, { table: table || "", ...res?.deplacees?.length ? { deplacees: res.deplacees.length } : {} });
+    for (const autre of res?.deplacees || []) await signaler(c, "reservation", autre);
     return { reservation: vue(await lireResa(c, id)) };
   });
 }
@@ -6014,7 +6021,7 @@ async function suivre(db, compte, { depuis = 0 }) {
   exiger(compte, "reservations:lire");
   if (+depuis < 0) return { numero: (await db.q("select coalesce(max(numero), 0) n from suivi")).rows[0].n, reservations: [], regles: false, clients: [] };
   const l = (await db.q("select numero, quoi, id from suivi where numero > $1 order by numero limit 500", [+depuis || 0])).rows, ids = [...new Set(l.filter((x) => x.quoi === "reservation").map((x) => x.id))];
-  const dernier = l.length ? l[l.length - 1].numero : (await db.q("select coalesce(max(numero), 0) n from suivi")).rows[0].n;
+  const dernier = l.length ? +l[l.length - 1].numero : +depuis || 0;
   return { numero: Math.max(+depuis || 0, dernier), reservations: ids.length ? (await db.q(`select ${COLONNES} ${DE} where r.id = any($1::uuid[])`, [ids])).rows.map(vue) : [], regles: l.some((x) => x.quoi === "reglages"), clients: [...new Set(l.filter((x) => x.quoi === "client").map((x) => x.id))] };
 }
 

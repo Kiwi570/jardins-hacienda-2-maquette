@@ -104,6 +104,20 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**Des règles qui tiennent (v7.18.0)**
+
+Les six constats de fiabilité reçus le 26 novembre 2026 et reproduits en v7.17.1 sont corrigés, dans les règles communes et non écran par écran. Principe : aucune modification, correction ou annulation ne contourne les règles. Aucune règle commerciale nouvelle : chaque geste repasse par un contrôle qui existait déjà. Détail : `_exploitation/suivi-constats-metier.md`.
+
+- **Réception, l'effectif (A1) :** quand des espaces sont retenus, « Invités confirmés » et « Invités annoncés » repassent par le contrôle de capacité. Au-delà, la saisie est refusée avec la raison et la marche à suivre (« Vérifier et déplacer »). Dans la capacité, ou sans espaces retenus, rien ne change.
+- **Service, « Ils sont encore à table » (A2) :** refusé si un autre groupe est installé à cette table depuis le départ.
+- **Annuler un geste (A3) :** l'annulation repasse par les règles. Une réservation rétablie ne reprend pas une table donnée entre-temps : elle revient sans table et l'écran le dit. Annuler un départ, ou la libération d'espaces de réception, est refusé si la place a été reprise ; le geste reste annulable plus tard.
+- **À emporter, les unités (A4) :** un produit se regroupe par référence et par unité : 2 pièces et 1,5 kg font deux lignes de préparation. Une capacité de production n'est jamais comparée à deux unités mêlées. L'unité d'un produit ne change plus sous des commandes en cours ni sous une capacité comptée dans l'ancienne unité.
+- **Fiches clients (A5) :** un numéro de téléphone que plusieurs clients identifiés partagent ne rattache plus une commande ou une carte cadeau à leurs fiches. Restent l'e-mail, la demande rangée dans la fiche et l'association à la main.
+- **Site d'essai connecté, le suivi entre appareils (A6) :** une réservation déplacée par le serveur est signalée aux autres appareils et sa version monte ; sans rien de neuf, le curseur ne bouge plus ; les numéros de suivi sont validés dans leur ordre. Aucune migration de base.
+- **Accessibilité, un reliquat :** hors démonstration, au téléphone, le bouton « Démonstrations » avait un nom lu qui ne contenait pas son texte affiché ; corrigé.
+- **Contrôles :** `regles-v7180.test.mjs` (12 tests), trois tests « suivi » dans `serveur/tests/api.test.mjs`, et le constat A2 joué à l'écran dans le parcours d'audit « service accompagné ».
+- **Documents :** `livraison-v7.18.0.md`, `suivi-constats-metier.md`, `limites.md` ; le contrôle en ligne de la v7.17.1 est ajouté à `livraison-v7.17.1.md`.
+
 **Sûr à montrer (v7.17.1)**
 
 Première étape de l'audit complet du 3 décembre 2026 (`audit-complet-v7.17.0.md`). Aucune règle, aucune donnée, aucun scénario modifié ; rien ne change à l'œil ni à la souris.

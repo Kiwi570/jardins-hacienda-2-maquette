@@ -942,6 +942,21 @@ export default async function ({ contexte, attendrePret, attendre, BASE, R, T, s
       await page.locator('[data-table-etat="1"] [data-etat=""]').click(); await attendre(350);
       if (await page.locator('[data-table-etat="1"]').count()) R.echec(`${ou} : tables`, '« Table prête » devrait retirer la table de la liste à remettre en état', lieu);
       await mesurerEcran(page, taille, 'service v7.11', false); await debordement(page, 'le service');
+      /* v7.18.0 (constat A2) : la table 1, remise prête, est reprise par d'autres clients ; « Ils sont encore à table » sur le
+         premier groupe est alors refusé, avec la raison. Le groupe de passage est ensuite retiré (annulation du geste). */
+      await page.locator('[data-passage]').click(); await attendre(300); await page.locator('#pa-n').fill('2'); await attendre(250); await page.locator('#pa-nom').fill('Reprise de table');
+      if (!(await page.locator('.esp-passage__places button[value="1"]').count())) { R.echec(`${ou} : encore à table`, 'la table 1, remise prête, n\'est pas proposée à deux clients qui se présentent', lieu); await page.locator('[data-passage-fermer]').first().click().catch(() => {}); await attendre(250); }
+      else {
+        await page.locator('.esp-passage__places button[value="1"]').click(); await attendre(450);
+        const am = ligne('Aurélie et Marc'), retour = am.locator('[data-presence-retirer][data-vers="installe"]');
+        if (!(await retour.isVisible().catch(() => false))) { await am.locator('.esp-frise__plus > summary').click().catch(() => {}); await attendre(250); }
+        if (!(await retour.count())) R.echec(`${ou} : encore à table`, 'la correction « Ils sont encore à table » n\'est pas proposée pour un groupe parti', lieu);
+        else { await retour.click(); await attendre(450);
+          if (!/table 1 est maintenant occupée par Reprise de table/.test(await toast()) || await ligne('Aurélie et Marc').getAttribute('data-presence') === 'installe') R.echec(`${ou} : encore à table`, `un groupe a pu être remis à une table reprise par un autre : « ${await toast()} », présence « ${await ligne('Aurélie et Marc').getAttribute('data-presence')} »`, lieu); }
+        /* Le geste refusé n'a rien enregistré : « Annuler » défait donc l'installation du groupe de passage, et la table 1 redevient prête. */
+        await page.locator('#vue-resas').click({ position: { x: 4, y: 4 } }).catch(() => {}); await page.keyboard.press('Control+z'); await attendre(500);
+        if (await ligne('Reprise de table').count()) R.echec(`${ou} : encore à table`, `l'annulation n'a pas retiré le groupe de passage : « ${await toast()} »`, lieu);
+      }
       /* Le briefing et Aujourd'hui suivent. */
       await aller(page, 'jour');
       if (!/installé|à installer/.test(await texte('[data-acc-presence]'))) R.echec(`${ou} : Aujourd'hui`, `l'accueil ne dit pas où en est le service : « ${await texte('[data-acc-presence]')} »`, lieu);

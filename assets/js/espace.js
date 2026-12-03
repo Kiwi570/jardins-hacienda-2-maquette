@@ -58,7 +58,7 @@ import { activitesDuJour, prochainService } from './espace-accueil.js?v=7';
 import { carteDe, platsDe, prixTexte } from './espace-carte.js?v=7';
 import { normaliser, GENRES, demandes as toutesDemandes } from './espace-demandes.js?v=7';
 import { resasSoirees, trouverResa, fixerHorloge, SEMAINE, STATUTS, CAPACITE, hhmm, heure, ajouter, jourDe, fmt, maj, typo, svDe, pluriel, aujourdhui, servicesDe, creneaux as creneauxDe, ouvert, complet as estComplet, resasDuJour, actives, couverts, aConfirmer, evenements as evenementsDe, etatDuService, prisesDuServiceCtx, creneauxDuJour, verifierResa, listeEvenements } from './espace-regles.js?v=7';
-import { reglesAction } from './espace-garde.js?v=7';
+import { reglesAction, reglesAnnulation } from './espace-garde.js?v=7';
 import { creerDepotServeur } from './espace-serveur.js?v=7';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -92,13 +92,19 @@ export function init(root) {
   /* v7.13.0 : sur le site connecté, les prestations d'exemple de la démonstration ne font pas partie du catalogue (aucun tarif fictif n'y entre de lui-même). */
   if (API && D.receptions) D.receptions = { ...D.receptions, lignes: (D.receptions.lignes || []).filter((l) => !l.exemple) };
   /* v7.13.1 : les prestations d'exemple du catalogue sont toujours marquées ; les cartes cadeaux reprennent les montants de la page Offrir. */
+  /* Le contexte que reçoivent les règles : l'heure, les inscriptions venues du site, le scénario (v7.11.0). */
+  const ctxRegles = () => ({ R, auj: A.iso, minute: A.min, maintenant: `${A.iso}T${hhmm(A.min)}:00`, site: depotLocal.resasSite(), demandes: depotLocal.demandesSite(), exceptions: API ? [] : D.horaires.exceptions || [], semaine: D.horaires.semaine, connecte: !!API, exemples: !API, scenario: SC?.id || '', lieux: D.receptions, resasSoirees(etat) { return API ? [] : resasSoirees(this, etat); }, demandesDemo: !SC?.sansDemandesDemo, agenda: D.agenda,
+      /* v7.12.0 : ce que le client a fait depuis sa page (accord simulé, demandes de changement), relu au moment de l'action. */
+      venues: API ? {} : depotLocal.venues() });
+  const etatRegles = (frais) => (API ? { ...depot.etat(), ...Object.fromEntries(Object.entries(frais).filter(([k]) => k !== 'resa' && k !== 'horaires')) } : frais);
   const depotLocal = creerDepot(undefined, undefined, {
     /* v7.11.0 : les règles reçoivent tout le contexte (l'heure, les inscriptions venues du site). En mode connecté, ce qui
        n'est noté que sur l'appareil (installé, parti, état des tables) est contrôlé sur les réservations du serveur. */
-    regle: (nom, args, frais) => reglesAction({ R, auj: A.iso, minute: A.min, maintenant: `${A.iso}T${hhmm(A.min)}:00`, site: depotLocal.resasSite(), demandes: depotLocal.demandesSite(), exceptions: API ? [] : D.horaires.exceptions || [], semaine: D.horaires.semaine, connecte: !!API, exemples: !API, scenario: SC?.id || '', lieux: D.receptions, resasSoirees(etat) { return API ? [] : resasSoirees(this, etat); }, demandesDemo: !SC?.sansDemandesDemo, agenda: D.agenda,
-      /* v7.12.0 : ce que le client a fait depuis sa page (accord simulé, demandes de changement), relu au moment de l'action. */
-      venues: API ? {} : depotLocal.venues() },
-      API ? { ...depot.etat(), ...Object.fromEntries(Object.entries(frais).filter(([k]) => k !== 'resa' && k !== 'horaires')) } : frais, D.salle, nom, args),
+    regle: (nom, args, frais) => reglesAction(ctxRegles(), etatRegles(frais), D.salle, nom, args),
+    /* v7.18.0 : une annulation repasse par les règles (une table donnée entre-temps n'est pas reprise). En mode connecté, les
+       réservations sont au serveur : seul ce qui est noté sur l'appareil (installé, parti) peut changer, contrôlé sur les
+       réservations du serveur. */
+    annulation: (avant, apres) => reglesAnnulation(ctxRegles(), etatRegles(avant), etatRegles(apres), D.salle),
     /* La liste des soirées publiée sur le site est calculée, jamais restaurée telle quelle : elle suit toujours les données. */
     derives: [{ chemin: ['evenements', 'liste'], calcul: (e) => (e.evenements && (Object.keys(e.evenements.modifs || {}).length || (e.evenements.ajouts || []).length) ? listeEvenements(D.agenda, e) : undefined) }],
   });
@@ -194,11 +200,12 @@ export function init(root) {
   function viderEcrans() { for (const z of $$('[data-esp-rendu], [data-esp-panneau]', root)) z.innerHTML = ''; for (const z of $$('[data-client-boite]')) { z.innerHTML = ''; z.parentElement.hidden = true; } toastTexte.textContent = ''; toast.hidden = true; fermerModale?.(); contexte = null; }
   function annuler() {
     if (!depot.peutAnnuler()) return;
-    if (!depot.annuler()) { dire(REFUS); return; }
+    if (!depot.annuler()) { dire(depot.raisonRefus() || REFUS); return; }   /* v7.18.0 : les règles peuvent refuser une annulation, et disent pourquoi */
+    const suite = depot.noteAction();
     /* Ce qui a été retouché ailleurs depuis est gardé tel quel, et nommé ; ce qui n'a pas pu être restauré est dit. */
     const NOMS = { resa: 'une réservation', evenements: 'une soirée', annonce: 'l\'annonce', horaires: 'les horaires', carte: 'la carte', ardoise: 'l\'ardoise', textes: 'un texte', photos: 'une photo', clients: 'une fiche client', demandes: 'une demande', messages: 'un modèle de message', conseils: 'une suggestion' };
     const quoi = [...new Set(depot.gardesAnnulation().map((c) => NOMS[c[0]] || 'un élément'))], partiel = depot.annulationPartielle();
-    contexte = null; dire(quoi.length ? `Annulé en partie : ${quoi.join(', ')} ${quoi.length > 1 ? 'ont été modifiés' : 'a été modifié'} ailleurs depuis ; ${quoi.length > 1 ? 'les versions actuelles sont gardées' : 'la version actuelle est gardée'}.` : partiel ? `Annulé, sauf ${partiel} : le navigateur a refusé de les restaurer.` : 'Annulé : tout est revenu comme avant.'); rendre();
+    contexte = null; dire(quoi.length ? `Annulé en partie : ${quoi.join(', ')} ${quoi.length > 1 ? 'ont été modifiés' : 'a été modifié'} ailleurs depuis ; ${quoi.length > 1 ? 'les versions actuelles sont gardées' : 'la version actuelle est gardée'}.` : partiel ? `Annulé, sauf ${partiel} : le navigateur a refusé de les restaurer.` : suite ? `Annulé. ${suite}` : 'Annulé : tout est revenu comme avant.'); rendre();
     const t = $(`#vue-${etat.vue}`, root); t?.setAttribute('tabindex', '-1'); t?.focus({ preventScroll: true });
   }
   toastAnnuler.addEventListener('click', annuler);
@@ -859,7 +866,7 @@ export function init(root) {
   function rendreScene() {
     if (API) { zoneScene.hidden = true; return; }
     if (!SC) { zoneScene.hidden = etat.vue !== 'jour' || !!CONTEXTE;
-      if (!zoneScene.hidden && !zoneScene.firstChild) zoneScene.innerHTML = typo(`<p class="esp-scene__invite"><span>Vous présentez la maquette ?</span> <button type="button" class="esp-bouton esp-bouton--ok" data-visite-lancer aria-label="Visite guidée (${VISITE.duree})"><span class="esp-long">Visite guidée (${VISITE.duree})</span><span class="esp-court" aria-hidden="true">Visite guidée</span></button> <button type="button" class="esp-bouton" data-demo-lancer aria-label="Lancer une démonstration"><span class="esp-long">Lancer une démonstration</span><span class="esp-court" aria-hidden="true">Démonstrations</span></button></p>`);
+      if (!zoneScene.hidden && !zoneScene.firstChild) zoneScene.innerHTML = typo(`<p class="esp-scene__invite"><span>Vous présentez la maquette ?</span> <button type="button" class="esp-bouton esp-bouton--ok" data-visite-lancer aria-label="Visite guidée (${VISITE.duree})"><span class="esp-long">Visite guidée (${VISITE.duree})</span><span class="esp-court" aria-hidden="true">Visite guidée</span></button> <button type="button" class="esp-bouton" data-demo-lancer aria-label="Démonstrations : lancer une démonstration"><span class="esp-long">Lancer une démonstration</span><span class="esp-court" aria-hidden="true">Démonstrations</span></button></p>`);
       return; }
     const a = etatScene(), ouvert = zoneScene.querySelector('[data-scene-etapes]')?.open;
     zoneScene.hidden = false; zoneScene.dataset.scenario = SC.id; zoneScene.classList.toggle('est-finie', a.fini); zoneScene.setAttribute('role', 'region'); zoneScene.setAttribute('aria-label', `Démonstration : ${SC.titre}`);

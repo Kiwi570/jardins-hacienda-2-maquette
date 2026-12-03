@@ -61,9 +61,19 @@ export const vue = (r) => ({ id: r.id, reference: r.reference, origine: r.origin
   /* table : l'affectation effective ; placement : 'placement' si l'équipe l'a choisie, 'technique' si le serveur l'a retenue pour garantir la capacité (« à placer »). */
   table: r.table_id || '', placement: r.genre || '' });
 const lireResa = async (c, id, verrou = '') => (await c.query(`select ${COLONNES} ${DE} where r.id = $1 ${verrou}`, [id])).rows[0];
+/**
+ * v7.18.0 · Signale un changement aux autres sessions. Le numéro de suivi est pris sous un verrou gardé jusqu'à la fin
+ * de la transaction : les numéros sont donc validés dans leur ordre. Sans lui, une écriture au numéro 5 validée après
+ * une écriture au numéro 6 serait dépassée par un appareil déjà arrivé à 6, et ne lui parviendrait jamais.
+ * À appeler après les verrous de jour et de ligne (c'est le cas partout) : celui-ci est toujours pris en dernier.
+ */
+async function signaler(c, quoi, id) {
+  await c.query('select pg_advisory_xact_lock(779002)');
+  await c.query('insert into suivi (quoi, id) values ($1, $2)', [quoi, String(id)]);
+}
 async function tracer(c, compte, action, cible, id, detail = {}) {
   await c.query('insert into journal (compte_id, role, action, cible, cible_id, detail) values ($1, $2, $3, $4, $5, $6)', [compte?.id || null, compte?.role || 'public', action, cible, String(id), detail]);
-  await c.query('insert into suivi (quoi, id) values ($1, $2)', [cible, String(id)]);
+  await signaler(c, cible, id);
 }
 
 /* ---------- Capacité : une table affectée à chaque réservation qui engage le restaurant ---------- */
@@ -99,8 +109,9 @@ async function affecter(c, r, { table = '', garder = '' } = {}) {
     if (genes.length && genes.every((g) => g.genre === 'technique')) {
       await c.query('delete from affectations where reservation_id = any($1::uuid[])', [genes.map((g) => g.id)]);
       if (await poser(table, 'placement')) {
+        /* v7.18.0 : chaque réservation déplacée est rendue à l'appelant (`deplacees`), qui la signale aux autres sessions. */
         for (const g of genes) { try { await affecter(c, g); } catch (e) { if (e instanceof Refus && e.code === 'CAPACITE') throw new Refus('CAPACITE', `Placer cette réservation à la table ${table} ne laisserait plus de table à ${g.nom || 'une autre réservation'} (${hhmm(g.heure_min)}).`, 409, { table }); throw e; } }
-        return { table, placement: 'placement' };
+        return { table, placement: 'placement', deplacees: genes.map((g) => g.id) };
       }
     }
     const o = genes.find((g) => g.genre === 'placement') || genes[0];
@@ -191,9 +202,11 @@ export async function creerParEquipe(db, compte, entree, { cle = '' } = {}) {
     const avis = verifier(R, e, { public: false, auj: n.iso, minute: n.min });
     await verrouJour(c, e.date);
     const id = await inserer(c, e, R, { origine: 'telephone', statut: 'confirmee', compte });
-    const r = await lireResa(c, id); await affecter(c, r, { table: texte(entree?.tableChoisie, 8) });
+    const r = await lireResa(c, id), res = await affecter(c, r, { table: texte(entree?.tableChoisie, 8) });
     if (cle) await c.query('update idempotence set reservation_id = $2 where cle = $1', [cle, id]);
+    for (const autre of res?.deplacees || []) await versionSuivante(c, autre);   /* v7.18.0 : comme pour un placement choisi */
     await tracer(c, compte, 'creation', 'reservation', id, { origine: 'telephone', alerte: avis.alerte });
+    for (const autre of res?.deplacees || []) await signaler(c, 'reservation', autre);
     return { reservation: vue(await lireResa(c, id)), alerte: avis.alerte, deja: false };
   });
 }
@@ -272,10 +285,14 @@ export async function placer(db, compte, id, { table, version }) {
     const jour = (await c.query('select jour from reservations where id = $1', [id])).rows[0]?.jour; if (jour) await verrouJour(c, jour);
     const r = await verrouiller(c, id, version);
     if (!ACTIFS.includes(r.statut)) throw new Refus('TRANSITION', 'Cette réservation n\'est plus active : remettez-la d\'abord.', 409, { statut: r.statut });
-    if (table) await affecter(c, r, { table: texte(table, 8) });
-    else if (r.table_id) await c.query(`update affectations set genre = 'technique' where reservation_id = $1`, [id]);
+    const res = table ? await affecter(c, r, { table: texte(table, 8) }) : null;
+    if (!table && r.table_id) await c.query(`update affectations set genre = 'technique' where reservation_id = $1`, [id]);
     await versionSuivante(c, id);
-    await tracer(c, compte, 'placement', 'reservation', id, { table: table || '' });
+    /* v7.18.0 : les réservations que le serveur a déplacées pour libérer cette table ont changé elles aussi. Leur version
+       monte (un autre appareil qui les modifierait reçoit la fiche à jour) et elles sont signalées au suivi. */
+    for (const autre of res?.deplacees || []) await versionSuivante(c, autre);
+    await tracer(c, compte, 'placement', 'reservation', id, { table: table || '', ...(res?.deplacees?.length ? { deplacees: res.deplacees.length } : {}) });
+    for (const autre of res?.deplacees || []) await signaler(c, 'reservation', autre);
     return { reservation: vue(await lireResa(c, id)) };
   });
 }
@@ -345,6 +362,8 @@ export async function suivre(db, compte, { depuis = 0 }) {
   /* depuis = -1 : seulement le numéro courant, pour commencer à suivre à partir de maintenant. */
   if (+depuis < 0) return { numero: (await db.q('select coalesce(max(numero), 0) n from suivi')).rows[0].n, reservations: [], regles: false, clients: [] };
   const l = (await db.q('select numero, quoi, id from suivi where numero > $1 order by numero limit 500', [+depuis || 0])).rows, ids = [...new Set(l.filter((x) => x.quoi === 'reservation').map((x) => x.id))];
-  const dernier = l.length ? l[l.length - 1].numero : (await db.q('select coalesce(max(numero), 0) n from suivi')).rows[0].n;
+  /* v7.18.0 : sans rien de neuf, le curseur ne bouge pas. Il n'est plus relu par une seconde requête : une écriture
+     tombée entre les deux lectures était dépassée sans avoir été transmise. */
+  const dernier = l.length ? +l[l.length - 1].numero : +depuis || 0;
   return { numero: Math.max(+depuis || 0, dernier), reservations: ids.length ? (await db.q(`select ${COLONNES} ${DE} where r.id = any($1::uuid[])`, [ids])).rows.map(vue) : [], regles: l.some((x) => x.quoi === 'reglages'), clients: [...new Set(l.filter((x) => x.quoi === 'client').map((x) => x.id))] };
 }
