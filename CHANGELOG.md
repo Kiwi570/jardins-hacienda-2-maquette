@@ -104,6 +104,17 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**Plus léger (v7.22.0)**
+
+Étape « Solide » de l'audit du 3 décembre, première partie. Un allègement, sans changer la façon de mettre en ligne. Rien ne change à l'écran.
+
+- **Pages publiques :** elles chargent `assets/css/site-public.css`, la feuille de style sans les règles propres à l'espace. 466 Ko au lieu de 671 (83 Ko au lieu de 111 une fois compressée), 1 784 règles en moins à lire. `site.css` reste la seule feuille écrite à la main ; `node outils/generer.mjs` en tire la feuille publique (`outils/scinder-css.mjs`). L'espace garde la feuille entière.
+- **Essayé puis abandonné :** retirer de l'espace les trois bibliothèques d'animation du site (47 Ko compressés, un quart du temps de script à l'ouverture). L'audit complet a montré que l'animation d'ouverture de la page en dépend : sept contrôles d'ouverture en échec, cinq parcours interrompus à l'entrée. L'espace est donc inchangé.
+- **Ce que la mesure ne montre pas :** un gain sur le temps de blocage. Il varie du simple au double d'un essai à l'autre sur le poste d'essai ; l'écart mesuré reste dans ce bruit.
+- **Ce qui pèse vraiment, mesuré :** sur l'accueil, plus de la moitié du temps de script vient des deux bibliothèques d'animation des scènes. Les alléger est un choix de conception, non fait ici.
+- **Contrôles :** `_audit/tests/poids-v7220.test.mjs` (4 tests).
+- **Documents :** `livraison-v7.22.0.md` ; le contrôle en ligne de la v7.21.0 est ajouté à `livraison-v7.21.0.md`.
+
 **Le site public (v7.21.0)**
 
 Lot E de l'audit de l'expérience du 26 novembre. Deux changements, deux recommandations écartées, une en attente.

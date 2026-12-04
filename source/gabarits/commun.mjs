@@ -47,7 +47,7 @@ function tete(c) {
 <script>${brut(c.critique.js)}</script>
 <script>${brut(MOMENT)}</script>
 ${(c.site.polices || []).map((f) => html`<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin>\n`)}<link rel="stylesheet" href="${c.asset('css/socle.css')}">
-${(c.page.modules || []).map((m) => html`<link rel="stylesheet" href="${c.asset('js/modules/' + m + '/module.css')}">\n`)}<link rel="stylesheet" href="${c.asset('css/site.css')}">
+${(c.page.modules || []).map((m) => html`<link rel="stylesheet" href="${c.asset('js/modules/' + m + '/module.css')}">\n`)}<link rel="stylesheet" href="${c.asset(c.page.cle === 'espace' ? 'css/site.css' : 'css/site-public.css')}">
 <link rel="modulepreload" href="${c.asset('js/site.js')}">
 <link rel="modulepreload" href="${c.asset('js/socle/index.js')}">
 <script src="/assets/vendor/gsap.min.js" defer></script>
