@@ -27,7 +27,7 @@ function transmettreDemande(d) {
 }
 /* v7.8.0 · Les règles de disponibilité communes au site et à l'espace (ouvertures, dernière arrivée, complet). */
 import { etatService, JOURS as JOURS_SEMAINE, ajouter as ajouterJours } from './disponibilites.js?v=7';
-import { demarrer, boucle, etat, versObjet, quand, aller, partir, bloquerDefilement, debloquerDefilement, revelerMaintenant } from './socle/index.js?v=7';
+import { demarrer, souffler, boucle, etat, versObjet, quand, aller, partir, bloquerDefilement, debloquerDefilement, revelerMaintenant } from './socle/index.js?v=7';
 
 const gsap = window.gsap;
 const $ = (s, r = document) => r.querySelector(s);
@@ -2500,78 +2500,36 @@ function infosSemaine() {
   range.addEventListener('input', () => maj(+range.value));
 }
 
-/* v7.6.0 · L'espace restaurateur (démonstration). */
-if ($('[data-espace]')) import('./espace.js?v=7').then((m) => m.init($('[data-espace]'))).catch((e) => console.warn('espace', e));
+/* v7.6.0 · L'espace restaurateur (démonstration). v7.23.0 : comme avant, il ne démarre qu'une fois la page préparée. */
+if ($('[data-espace]')) import('./espace.js?v=7').then(async (m) => { await preparation; m.init($('[data-espace]')); }).catch((e) => console.warn('espace', e));
 /* v7.11.0 : la page du client, « Votre venue aux Jardins ». */
-if ($('[data-venue]')) import('./venue.js?v=7').then((m) => m.init($('[data-venue]'))).catch((e) => console.warn('venue', e));
+if ($('[data-venue]')) import('./venue.js?v=7').then(async (m) => { await preparation; m.init($('[data-venue]')); }).catch((e) => console.warn('venue', e));
 /* v7.12.0 : « Votre réception aux Jardins », la page du client d'un dossier de réception. */
-if ($('[data-reception-client]')) import('./reception-client.js?v=7').then((m) => m.init($('[data-reception-client]'))).catch((e) => console.warn('reception', e));
+if ($('[data-reception-client]')) import('./reception-client.js?v=7').then(async (m) => { await preparation; m.init($('[data-reception-client]')); }).catch((e) => console.warn('reception', e));
+
+/* v7.23.0 : les scènes du projet, dans leur ordre d'avant. Entre deux scènes, `souffler()` rend la main au navigateur si le
+   démarrage l'occupe depuis plus de 24 ms (seulement tant que l'intro ou le voile couvre l'écran : voir le socle).
+   Une scène qui échoue n'empêche plus les suivantes de se préparer. */
+const SCENES = [
+  heureDArrivee, videos, voileALHeure, lumiere, passe, pisteTelephone,
+  terrasse, panorama, soleil, heros, chef, rubriques,
+  lieuDefile, miniResa, feuResa, offrirEmporter, noelScene, sylvestreLueur,
+  infosSemaine, feuVivant, braises, assiettes, decomptes, carteApercu,
+  heuresSection, statuts, basculeMoment, saisonFetes, ephemeride, cadeauFetes,
+  ideesCadeau, motTournant, liensService, volets, occasions, fetesDefile,
+  emporter, vitrineCloches, rondeHero, datesSync, carteSynchro, aventCalendrier,
+  affiches, carteObjet, saintSylvestre, piedMarque, domaine, planDomaine,
+  devise, carteSemaine, oui, demande, lumiereService, libellesReservation,
+  reservationPlacement, carteCadeauStatut, heureReelle, cloches, eteHeures, () => quand('pret', cadranManipulable),
+  garderAncre, rappelSoiree, chargerModules,
+];
+let finPreparation = () => {};
+const preparation = new Promise((suite) => { finPreparation = suite; setTimeout(suite, 4000); });   /* garde-fou : jamais d'attente sans fin */
 
 demarrer({
-  preparer() {
-    heureDArrivee();
-    videos();
-    voileALHeure();
-    lumiere();
-    passe();
-    pisteTelephone();
-    terrasse();
-    panorama();
-    soleil();
-    heros();
-    chef();
-    rubriques();
-    lieuDefile();
-    miniResa();
-    feuResa();
-    offrirEmporter();
-    noelScene();
-    sylvestreLueur();
-    infosSemaine();
-    feuVivant();
-    braises();
-    assiettes();
-    decomptes();
-    carteApercu();
-    heuresSection();
-    statuts();
-    basculeMoment();
-    saisonFetes();
-    ephemeride();
-    cadeauFetes();
-    ideesCadeau();
-    motTournant();
-    liensService();
-    volets();
-    occasions();
-    fetesDefile();
-    emporter();
-    vitrineCloches();
-    rondeHero();
-    datesSync();
-    carteSynchro();
-    aventCalendrier();
-    affiches();
-    carteObjet();
-    saintSylvestre();
-    piedMarque();
-    domaine();
-    planDomaine();
-    devise();
-    carteSemaine();
-    oui();
-    demande();
-    lumiereService();
-    libellesReservation();
-    reservationPlacement();
-    carteCadeauStatut();
-    heureReelle();
-    cloches();
-    eteHeures();
-    quand('pret', cadranManipulable);
-    garderAncre();
-    rappelSoiree();
-    chargerModules();
+  async preparer() {
+    try { for (const scene of SCENES) { try { scene(); } catch (err) { console.error('[site] scène', scene.name, err); } await souffler(); } }
+    finally { finPreparation(); }
   },
   pret: [eau()].filter(Boolean),
   /* Intro (environ 2,2 s) : le monogramme de la maison se pose, le nom et la ligne apparaissent, puis l'écran s'ouvre

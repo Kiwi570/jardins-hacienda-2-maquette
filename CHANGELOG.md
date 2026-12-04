@@ -104,6 +104,19 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**Le démarrage rend la main (v7.23.0)**
+
+Étape « Solide » de l'audit du 3 décembre, deuxième partie. Rien n'est retiré, rien ne change à l'écran : les pages répondent mieux pendant qu'elles se chargent.
+
+- **Avant :** tout le démarrage d'une page (socle, bibliothèques, 63 scènes du site) tenait dans une seule tâche, pendant laquelle la page ne répondait à rien : 485 ms au profil d'un téléphone ralenti quatre fois.
+- **Maintenant :** entre deux étapes, `souffler()` (socle) rend la main au navigateur dès que le démarrage l'occupe depuis plus de 24 ms. L'ordre des étapes et des scènes est celui d'avant.
+- **Garde-fou :** la page ne rend la main que si l'intro ou le voile d'arrivée couvre l'écran. Sans panneau (retour arrière, mode calme, secours), le démarrage reste d'un seul tenant : rien ne s'affiche à moitié prêt.
+- **L'espace et les pages du client** démarrent toujours après la préparation de la page, comme avant.
+- **Une scène qui échoue** n'empêche plus les suivantes de se préparer.
+- **Mesure** (téléphone simulé, processeur ralenti quatre fois, cinq essais alternés) : accueil, blocage médian 565 → 275 ms, plus longue tâche 422 → 155 ms ; Réserver 452 → 341 ms ; espace inchangé.
+- **Contrôles :** `_audit/tests/demarrage-v7230.test.mjs` (4 tests).
+- **Documents :** `livraison-v7.23.0.md` ; le contrôle en ligne de la v7.22.0 est ajouté à `livraison-v7.22.0.md`.
+
 **Plus léger (v7.22.0)**
 
 Étape « Solide » de l'audit du 3 décembre, première partie. Un allègement, sans changer la façon de mettre en ligne. Rien ne change à l'écran.

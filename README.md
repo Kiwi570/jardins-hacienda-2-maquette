@@ -78,6 +78,8 @@ Transition entre les pages (v7.5) : un papier crème qui monte en cloche depuis 
 | Dates des pool parties | « Les dates sont annoncées sur Instagram. » |
 | Assiettes générées | jamais présentées comme un plat de la carte : les plats gardent leurs noms et leurs prix à côté, l'image porte « Illustration générée » |
 
+> **Démarrage, v7.23.0.** Le démarrage d'une page rend la main au navigateur entre ses étapes (`souffler()` dans `assets/js/socle/index.js`), tant que l'intro ou le voile couvre l'écran. Une nouvelle scène du site s'ajoute à la liste `SCENES` de `assets/js/site.js`, à sa place dans l'ordre de la page. Détail : `_exploitation/livraison-v7.23.0.md`.
+
 > **Poids, v7.22.0.** Les pages publiques chargent `assets/css/site-public.css` (la feuille sans les règles de l'espace, écrite par `node outils/generer.mjs` : ne pas la modifier à la main, la source reste `assets/css/site.css`). L'espace garde la feuille entière. Détail : `_exploitation/livraison-v7.22.0.md`.
 
 > **Site public, v7.21.0.** À l'ordinateur, les deux scènes de l'accueil qui restent à l'écran (« La carte de la semaine », « Le Restaurant ») demandent moins de défilement : l'accueil passe de 16 à 14,6 écrans. Réceptions : un rappel « Demander une réception » sous les espaces. Détail : `_exploitation/livraison-v7.21.0.md`.
