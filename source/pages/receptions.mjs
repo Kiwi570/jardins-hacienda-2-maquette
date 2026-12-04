@@ -172,6 +172,8 @@ export default (c) => {
   <div class="conteneur domaine__pied">
     <div class="domaine__fil" aria-hidden="true"><span data-domaine-fil></span></div>
     <p class="domaine__info">${c.t('receptions.domaineInfo')}</p>
+    ${/* v7.21.0 : entre les occasions et la terrasse, trois écrans sans appel : le rappel est ici, sous les espaces. */''}
+    <a class="lien-fleche domaine__demander" href="#demande" data-sans-transition>${c.t('receptions.action')}</a>
   </div>
   </div>
 </section>

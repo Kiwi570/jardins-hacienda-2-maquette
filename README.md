@@ -78,6 +78,8 @@ Transition entre les pages (v7.5) : un papier crème qui monte en cloche depuis 
 | Dates des pool parties | « Les dates sont annoncées sur Instagram. » |
 | Assiettes générées | jamais présentées comme un plat de la carte : les plats gardent leurs noms et leurs prix à côté, l'image porte « Illustration générée » |
 
+> **Site public, v7.21.0.** À l'ordinateur, les deux scènes de l'accueil qui restent à l'écran (« La carte de la semaine », « Le Restaurant ») demandent moins de défilement : l'accueil passe de 16 à 14,6 écrans. Réceptions : un rappel « Demander une réception » sous les espaces. Détail : `_exploitation/livraison-v7.21.0.md`.
+
 ## L'espace restaurateur (démonstration, v7.20.0)
 
 > **v7.20.0 — la chaleur de l'espace.** Des états vides dessinés, « Rien ne presse » et « Tout a une réponse » dits en grand, un salut selon l'heure, la vignette de la maison sous les rubriques (vraie photo de l'enseigne), des jauges sous deux chiffres du service, une pastille d'initiales par client. Seule l'apparence change. Détail : `_exploitation/livraison-v7.20.0.md`.

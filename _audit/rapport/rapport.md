@@ -1,15 +1,29 @@
 # Rapport d’audit
 
-Projet : `jardins-hacienda-2-maquette` · 04/12/2026 13:37:49 · 5 min · 1 page(s) · audit complet ciblé sur /espace (étapes : fichiers, mesures, parcours)
+Projet : `jardins-hacienda-2-maquette` · 04/12/2026 14:49:37 · 39 min · 2 page(s) · audit complet ciblé sur /,/receptions
 
 ## Résumé
 
-- Statut : **tout a tourné, aucun échec**
-- Passe : `20261204-123259-complet-cible-partiel` · version ?v=7
-- Échecs : **0**
-- À regarder : **0**
-- Non lancé : **0**
-- Contrôles passés : vercel.json (1), .vercelignore (1), robots.txt (1), numéro de version (1), langues (1), mesures (39), balayage (1), intro accélérable et passable (7), menu (1), clavier (1), liens et boutons (1), liens profonds (4), liens vers la page en cours (1), espace : un service parfaitement accompagné (1366×768) (1), espace : un service parfaitement accompagné (390×844) (1), parcours du projet (1)
+- Statut : **1 échec(s)**
+- Passe : `20261204-131039-complet-cible` · version ?v=7
+- Échecs : **1**
+- À regarder : **10**
+- Non lancé : **1**
+- Contrôles passés : vercel.json (1), .vercelignore (1), robots.txt (1), numéro de version (1), langues (1), grille wouahou (6), mesures (78), balayage (2), films d’ouverture (4), films de transition (4), bords de l’écran (3), intro accélérable et passable (7), menu (1), clavier (2), liens et boutons (2), liens profonds (12), liens vers la page en cours (2), changements de hauteur (2), espace : un service parfaitement accompagné (1366×768) (1), espace : réceptions (1366×768) (1), espace : un service parfaitement accompagné (390×844) (1), espace : prête à présenter (1366×768) (1), espace : réceptions (390×844) (1), espace : offres (1366×768) (1), espace : consolidation (1366×768) (1), espace : prête à présenter (768×1024) (1), espace : la journée en main (1366×768) (1), espace : prête à présenter (390×844) (1), espace : la journée en main (390×844) (1), espace : commerce (1366×768) (1), espace : démonstrations (1366×768) (1), espace : offres (390×844) (1), espace : consolidation (390×844) (1), espace : commerce (390×844) (1), toute la maison v7.10.0 (1366×768) (1), cohérence : mêmes règles pour le site et l’équipe (1), toute la maison v7.10.0 (390×844) (1), espace : démonstrations (390×844) (1), stabilisation v7.8.1 (1), espace : la carte en main (1), espace : plan de salle et fiche client (1), espace : barre « Que voulez-vous faire ? » (2), espace : tout arrive ici (1), espace : réserver puis confirmer (1), espace : service (1), espace : suggestions, bilan, écran d’accueil (1), espace : réserver et réceptions (390×844) (1), espace : balayage (1), espace : mesures (5), parcours du projet (1), tient dans l’écran (8), fluidité (4), défilement selon l’appareil (5), mouvement (4), effets du plan (37), souris immobile (3), vitesse (2), captures (1)
+
+## Grille wouahou
+
+| Point | État | Détail |
+|---|---|---|
+| 1. L’effet signature se manipule | ✓ présent | accueil et 2 autre(s) page(s) |
+| 2. L’intro devient la page | ✓ présent | objet d’ouverture sur 8 page(s), versObjet dans l’intro |
+| 3. La transition reprend le motif | ✓ présent | voile en cloche |
+| 4. Quelque chose relie les sections et les pages | ✓ présent | sur les 8 page(s) |
+| 5. Un titre fait l’événement sur chaque page | ⚠ à regarder | présent sur /la-carte, /offrir, /receptions ; absent sur /a-emporter, /, /infos-pratiques, /les-fetes, /reserver |
+| 6. La scène est un geste du métier | ✓ présent | geste du métier sur /la-carte, /receptions |
+| 7. L’action principale a un retour physique | ✓ présent | sur /, /les-fetes, /offrir, /receptions, /reserver |
+
+Le script vérifie les marques (`data-grille`, `data-iris-centre`, forme du voile, `versObjet`) ; la force et la justesse de chaque point se jugent sur les captures et les films.
 
 ## Passes de cette version (?v=7)
 
@@ -196,20 +210,53 @@ Chaque passe garde son rapport dans `_audit/passes/` : une relance ciblée ne fa
 | 20261203-200919-complet-cible-partiel | complet | /espace | fichiers, mesures, parcours | 2 | 0 | 0 | échecs |
 | 20261203-205634-complet-cible-partiel | complet | /espace | fichiers, mesures, parcours | 0 | 0 | 0 | complet |
 | 20261204-120343-complet-cible-partiel | complet | /espace | fichiers, mesures, parcours | 1 | 0 | 0 | échecs |
-| **20261204-123259-complet-cible-partiel** (celle-ci) | complet | /espace | fichiers, mesures, parcours | 0 | 0 | 0 | complet |
+| 20261204-123259-complet-cible-partiel | complet | /espace | fichiers, mesures, parcours | 0 | 0 | 0 | complet |
+| **20261204-131039-complet-cible** (celle-ci) | complet | /,/receptions | toutes | 1 | 10 | 1 | échecs |
 
 ## Échecs
 
-Aucun.
+### fluidité (1)
+
+- **fluidité** — `/` — 11 % d'images de plus de 50 ms, tâche la plus longue 196 ms _(1366×768 défilement à la molette, processeur ralenti 4 fois)_
 
 ## À regarder
 
-Rien.
+### grille : aucun titre ne fait l’événement (point 5) (5)
+
+- **grille : aucun titre ne fait l’événement (point 5)** — `/a-emporter` — absent de cette page : titre fabriqué par le métier, axe de police animé ou titre joué avec l’image (modules axes-au-defilement, titre-cousu, texte-grave-en-direct), marqué data-grille="typo"
+- **grille : aucun titre ne fait l’événement (point 5)** — `/` — absent de cette page : titre fabriqué par le métier, axe de police animé ou titre joué avec l’image (modules axes-au-defilement, titre-cousu, texte-grave-en-direct), marqué data-grille="typo"
+- **grille : aucun titre ne fait l’événement (point 5)** — `/infos-pratiques` — absent de cette page : titre fabriqué par le métier, axe de police animé ou titre joué avec l’image (modules axes-au-defilement, titre-cousu, texte-grave-en-direct), marqué data-grille="typo"
+- **grille : aucun titre ne fait l’événement (point 5)** — `/les-fetes` — absent de cette page : titre fabriqué par le métier, axe de police animé ou titre joué avec l’image (modules axes-au-defilement, titre-cousu, texte-grave-en-direct), marqué data-grille="typo"
+- **grille : aucun titre ne fait l’événement (point 5)** — `/reserver` — absent de cette page : titre fabriqué par le métier, axe de police animé ou titre joué avec l’image (modules axes-au-defilement, titre-cousu, texte-grave-en-direct), marqué data-grille="typo"
+
+### ouverture : changement brusque (1)
+
+- **ouverture : changement brusque** — `/` — à 2550 ms (différence 28 %) (films/ouverture-1366.png) _(1366×768 film)_
+
+### transition : changement brusque (1)
+
+- **transition : changement brusque** — `/ → /la-carte` — à 385 ms (différence 21 %) (films/transition-vers-la-carte-1366.png) _(1366×768 film)_
+
+### fluidité (1)
+
+- **fluidité** — `/receptions` — 4 % d'images de plus de 50 ms _(1366×768 défilement à la molette, processeur ralenti 4 fois)_
+
+### effet qui ne bouge pas au défilement (2)
+
+- **effet qui ne bouge pas au défilement** — `/receptions` — div.invitation — invitation : il ne bouge ni au défilement ni tout seul à cette taille (effet au survol, au clic, ou réservé à l'ordinateur ?) ; il ne compte pas comme effet de section _(1366×768 normal, 390×844 normal)_
+- **effet qui ne bouge pas au défilement** — `/` — button.bouton — carton : il ne bouge ni au défilement ni tout seul à cette taille (effet au survol, au clic, ou réservé à l'ordinateur ?) ; il ne compte pas comme effet de section _(390×844 normal)_
 
 ## Non lancé
 
-Tout a été lancé.
+- **Safari (WebKit)** : WebKit ne peut pas s’installer ici : vérification à faire dans Safari sur le Mac (liste dans le rapport)
 
+### À vérifier dans Safari sur le Mac (WebKit indisponible ici)
+
+- Ouverture de chaque page : rien qui clignote, intro complète au premier chargement et au rechargement.
+- Changement de page : le voile couvre l’écran, pas de page blanche ; retour arrière sans intro ni voile resté.
+- Défilement : fluide (natif), en-tête qui se cache et revient sans clignoter, sections épinglées entières.
+- Menu sur iPhone (mode Responsive de Safari) : ouverture, fermeture, page bloquée derrière.
+- Polices, images, mention « Illustration générée », formulaires et barre fixe du bas.
 
 ## Repères
 
@@ -220,8 +267,17 @@ Tout a été lancé.
 - Journal : « corrections d'après le visiteur et le regard neuf (assiette en vraie photo, agenda, Saint-Sylvestre, heures, typographie, ancres) » 45 min pour 30 prévues.
 - Journal : « audit complet, corrections et contre-audit ciblé » 64 min pour 30 prévues.
 - Accessibilité : axe-core 4.14.1 en plus des contrôles intégrés.
-- Changements de hauteur /espace : aucun effet ScrollTrigger, rien à recalculer.
+- Ouverture / (1366×768) : 2667 ms depuis le premier octet
+- Ouverture /receptions (1366×768) : 2607 ms depuis le premier octet
+- Ouverture / (390×844) : 2659 ms depuis le premier octet
+- Ouverture /receptions (390×844) : 2601 ms depuis le premier octet
+- Bords de l’écran : 121 images d’intro, 9 de voile et 83 de menu jugées (panneau immobile couvrant tout l’écran), barre de défilement classique de 15 px.
 - Mode calme retiré de la maquette (config.sansModeCalme) : étape sans objet.
+- Tient dans l'écran /receptions : aucune section épinglée ou plein écran.
+- Fluidité / 390×844 (doigt) : 0 % d'images lentes sur 1329, tâche la plus longue 67 ms
+- Fluidité /receptions 390×844 (doigt) : 0 % d'images lentes sur 1364, tâche la plus longue 71 ms
+- Vitesse / : 1.22 s de calcul au chargement (téléphone ralenti).
+- Vitesse /receptions : 0.82 s de calcul au chargement (téléphone ralenti).
 
 ## Fichiers
 
@@ -229,3 +285,12 @@ Tout a été lancé.
 - Films : `films/` (planches contact de l’ouverture, des transitions, des retours, des ancres et des épinglages ; ⚠ = image signalée)
 - Comparaisons : `comparaisons/`
 - Détail complet : `rapport.json`
+
+
+## Relancer seulement ce qui a échoué
+
+Après correction, si elle ne touche que ces pages (sinon, relancer l’audit standard en entier) :
+
+```
+node _audit/audit.mjs --complet --pages=/ --seulement=fichiers,fluidite
+```

@@ -2450,7 +2450,7 @@ html.js:not(.calme) .oui__album.est-fete .oui__album-confettis span { animation:
 .dej-semaine__indice { display: none; margin: 16px 0 0; font-size: .9rem; font-weight: 600; color: var(--or); }
 .dej-nappe { display: none; }
 @media (min-width: 861px) {
-  html.js:not(.calme) .dej-scene { height: calc(var(--dej-carte-h, 420px) + 5 * 36svh); }
+  html.js:not(.calme) .dej-scene { height: calc(var(--dej-carte-h, 420px) + 5 * var(--dej-palier, 22svh)); }
   html.js:not(.calme) .dej-semaine { position: sticky; top: calc(var(--entete-h) + 24px); }
   html.js:not(.calme) .dej-semaine__indice { display: block; transition: opacity .4s; }
   html.js:not(.calme) .dejeuner[data-dej-etape]:not([data-dej-etape="0"]):not([data-dej-etape="1"]) .dej-semaine__indice { opacity: 0; }
@@ -2503,7 +2503,7 @@ html.js:not(.calme) .oui__album.est-fete .oui__album-confettis span { animation:
 .dej-scene__collant > .dejeuner__tete, .dej-scene__collant > .dej-semaine { grid-area: auto; }
 .dejeuner__tete h2 { margin-bottom: .3em; }
 @media (min-width: 861px) {
-  html.js:not(.calme) .dej-scene { height: calc(var(--dej-bloc-h, 760px) + 5 * 36svh); }
+  html.js:not(.calme) .dej-scene { height: calc(var(--dej-bloc-h, 760px) + 5 * var(--dej-palier, 22svh)); }
   html.js:not(.calme) .dej-scene__collant { position: sticky; top: var(--dej-haut, calc(var(--entete-h) + 24px)); }
   html.js:not(.calme) .dej-semaine { position: static; }
   .dejeuner .dejeuner__visuel { top: var(--dej-haut, calc(var(--entete-h) + 24px)); }
@@ -6437,3 +6437,11 @@ html[data-page="espace"] body { font-size: var(--e-t-corps); }
 }
 /* Une tuile sans jauge garde son chiffre et son mot en haut, à côté d'une tuile qui en porte une. */
 .esp-acc__service .esp-acc__chiffres li:not(.est-second) { align-content: start; }
+
+/* =====================================================================================================================
+   v7.21.0 · Le site public (audit du 26 novembre 2026, lot E). L'accueil : les deux scènes qui restent à l'écran
+   demandent moins de défilement (les paliers de « La carte de la semaine » passent de 36 à 22 % de la hauteur d'écran,
+   `--dej-palier` ; « Le Restaurant » de 280 à 200 %, dans la page). Réceptions : un rappel « Demander une réception »
+   sous les espaces.
+   ===================================================================================================================== */
+.domaine__demander { flex: none; color: #fbf4e6; }

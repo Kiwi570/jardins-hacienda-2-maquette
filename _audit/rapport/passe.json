@@ -1,17 +1,13 @@
 {
- "id": "20261204-123259-complet-cible-partiel",
- "date": "2026-12-04T12:37:49.843Z",
+ "id": "20261204-131039-complet-cible",
+ "date": "2026-12-04T13:49:37.400Z",
  "niveau": "complet",
- "pages": "/espace",
- "etapes": [
-  "fichiers",
-  "mesures",
-  "parcours"
- ],
+ "pages": "/,/receptions",
+ "etapes": "toutes",
  "version": "7",
- "echecs": 0,
- "aRegarder": 0,
- "nonLances": 0,
+ "echecs": 1,
+ "aRegarder": 10,
+ "nonLances": 1,
  "manquants": 0,
- "statut": "complet"
+ "statut": "échecs"
 }
