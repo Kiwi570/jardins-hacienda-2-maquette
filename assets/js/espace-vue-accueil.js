@@ -38,17 +38,20 @@ export function creerAccueil(X) {
   const etroit = () => typeof matchMedia === 'function' && matchMedia('(max-width: 1279px)').matches;
   function zoneService(p, vue) {
     if (!p) return `<section class="esp-carte esp-carte--large esp-acc__service" aria-labelledby="t-prochain"><p class="esp-acc__sur">Le prochain service</p><h3 id="t-prochain">Aucun service ouvert dans les quinze jours</h3>
-      <p class="esp-vide">Les horaires et les fermetures se règlent dans Site. <button type="button" class="esp-lien" data-aller="site" data-onglet="horaires">Voir les horaires</button></p></section>`;
+      <p class="esp-vide" data-vide="calendrier">Les horaires et les fermetures se règlent dans Site. <button type="button" class="esp-lien" data-aller="site" data-onglet="horaires">Voir les horaires</button></p></section>`;
     /* v7.17.0 : `second` : un chiffre d'appoint (demandes, grandes tablées, sans table), qui se lit en ligne sous les trois chiffres principaux quand la place manque. */
-    const chiffre = (n, mot, plus = '', second = false) => { const cl = [n ? (plus ? 'est-alerte' : '') : 'est-zero', second ? 'est-second' : ''].filter(Boolean).join(' '); return `<li${cl ? ` class="${cl}"` : ''}><b>${n}</b> <span>${mot}</span></li>`; };
+    const chiffre = (n, mot, plus = '', second = false, jauge = '') => { const cl = [n ? (plus ? 'est-alerte' : '') : 'est-zero', second ? 'est-second' : ''].filter(Boolean).join(' '); return `<li${cl ? ` class="${cl}"` : ''}><b>${n}</b> <span>${mot}</span>${jauge}</li>`; };
+    /* v7.20.0 : une jauge sous un chiffre, quand elle compare deux nombres déjà affichés ou comptés ici (jamais une capacité supposée). Le trait est un dessin ; la note dit la même chose en mots. */
+    const jauge = (part, total, note, plein = false) => (total > 0 ? `<i class="esp-niveau${plein ? ' est-pleine' : ''}" style="--j:${Math.round(Math.min(1, part / total) * 100)}%" aria-hidden="true"></i><small class="esp-niveau__note">${note}</small>` : '');
+    const aTable = p.placees + p.aPlacer.length;   /* réservations et demandes actives du service : avec ou sans table */
     const att = p.attentions, cuisine = vue === 'cuisine', pr = p.presence;
     return `<section class="esp-carte esp-carte--large esp-acc__service" aria-labelledby="t-prochain" data-prochain="${e(cleService(p.date, p.service))}">
       <p class="esp-acc__sur">${p.enCours ? 'Le temps fort en cours' : 'Le prochain temps fort'}</p>
       <h3 id="t-prochain">${e(p.nom)} <small>arrivées de ${heure(hhmm(servicesDe(ctx().R).find((s) => s.id === p.service).d))} à ${heure(hhmm(servicesDe(ctx().R).find((s) => s.id === p.service).f))}</small>${p.complet ? ' <span class="esp-pastille esp-pastille--a-confirmer">Complet</span>' : ''}</h3>
       <ul class="esp-acc__chiffres">
         ${chiffre(p.confirmees + p.accueillies, p.confirmees + p.accueillies > 1 ? 'réservations' : 'réservation')}
-        ${chiffre(p.couvertsAttendus, p.couvertsAttendus > 1 ? 'couverts attendus' : 'couvert attendu')}
-        ${cuisine ? '' : chiffre(p.placees, p.placees > 1 ? 'tables attribuées' : 'table attribuée')}
+        ${chiffre(p.couvertsAttendus, p.couvertsAttendus > 1 ? 'couverts attendus' : 'couvert attendu', '', false, p.accueillies ? jauge(p.couvertsAccueillis, p.couvertsAttendus, `${p.couvertsAccueillis} déjà ${p.couvertsAccueillis > 1 ? 'arrivés' : 'arrivé'}`, p.couvertsAccueillis >= p.couvertsAttendus) : '')}
+        ${cuisine ? '' : chiffre(p.placees, p.placees > 1 ? 'tables attribuées' : 'table attribuée', '', false, aTable ? jauge(p.placees, aTable, p.aPlacer.length ? `reste ${p.aPlacer.length} à placer` : 'chacun a sa table', !p.aPlacer.length) : '')}
         ${cuisine ? '' : chiffre(p.demandes.length, p.demandes.length > 1 ? 'demandes pour ce service' : 'demande pour ce service', p.demandes.length ? ' class="est-alerte"' : '', true)}
         ${chiffre(p.grandes.length, p.grandes.length > 1 ? `grandes tablées (${GRANDE_TABLEE} couverts et plus)` : `grande tablée (${GRANDE_TABLEE} couverts et plus)`, '', true)}
         ${cuisine || !p.aPlacer.length ? '' : chiffre(p.aPlacer.length, 'sans table', ' class="est-alerte"', true)}
@@ -89,9 +92,10 @@ export function creerAccueil(X) {
         ${total ? `${att.length ? `<ul class="esp-resas">${att.slice(0, 4).map((r) => ligneResa(r, true)).join('')}</ul>` : ''}${autres.length ? `<ul class="esp-dems">${autres.slice(0, 4).map((d) => X.carteDemande(d)).join('')}</ul>` : ''}`
           : '<p class="esp-vide esp-vide--fete"><span class="esp-vide__sceau" aria-hidden="true"></span><span><b>Tout a une réponse.</b> Les prochaines demandes faites sur le site arriveront ici.</span></p>'}
         <p class="esp-plus"><button type="button" class="esp-lien" data-aller="demandes">${total > Math.min(att.length, 4) + Math.min(autres.length, 4) ? `Voir les ${total} demandes` : 'Ouvrir les demandes'}</button></p></div>`;
-    const vide = vue === 'cuisine' ? 'Rien ne presse en cuisine : aucune commande à préparer ou à compléter, aucune tâche à échéance.' : vue === 'salle' ? 'Rien ne presse en salle pour l\'instant.' : 'Rien ne presse pour l\'instant. Ce qui demandera une décision apparaîtra ici.';
+    /* v7.20.0 : quand rien ne presse, c'est dit en grand, avec un dessin : un moment de calme, pas une boîte grise. */
+    const vide = vue === 'cuisine' ? ['Rien ne presse en cuisine', 'Aucune commande à préparer ou à compléter, aucune tâche à échéance.'] : vue === 'salle' ? ['Rien ne presse en salle', 'Ce qui demandera un geste apparaîtra ici.'] : ['Rien ne presse', 'Ce qui demandera une décision apparaîtra ici.'];
     return `<section class="esp-carte esp-carte--large esp-conseils esp-acc__priorites" aria-labelledby="t-priorites" data-prio-total="${l.length}"><h3 id="t-priorites">Les priorités${l.length ? ` <span class="esp-acc__compte">${l.length}</span>` : ''}</h3>
-      ${prio || `<p class="esp-vide" data-prio-vide>${vide}</p>`}${demandes}</section>`;
+      ${prio || `<div class="esp-calme" data-prio-vide><span class="esp-calme__dessin" aria-hidden="true"></span><p class="esp-calme__titre">${vide[0]}</p><p class="esp-calme__texte">${vide[1]}</p></div>`}${demandes}</section>`;
   }
 
   /* ---------- Zone C : le fil de la journée ---------- */
@@ -104,7 +108,7 @@ export function creerAccueil(X) {
             ${x.engagement && x.type !== 'service' ? `<small class="esp-fil__engagement" data-fil-engagement>${e(typo(x.engagement))}</small>` : ''}</span>
           ${x.statut ? `<span class="esp-pastille${x.ferme ? '' : ' esp-pastille--a-confirmer'}">${e(x.statut)}</span>` : ''}
           <button type="button" class="esp-lien" data-fil="${e(x.cle)}" aria-label="Ouvrir : ${e(x.titre)}">Ouvrir</button></li>`).join('')}</ol>`
-        : `<p class="esp-vide">Journée calme&nbsp;: pas de service ni d'activité datée aujourd'hui.</p>
+        : `<p class="esp-vide" data-vide="cloche">Journée calme&nbsp;: pas de service ni d'activité datée aujourd'hui.</p>
            <p class="esp-plus"><button type="button" class="esp-lien" data-aller="resas">Ouvrir l'agenda</button> <button type="button" class="esp-lien" data-aller="carte">Modifier la carte</button> <button type="button" class="esp-lien" data-tache-nouvelle>Ajouter une tâche</button></p>`}
       ${l.length ? '<p class="esp-plus"><button type="button" class="esp-lien" data-aller="resas">Ouvrir l\'agenda</button> <button type="button" class="esp-lien" data-bilan-ouvrir="jour">Voir le bilan du jour</button></p><p class="esp-aide esp-fil__legende">Une demande n\'engage rien ; une option retient des espaces jusqu\'à son échéance ; une réception confirmée et une commande validée sont fermes.</p>' : ''}</section>`;
   }
@@ -130,7 +134,7 @@ export function creerAccueil(X) {
   function zoneTaches(a) {
     const l = a.taches, aFaire = l.filter((t) => !t.fait).length;
     return `<section class="esp-carte esp-acc__taches" aria-labelledby="t-taches"><h3 id="t-taches">Les tâches${aFaire ? ` <span class="esp-acc__compte">${aFaire}</span>` : ''} <span class="esp-source">Sur cet appareil</span></h3>
-      ${l.length ? `<ul class="esp-taches">${l.map(ligneTache).join('')}</ul>` : etat.tacheEditee === 'nouvelle' ? '' : '<p class="esp-vide">Aucune tâche. Notez ici ce qu\'il ne faut pas oublier avant le service.</p>'}
+      ${l.length ? `<ul class="esp-taches">${l.map(ligneTache).join('')}</ul>` : etat.tacheEditee === 'nouvelle' ? '' : '<p class="esp-vide" data-vide="liste">Aucune tâche. Notez ici ce qu\'il ne faut pas oublier avant le service.</p>'}
       ${etat.tacheEditee === 'nouvelle' ? formulaireTache(null) : '<p class="esp-plus"><button type="button" class="esp-bouton" data-tache-nouvelle>Ajouter une tâche</button></p>'}
       ${connecte() ? '<p class="esp-aide">Les tâches ne sont pas encore partagées entre vos appareils : elles restent sur celui-ci.</p>' : ''}</section>`;
   }
@@ -164,7 +168,7 @@ export function creerAccueil(X) {
         <p class="esp-metier__aide">${aideMetier} <span class="esp-source">Présentation</span></p></div></details>`); }
     /* typo() : les espaces insécables de la typographie française, sur tout ce que la rubrique écrit. */
     X.corps('jour').innerHTML = typo(`
-      <p class="esp-bonjour">${e(maj(fmt(A.iso)))}. ${e(intro)}${nbDem ? `, ${pluriel(nbDem, 'demande')} à traiter, toutes activités confondues` : ''}.</p>
+      <p class="esp-bonjour"><b class="esp-bonjour__salut" data-salut>${A.min >= 18 * 60 || A.min < 5 * 60 ? 'Bonsoir' : 'Bonjour'}.</b> ${e(maj(fmt(A.iso)))}. ${e(intro)}${nbDem ? `, ${pluriel(nbDem, 'demande')} à traiter, toutes activités confondues` : ''}.</p>
       ${(() => { const blocs = ORDRE[vue].map((z) => [z, zones[z]()]).filter(([, h]) => h), trio = blocs[2]?.[0] === 'fil';
         /* v7.17.0 : les deux premiers blocs (le temps fort et les priorités) se lisent côte à côte sur un grand écran ; le fil, s'il suit, se range sous le premier. */
         const corps = blocs.map(([z, h], i) => (i < 2 ? h.replace('class="', 'class="esp-acc__cote ') : i === 2 && trio ? h.replace('class="', 'class="esp-acc__sous ') : h));
@@ -192,7 +196,7 @@ export function creerAccueil(X) {
         <div class="esp-brief__quand"><button type="button" class="esp-rond" data-brief-jour="-1" aria-label="Jour précédent"><span aria-hidden="true">‹</span></button>
           <p><b>${e(maj(fmt(iso)))}</b> ${services.map((s) => `<button type="button" class="esp-brief__sv" data-brief-sv="${s.id}" aria-pressed="${s.id === sv}">${s.libelle}</button>`).join('')}</p>
           <button type="button" class="esp-rond" data-brief-jour="1" aria-label="Jour suivant"><span aria-hidden="true">›</span></button></div>
-        ${!r.ouvert && !r.resas.length ? `<p class="esp-vide">${e(nom)} : pas de service. Choisissez un autre jour ou l'autre service.</p>` : `
+        ${!r.ouvert && !r.resas.length ? `<p class="esp-vide" data-vide="cloche">${e(nom)} : pas de service. Choisissez un autre jour ou l'autre service.</p>` : `
         <ul class="esp-acc__chiffres esp-brief__chiffres"><li><b>${r.confirmees + r.accueillies}</b> <span>${r.confirmees + r.accueillies > 1 ? 'réservations' : 'réservation'}</span></li><li><b>${r.couvertsAttendus}</b> <span>${r.couvertsAttendus > 1 ? 'couverts attendus' : 'couvert attendu'}</span></li>
           ${r.accueillies ? `<li><b>${r.couvertsAccueillis}</b> <span>déjà accueillis</span></li>` : ''}<li><b>${r.placees}</b> <span>${r.placees > 1 ? 'tables attribuées' : 'table attribuée'}</span></li><li><b>${r.demandes.length}</b> <span>${r.demandes.length > 1 ? 'demandes pour ce service' : 'demande pour ce service'}</span></li>${r.pic?.couverts ? `<li><b>${heure(hhmm(r.pic.t))}</b> <span>le plus chargé (${r.pic.couverts} à table)</span></li>` : ''}</ul>
         ${(() => { const B = {

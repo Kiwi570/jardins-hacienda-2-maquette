@@ -104,6 +104,19 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**La chaleur de l'espace (v7.20.0)**
+
+Lot D de l'audit de l'expérience du 26 novembre (« chaleur et jeu »). Seule l'apparence change : aucune règle, aucune donnée, aucun texte du site public.
+
+- **États vides :** un dessin au trait dans une pastille dorée (calendrier, cloche, horloge, personnes, liste, sac, feuille), sur le blanc des cartes, bordé d'un pointillé. Les dessins sont dans la feuille de style (`--e-d-…`) ; un écran choisit le sien par `data-vide`. Les textes et leurs liens n'ont pas changé.
+- **« Tout a une réponse » :** le titre en grand (Fraunces), le sceau vert plus large. **« Rien ne presse » :** un moment de calme, avec une cloche, à la place de la boîte grise des priorités (`.esp-calme`).
+- **Aujourd'hui :** la phrase du jour commence par « Bonjour. » ou « Bonsoir. » (à partir de 18 h). Sous les rubriques, à l'ordinateur (1000 px de large et 700 px de haut au moins), la vignette de la maison : la vraie photo de l'enseigne, chargée à la demande.
+- **Jauges :** sous « couverts attendus », les couverts déjà arrivés ; sous « tables attribuées », ce qui reste à placer. Deux nombres du service, jamais une capacité supposée ; la note dit en mots ce que le trait dessine. Un trait aussi sous le taux du bilan.
+- **Clients :** une pastille d'initiales devant chaque nom, dans la liste et sur la fiche (`initiales()` dans `espace-clients.js`). Sans nom lisible : « ? ».
+- **Mesure :** les priorités d'Aujourd'hui commencent à 369 px à 1366 × 768, comme avant ; au téléphone, « À faire d'abord » reste à 362 px.
+- **Contrôles :** `_audit/tests/chaleur-v7200.test.mjs` (7 tests) ; deux contrôles à l'écran ajoutés aux parcours d'audit (salut, jauges et vignette ; pastilles d'initiales).
+- **Documents :** `livraison-v7.20.0.md`, `captures-v7.20.0/` (six planches) ; le contrôle en ligne de la v7.19.1 est ajouté à `livraison-v7.19.1.md`.
+
 **La densité de l'espace (v7.19.1)**
 
 Seconde partie de l'étape « Beau » de l'audit du 3 décembre 2026 (recommandation R16). Rien n'est retiré : ce qui sert rarement s'ouvre à la demande. Aucune règle, aucune donnée, aucun texte.

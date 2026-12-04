@@ -4,7 +4,7 @@
    espace-clients.js ; ce fichier dessine et écoute. */
 import { STATUTS, fmt, maj, heure, pluriel, typo } from './espace-regles.js?v=7';
 import { ALLERGENES } from './espace-carte.js?v=7';
-import { cleClient, marques, fiche, notesDe, changementsFiche, demandesDuClient } from './espace-clients.js?v=7';
+import { cleClient, marques, fiche, notesDe, changementsFiche, demandesDuClient, initiales } from './espace-clients.js?v=7';
 import { GENRES, libelleEtape } from './espace-demandes.js?v=7';
 
 export function creerClient(X) {
@@ -22,7 +22,7 @@ export function creerClient(X) {
   function contenu() {
     const f = fiche(ctx(), S(), cle), dem = X.demandes ? demandesDuClient(X.demandes(), cle) : [];
     if (f.nom === 'Sans nom' && dem[0]) { f.nom = dem[0].qui; f.telephone ||= dem[0].telephone; }
-    return `<header class="esp-modale__tete"><h2 id="client-titre">${e(f.nom)} <span class="esp-habitue" data-client-habitue${f.habitue ? '' : ' hidden'}>Habitué</span></h2><button type="button" class="esp-rond" data-fermer-client aria-label="Fermer">×</button></header>
+    return `<header class="esp-modale__tete esp-modale__tete--client">${((i) => `<span class="esp-initiales esp-initiales--grand esp-initiales--${i.teinte}" aria-hidden="true">${e(i.lettres)}</span>`)(initiales(f.nom))}<h2 id="client-titre">${e(f.nom)} <span class="esp-habitue" data-client-habitue${f.habitue ? '' : ' hidden'}>Habitué</span></h2><button type="button" class="esp-rond" data-fermer-client aria-label="Fermer">×</button></header>
       <div class="esp-fiche">
         <p class="esp-fiche__contact">${f.telephone ? `<a href="tel:${e(f.telephone.replace(/\s/g, ''))}">${e(f.telephone)}</a>` : 'Pas de téléphone noté.'}${f.exemple ? ' <span class="esp-source">Client d\'exemple, nom inventé</span>' : ''}</p>
         <p class="esp-fiche__periode">Sur la période affichée, du ${e(fmt(f.periode.du, { day: 'numeric', month: 'long' }))} au ${e(fmt(f.periode.au, { day: 'numeric', month: 'long' }))}\u00a0:</p>

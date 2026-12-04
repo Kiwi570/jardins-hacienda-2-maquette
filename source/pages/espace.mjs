@@ -141,6 +141,12 @@ export default (c) => {
             <li><button type="button" class="esp-plusnav__lien esp-plusnav__lien--raccourci" data-bilan-ouvrir="semaine"><span class="esp-ico" aria-hidden="true">${brut(ICO_BILAN)}</span>Bilans</button></li>
             <li><button type="button" class="esp-plusnav__lien esp-plusnav__lien--raccourci" data-mise-ouvrir><span class="esp-ico" aria-hidden="true">${brut(ICO_REGLAGES)}</span>Préparer l'outil pour votre restaurant</button></li></ul>
         </div>
+        ${/* v7.20.0 : la vignette de la maison, sous les rubriques (ordinateur seulement) : une vraie photo, l'enseigne. */''}
+        <div class="esp-maison" data-esp-maison>
+          ${c.media({ nom: 'vraie/enseigne', alt: '', cadrage: '50% 70%', classe: 'esp-maison__photo', sizes: '224px', ratio: '2 / 1' })}
+          <p class="esp-maison__nom">Les Jardins de l'Hacienda</p>
+          <p class="esp-maison__lieu">Moineville</p>
+        </div>
       </nav>
       <div class="esp-vues">
         ${VUES.map(([id, nom], i) => html`<section class="esp-vue" data-vue="${id}" aria-labelledby="vue-${id}"${i ? brut(' hidden') : ''}>

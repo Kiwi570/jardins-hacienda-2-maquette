@@ -3,6 +3,7 @@
    réservations, demandes et notes de la maison. Deux personnes ne sont réunies que par leur téléphone. */
 import { fmt, heure, pluriel, typo, ajouter } from './espace-regles.js?v=7';
 import { correspond } from './espace-recherche.js?v=7';
+import { initiales } from './espace-clients.js?v=7';
 
 const FILTRES = [['tous', 'Tous'], ['venir', 'Attendus bientôt'], ['habitues', 'Habitués'], ['demandes', 'Avec une demande']];
 
@@ -14,9 +15,10 @@ export function creerClients(X) {
   function lignes() {
     const tous = X.clients(), q = etat.rechercheClients.trim();
     const l = tous.filter((c) => (etat.filtreClients === 'venir' ? c.aVenir > 0 : etat.filtreClients === 'habitues' ? c.habitue : etat.filtreClients === 'demandes' ? c.demandes.length > 0 : true) && (q.length < 2 || correspond(q, c.nom, c.telephone)));
-    if (!tous.length) return { n: 0, html: '<p class="esp-vide">Aucun client pour l\'instant. Ils apparaîtront ici avec les premières réservations et les premières demandes.</p>' };
-    if (!l.length) return { n: 0, html: `<p class="esp-vide">Aucun client ne correspond${q.length >= 2 ? ` à « ${e(q)} »` : ' à ce filtre'}. <button type="button" class="esp-lien" data-clients-tout>Voir tous les clients</button></p>` };
+    if (!tous.length) return { n: 0, html: '<p class="esp-vide" data-vide="personnes">Aucun client pour l\'instant. Ils apparaîtront ici avec les premières réservations et les premières demandes.</p>' };
+    if (!l.length) return { n: 0, html: `<p class="esp-vide" data-vide="personnes">Aucun client ne correspond${q.length >= 2 ? ` à « ${e(q)} »` : ' à ce filtre'}. <button type="button" class="esp-lien" data-clients-tout>Voir tous les clients</button></p>` };
     return { n: l.length, html: `<ul class="esp-clients">${l.map((c) => `<li class="esp-cli">
+        ${((i) => `<span class="esp-initiales esp-initiales--${i.teinte}" aria-hidden="true">${e(i.lettres)}</span>`)(initiales(c.nom))}
         <button type="button" class="esp-cli__nom esp-client" data-client="${e(c.cle)}" aria-haspopup="dialog" aria-label="${e(c.nom)}, ouvrir sa fiche">${e(c.nom)}</button>
         <span class="esp-cli__tel">${c.telephone ? e(c.telephone) : '<span class="esp-cli__sans">Sans téléphone</span>'}</span>
         <span class="esp-cli__marques">${c.habitue ? '<span class="esp-habitue">Habitué</span>' : ''}${c.allergies.length ? `<span class="esp-pastille esp-pastille--a-confirmer">Allergie : ${e(c.allergies.join(', '))}</span>` : ''}${c.exemple ? '<span class="esp-source">Exemple</span>' : ''}${c.semblables.length ? `<span class="esp-source esp-source--verifier">Même nom que ${c.semblables.length > 1 ? `${c.semblables.length} autres fiches` : 'une autre fiche'} : à vérifier</span>` : ''}</span>
