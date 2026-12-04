@@ -331,7 +331,7 @@ if(k==='hiver-jour')return;var a='data-t-'+k,l=document.querySelectorAll('#midi 
   </div>
 </section>
 
-<section class="feu feu--resto" id="feu" data-heure="19:00" data-lumiere="feu" data-fx="plein-ecran" data-fx-depart="inset(14% 20% 14% 20% round 22px)" style="--fx-longueur:280svh" aria-labelledby="feu-titre">
+<section class="feu feu--resto" id="feu" data-heure="19:00" data-lumiere="feu" data-fx="plein-ecran" data-fx-depart="inset(14% 20% 14% 20% round 22px)" style="--fx-longueur:200svh" aria-labelledby="feu-titre">
   <div class="feu__cadre" data-collant>
     ${c.media({ nom: 'vraie/salle-resto', alt: c.s('accueil.feu.altSalle'), cadrage: '46% 58%', cadrageMobile: '50% 55%', classe: 'feu__photo', sizes: '100vw', attrs: 'data-edit-photo="accueil-restaurant"' })}
     <canvas class="feu__braises" data-braises data-effet="braises" data-souris aria-hidden="true" data-audit-ignorer></canvas>

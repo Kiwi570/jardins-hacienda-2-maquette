@@ -104,6 +104,18 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**Le site public (v7.21.0)**
+
+Lot E de l'audit de l'expérience du 26 novembre. Deux changements, deux recommandations écartées, une en attente.
+
+- **Accueil, à l'ordinateur :** les deux scènes qui restent à l'écran demandent moins de défilement. « La carte de la semaine » : cinq paliers de 22 % de la hauteur d'écran au lieu de 36 % (`--dej-palier`). « Le Restaurant » : un écran de défilement au lieu de 1,8 (`--fx-longueur:200svh`). Mêmes étapes, même ordre, mêmes contenus. L'accueil passe de 16,1 à 14,6 écrans à 1366 × 900. Tablette et téléphone : inchangés (ces scènes s'y déroulent à plat).
+- **Réceptions :** un rappel « Demander une réception » sous les cinq espaces, là où trois écrans et demi se suivaient sans appel.
+- **Écarté, le menu :** « Évènements » et « Traiteur » restent (choix de Paul, 4 décembre).
+- **Écarté, « un seul rouge » :** le rouge plus clair des pages sombres (`#c9452a`) est gardé. Sur un fond presque noir, le rouge de la maison ne donne que 3,2 de contraste à un texte ; le rouge clair en donne 4,0.
+- **En attente, les deux tatakis :** leurs visuels sont des illustrations ; il faut deux nouvelles images, que je ne peux pas produire.
+- **Contrôles :** `_audit/tests/site-public-v7210.test.mjs` (4 tests).
+- **Documents :** `livraison-v7.21.0.md`, `captures-v7.21.0/` ; le contrôle en ligne de la v7.20.0 est ajouté à `livraison-v7.20.0.md`.
+
 **La chaleur de l'espace (v7.20.0)**
 
 Lot D de l'audit de l'expérience du 26 novembre (« chaleur et jeu »). Seule l'apparence change : aucune règle, aucune donnée, aucun texte du site public.
