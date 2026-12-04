@@ -78,8 +78,10 @@ Transition entre les pages (v7.5) : un papier crème qui monte en cloche depuis 
 | Dates des pool parties | « Les dates sont annoncées sur Instagram. » |
 | Assiettes générées | jamais présentées comme un plat de la carte : les plats gardent leurs noms et leurs prix à côté, l'image porte « Illustration générée » |
 
-## L'espace restaurateur (démonstration, v7.19.1)
+## L'espace restaurateur (démonstration, v7.20.0)
 
+> **v7.20.0 — la chaleur de l'espace.** Des états vides dessinés, « Rien ne presse » et « Tout a une réponse » dits en grand, un salut selon l'heure, la vignette de la maison sous les rubriques (vraie photo de l'enseigne), des jauges sous deux chiffres du service, une pastille d'initiales par client. Seule l'apparence change. Détail : `_exploitation/livraison-v7.20.0.md`.
+>
 > **v7.19.1 — la densité.** Sur la carte, les flèches d'ordre s'ouvrent par rubrique (« Changer l'ordre ») ; le catalogue se lit par genre ; les textes de lecture tiennent en 75 caractères. Rien n'est retiré. Détail : `_exploitation/livraison-v7.19.1.md`.
 >
 > **v7.19.0 — le système visuel de l'espace.** Une couleur pour agir (le rouge de la maison ; le vert dit un état acquis), trois formes pour trois gestes (onglet souligné, puce rectangulaire, pilule d'action), un corps de texte à 16 px, trois arrondis, des valeurs écrites une fois (`--e-…` dans `assets/css/site.css`). Seule l'apparence change. Détail : `_exploitation/livraison-v7.19.0.md`.

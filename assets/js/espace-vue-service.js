@@ -140,7 +140,7 @@ export function creerService(X) {
       ${sv.resas.length ? `<div class="esp-frise" style="--n:${heures.length}"><p class="esp-frise__axe" aria-hidden="true"><span></span><span class="esp-frise__heures">${heures.map((t) => `<span style="--d:${part(sv, t)}">${heure(hhmm(t))}</span>`).join('')}</span><span></span></p>
         <ol class="esp-frise__liste">${acc.lignes.map((r) => ligne(r, sv)).join('')}</ol></div>${local ? typo(zoneTables(acc) + zoneRappels(acc)) : ''}
         ${local ? '<p class="esp-aide esp-portee"><span class="esp-source">Sur cet appareil</span> Arrivées, installations, départs et état des tables sont notés sur cet appareil.</p>' : '<p class="esp-aide esp-portee"><span class="esp-source">Sur cet appareil</span> Les réservations et leurs tables sont partagées. Installations, départs et état des tables restent notés sur cet appareil pour l\'instant.</p>' + zoneTables(acc)}`
-        : `<p class="esp-vide">${sv.ouvert ? 'Pas encore de réservation pour ce service. <button type="button" class="esp-lien" data-onglet="agenda" data-onglets-resas>Noter une réservation dans l\'agenda</button>' : 'Pas de service ce jour-là.'}</p>`}`;
+        : `<p class="esp-vide" data-vide="calendrier">${sv.ouvert ? 'Pas encore de réservation pour ce service. <button type="button" class="esp-lien" data-onglet="agenda" data-onglets-resas>Noter une réservation dans l\'agenda</button>' : 'Pas de service ce jour-là.'}</p>`}`;
     if (cible.querySelector('[data-modif-client]')) X.demoVu?.('venue-demande-vue');
   }
 

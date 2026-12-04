@@ -912,6 +912,15 @@ export default async function ({ contexte, attendrePret, attendre, BASE, R, T, s
         if (h.service > h.ecran - 150) R.echec(`${ou} : téléphone`, `le service commence à ${Math.round(h.service)} px : il n'est pas dans le premier écran (${h.ecran} px)`, lieu); }
       for (const mot of ['réservation', 'couverts attendus', 'sans table']) if (!(await texte('[data-prochain] .esp-acc__chiffres')).includes(mot)) R.echec(`${ou} : Aujourd'hui`, `le libellé « ${mot} » manque dans le service`, lieu);
       if (!/toutes activités confondues/.test(await texte('.esp-bonjour'))) R.echec(`${ou} : Aujourd'hui`, 'le total des demandes ne précise pas « toutes activités confondues »', lieu);
+      /* v7.20.0 · La chaleur de l'espace : le salut ouvre la phrase du jour ; une jauge est un trait fin, et sa note dit en mots ce qu'elle dessine ; la vignette de la maison n'existe qu'à l'ordinateur, sur un écran assez haut. */
+      { const ch = await page.evaluate(() => { const li = [...document.querySelectorAll('[data-prochain] .esp-acc__chiffres li')].filter((x) => x.offsetParent && x.querySelector('.esp-niveau')), m = document.querySelector('[data-esp-maison]'), img = m?.querySelector('img');
+          return { salut: document.querySelector('[data-salut]')?.textContent.trim() || '', jauges: li.map((x) => ({ j: x.querySelector('.esp-niveau').style.getPropertyValue('--j'), note: x.querySelector('.esp-niveau__note')?.textContent.replace(/\s+/g, ' ').trim() || '', h: Math.round(x.querySelector('.esp-niveau').getBoundingClientRect().height), cache: x.querySelector('.esp-niveau').getAttribute('aria-hidden') })), maison: !!m?.offsetParent, alt: img?.getAttribute('alt'), paresseuse: img?.getAttribute('loading'), large: innerWidth >= 1000 && innerHeight >= 700 }; });
+        if (ch.salut !== 'Bonsoir.') R.echec(`${ou} : Aujourd'hui`, `à 20 h 05, la phrase du jour commence par « ${ch.salut} » (attendu « Bonsoir. »)`, lieu);
+        /* Au téléphone, une tuile à zéro est masquée (v7.17.0) : sa jauge l'est avec elle, et « sans table » dit la même chose en alerte. */
+        if (!ch.jauges.length && !tel) R.echec(`${ou} : Aujourd'hui`, 'aucune jauge sous les chiffres du service', lieu);
+        for (const j of ch.jauges) if (!/^\d+%$/.test(j.j) || j.h < 4 || j.h > 8 || j.cache !== 'true' || !/^(\d+ déjà arrivés?|reste \d+ à placer|chacun a sa table)$/.test(j.note)) R.echec(`${ou} : Aujourd'hui`, `une jauge du service est mal formée : ${JSON.stringify(j)}`, lieu);
+        if (ch.maison !== ch.large) R.echec(`${ou} : Aujourd'hui`, `la vignette de la maison est ${ch.maison ? 'affichée' : 'masquée'} (attendu : ${ch.large ? 'affichée' : 'masquée'} à cette taille)`, lieu);
+        if (ch.alt !== '' || ch.paresseuse !== 'lazy') R.echec(`${ou} : Aujourd'hui`, `la photo de la vignette doit être décorative et chargée à la demande (alt « ${ch.alt} », loading « ${ch.paresseuse} »)`, lieu); }
       await onglet('service');
       const p0 = await ligne('Aurélie et Marc').getAttribute('data-presence');
       if (p0 !== 'retard') R.echec(`${ou} : service`, `à 20 h 05, la table de 19 h 30 devrait être « en retard » (${p0})`, lieu);
@@ -1034,6 +1043,10 @@ export default async function ({ contexte, attendrePret, attendre, BASE, R, T, s
       /* ===== Identité client : la période est dite, la prochaine venue a une heure ===== */
       await aller(page, 'clients');
       if (!/Sur la période affichée/.test(await texte('[data-esp-rendu="clients"] .esp-intro'))) R.echec(`${ou} : clients`, 'la liste des clients ne dit pas sur quelle période elle porte', lieu);
+      /* v7.20.0 : chaque ligne porte la pastille d'initiales de son nom (une ou deux lettres, ou « ? »), hors lecture d'écran. */
+      { const ini = await page.evaluate(() => [...document.querySelectorAll('[data-clients-liste] .esp-cli')].map((li) => { const p = li.querySelector('.esp-initiales'); return { nom: li.querySelector('.esp-cli__nom')?.textContent.trim(), l: p?.textContent.trim() || '', cache: p?.getAttribute('aria-hidden'), w: Math.round(p?.getBoundingClientRect().width || 0) }; }));
+        const faux = ini.filter((x) => !/^(\p{Lu}{1,2}|\?)$/u.test(x.l) || x.cache !== 'true' || x.w !== 40 || (x.l !== '?' && x.nom && x.l[0] !== x.nom.replace(/^[dl]['’]/i, '')[0].toUpperCase()));
+        if (!ini.length || faux.length) R.echec(`${ou} : clients`, `pastilles d'initiales : ${ini.length} ligne(s), ${faux.length} mal formée(s) ${JSON.stringify(faux.slice(0, 3))}`, lieu); }
       await page.locator('#clients-recherche').fill('Famille Weber'); await attendre(350); await page.locator('[data-clients-liste] [data-client]').first().click(); await attendre(450);
       const fiche = await texte('[data-client-boite]');
       if (!/Sur la période affichée/.test(fiche) || !/sur cet appareil/i.test(fiche)) R.echec(`${ou} : fiche client`, `la fiche doit dire la période des chiffres et la portée des notes : « ${fiche.slice(0, 200)} »`, lieu);

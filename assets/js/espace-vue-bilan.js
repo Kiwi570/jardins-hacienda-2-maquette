@@ -22,7 +22,7 @@ export function creerBilan(X) {
     const n = x.dossiers.length, det = [x.detail || '', x.unite === 'euro' && x.valeur != null ? 'utilisable (cartes actives)' : ''].filter(Boolean).join(' · ');
     return `<li class="esp-bilan__ind${x.sous ? ' est-sous' : ''}${x.valeur == null ? ' est-nd' : ''}"><button type="button" class="esp-bilan__tuile" data-bilan-ind="${e(x.id)}" aria-expanded="${ouvert}" aria-controls="bilan-detail-${e(x.domaine)}">
         <span class="esp-bilan__nom">${x.sous ? '<span class="esp-bilan__dont">dont</span> ' : ''}${e(x.libelle)}${x.portee === 'instant' ? ' <span class="esp-source">En ce moment</span>' : ''}${x.precision ? ` <span class="esp-source" data-bilan-precision>${e(x.precision)}</span>` : ''}</span>
-        <span class="esp-bilan__valeur"><b>${valeur(x)}</b>${unite(x) ? ` <span>${e(unite(x))}</span>` : ''}</span>
+        <span class="esp-bilan__valeur"><b>${valeur(x)}</b>${unite(x) ? ` <span>${e(unite(x))}</span>` : ''}</span>${x.taux && x.valeur != null ? `<i class="esp-niveau esp-niveau--bilan" style="--j:${Math.round(Math.min(1, Math.max(0, x.taux.valeur)) * 100)}%" aria-hidden="true"></i>` : ''}
         ${x.valeur == null ? `<span class="esp-bilan__raison">${e(x.raison || 'Cette mesure n\'est pas calculable ici.')}</span>` : det ? `<span class="esp-bilan__detail">${e(det)}</span>` : ''}
         ${x.montantLibelle ? `<span class="esp-bilan__montant">${e(x.montantLibelle)} : <b>${x.montant == null ? 'non disponible' : e(eu(x.montant))}</b></span>` : ''}
         ${(x.parts || []).filter((p) => p.cle !== 'utilisable').map((p) => `<span class="esp-bilan__montant esp-bilan__montant--hors">${e(p.libelle)} : <b>${e(eu(p.montant))}</b>${p.n ? ` (${pluriel(p.n, 'carte')})` : ''}</span>`).join('')}

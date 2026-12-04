@@ -32,6 +32,16 @@ export function francais(chiffres) {
 }
 const slug = (nom) => simplifier(nom || '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /** L'ancienne clé (avant la v7.11.0) d'un client reconnu par son nom : gardée pour retrouver ses anciennes notes. */
+/**
+ * v7.20.0 : la pastille d'une fiche. Deux lettres au plus, tirées du nom tel qu'il est écrit : « Aurélie et Marc » → AM,
+ * « Famille Weber » → FW, « Hugo S. » → HS. Les petits mots (et, de, la…) ne comptent pas. Sans nom lisible : « ? ».
+ * La teinte (1 à 3) ne dit rien du client : elle ne sert qu'à distinguer deux lignes voisines, et reste la même pour un même nom.
+ */
+export function initiales(nom) {
+  const mots = /^sans nom$/i.test(String(nom || '').trim()) ? [] : String(nom || '').split(/[\s\-]+/).map((m) => m.replace(/^[dl]['’]/i, '')).filter((m) => /^\p{L}/u.test(m) && !/^(et|de|du|des|la|le|les)$/i.test(m));
+  const lettres = mots.length ? (mots[0][0] + (mots.length > 1 ? mots[mots.length - 1][0] : '')).toUpperCase() : '?';
+  return { lettres, teinte: mots.length ? ([...mots.join('')].reduce((n, c, i) => n + c.codePointAt(0) * (i + 1), 0) % 3) + 1 : 1 };
+}
 export const cleNom = (nom) => (slug(nom) ? `n-${slug(nom)}` : '');
 /**
  * La clé d'un client (v7.11.0). Dans l'ordre : l'identifiant stable donné par le serveur (`c:`), sinon le téléphone
