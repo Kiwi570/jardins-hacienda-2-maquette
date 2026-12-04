@@ -5,6 +5,7 @@
    et lues correctement par les applications de partage. Ne jamais les modifier à la main.
    Usage : node outils/generer.mjs            (depuis la racine du projet) */
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync, rmSync } from 'node:fs';
+import { partPublique } from './scinder-css.mjs';
 import { join, dirname, relative, resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { html, brut, fragment, typo, reglages, texteBrut } from './gabarit.mjs';
@@ -205,6 +206,12 @@ for (const [f, contenu] of aEcrire) {
   writeFileSync(join(racine, f), connecter(f, contenu));
   if (!f.startsWith('_partage/')) ecrites.push(f);
 }
+
+/* 4 bis. v7.22.0 : la feuille de style des pages publiques, tirée de site.css sans les règles propres à l'espace
+   (voir outils/scinder-css.mjs). Elle n'est jamais écrite à la main : site.css reste la source. */
+{ const source = readFileSync(join(racine, 'assets/css/site.css'), 'utf8'), compte = { gardees: 0, retirees: 0 }, publique = partPublique(source, compte);
+  if ((publique.match(/{/g) || []).length !== (publique.match(/}/g) || []).length || compte.retirees < 1000 || compte.gardees < 2000) erreurs.push(`Feuille publique suspecte : ${compte.gardees} règles gardées, ${compte.retirees} retirées`);
+  else writeFileSync(join(racine, 'assets/css/site-public.css'), publique); }
 
 /* 5. Numéro de version identique dans tous les import JavaScript du site (?v=N). */
 const parcourir = (d) => readdirSync(d).flatMap((f) => {
