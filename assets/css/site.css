@@ -6601,6 +6601,30 @@ html[data-page="espace"] body { font-size: var(--e-t-corps); }
   .esp-acc__priorites > h3 { margin-bottom: 10px; }
   .esp-acc__priorites .esp-conseil__actions { margin-top: 0; }
 }
+/* v7.24.1 · Consignes de la démonstration développées, à l'ordinateur : le bandeau noir prend 180 à 230 px, et le
+   bandeau d'Aujourd'hui poussait l'action de la première priorité sous le bas de l'écran (vu en ligne chez Paul le
+   5 décembre 2026 ; la v7.23.0 la gardait visible). Tant que les consignes sont développées, le bandeau devient une
+   bande : le salut, les chiffres en une phrase, « Voir comme » replié, puis les raccourcis. Rien n'est retiré : la
+   phrase d'ouverture répète le titre « Les priorités » et le temps fort, qui suivent. Consignes réduites, il reprend sa
+   taille. */
+@media screen and (min-width: 1000px) {
+  .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-hero { align-items: center; gap: 10px 24px; margin-bottom: 16px; padding-top: 14px; padding-bottom: 14px; background: linear-gradient(90deg, rgba(28, 23, 18, .92) 0%, rgba(28, 23, 18, .8) 55%, rgba(28, 23, 18, .66) 100%), var(--couleur-texte) url(/assets/images/vraie/salle-baies-1280.webp) center 58% / cover; }
+  .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-hero__texte { flex: 0 1 auto; }
+  .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-hero__salut { margin-top: 2px; font-size: 34px; }
+  .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-hero__phrase { display: none; }
+  .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-hero__chiffres { display: none; }
+  .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-hero__resume { display: block; flex: 1 1 300px; }
+  .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-hero__bas { display: contents; }
+  .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-hero .esp-metier--ordi { display: none; }
+  .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-hero .esp-metier-tel { display: block; }
+  .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-hero .esp-metier-tel__panneau { right: 0; left: auto; }
+  .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-acc__priorites > h3 { margin-bottom: 10px; }
+  .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-acc__priorites .esp-conseil__actions { margin-top: 0; }
+}
+/* Les raccourcis : une rangée à eux à partir de 1280 px ; en dessous, ils suivent « Voir comme » dans la même rangée. */
+@media screen and (min-width: 1280px) {
+  .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-hero .esp-acc__raccourcis { flex: 1 1 100%; }
+}
 /* Sous 1280 px (barre latérale comprise), le bandeau se resserre : les trois chiffres en une phrase, « Voir comme » replié
    dans la même rangée que les raccourcis. Rien n'est retiré, et le bandeau ne prend pas l'écran. */
 @media (max-width: 1279px) {
