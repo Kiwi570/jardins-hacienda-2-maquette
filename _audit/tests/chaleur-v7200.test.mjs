@@ -35,11 +35,9 @@ test('les jauges d\'Aujourd\'hui comparent deux nombres du service, jamais une c
   assert.match(ACCUEIL, /<b>\$\{n\}<\/b> <span>\$\{mot\}<\/span>\$\{jauge\}<\/li>/);
 });
 
-test('le salut ouvre la phrase du jour, et la phrase garde tout ce qu\'elle disait', () => {
-  assert.match(ACCUEIL, /<p class="esp-bonjour"><b class="esp-bonjour__salut" data-salut>\$\{A\.min >= 18 \* 60 \|\| A\.min < 5 \* 60 \? 'Bonsoir' : 'Bonjour'\}\.<\/b> \$\{e\(maj\(fmt\(A\.iso\)\)\)\}\. \$\{e\(intro\)\}/);
+test('le salut selon l\'heure ouvre Aujourd\'hui (depuis la v7.24.0 : dans le bandeau), et le total des demandes dit ce qu\'il compte', () => {
+  assert.match(ACCUEIL, /<p class="esp-hero__salut"><b class="esp-bonjour__salut" data-salut>\$\{A\.min >= 18 \* 60 \|\| A\.min < 5 \* 60 \? 'Bonsoir' : 'Bonjour'\}\.<\/b><\/p>/);
   assert.match(ACCUEIL, /toutes activités confondues/);
-  /* Le salut ne fait pas descendre les priorités : il n'ajoute pas de hauteur de ligne. */
-  assert.match(BLOC, /\.esp-bonjour__salut \{[^}]*line-height: 1;/);
 });
 
 test('quand rien ne presse, c\'est dit en grand ; « Tout a une réponse » garde son sceau vert', () => {

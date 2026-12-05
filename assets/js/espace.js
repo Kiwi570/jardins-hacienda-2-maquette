@@ -491,6 +491,8 @@ export function init(root) {
     { const h = vMise.retourHtml(); zoneRetourMise.innerHTML = h; zoneRetourMise.hidden = !h; }
     /* v7.17.0 : quand un écran secondaire est ouvert (un dossier, une commande, un bilan : il a son lien de retour et son propre titre), le nom de la rubrique devient un simple repère au-dessus. */
     for (const v of $$('.esp-vue', root)) v.classList.toggle('est-sous-ecran', !!$('.esp-vue__corps :is(.esp-rec-retour, .esp-retour)', v));
+    /* v7.24.0 : sur Aujourd'hui, le bandeau ouvre l'écran. Le titre de la rubrique reste dans la page (lecteurs d'écran, prise de focus), masqué à l'œil ; un écran secondaire le retrouve en repère. */
+    { const t = $('.esp-vue[data-vue="jour"] > .esp-vue__tete', root); if (t) t.classList.toggle('visuellement-cache', !t.parentElement.classList.contains('est-sous-ecran')); }
     const n = enAttenteTotal();
     for (const b of $$('[data-esp-badge]', root)) { const on = b.dataset.espBadge === 'demandes' && n > 0; b.hidden = !on; if (on) { b.textContent = n; b.setAttribute('aria-label', `${n} à traiter`); } }
   }

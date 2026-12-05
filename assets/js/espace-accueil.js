@@ -42,13 +42,25 @@ export function nomService(ctx, iso, sv) {
  * Tout ce qu'on sait d'un service, sans rien inventer : les mots distinguent les demandes, les réservations confirmées
  * et les personnes déjà accueillies.
  */
+/**
+ * v7.24.0 : les couverts attendus par demi-heure d'arrivée, de la première à la dernière réservation tenue du service.
+ * Une demi-heure sans arrivée est gardée (zéro) : le dessin montre aussi les creux. Douze tranches au plus.
+ */
+export function arriveesParDemiHeure(tenues) {
+  const l = (tenues || []).filter((r) => /^\d{1,2}:\d{2}$/.test(r.heure || ''));
+  if (!l.length) return [];
+  const t = l.map((r) => { const [h, m] = r.heure.split(':').map(Number); return Math.floor((h * 60 + m) / 30) * 30; }), debut = Math.min(...t), fin = Math.max(...t), out = [];
+  for (let m = debut; m <= fin && out.length < 12; m += 30) out.push({ heure: `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`, couverts: l.reduce((s, r, i) => s + (t[i] === m ? (+r.couverts || 0) : 0), 0), groupes: t.filter((x) => x === m).length });
+  return out;
+}
+
 export function resumeService(ctx, S, salle, iso, sv) {
   const plan = planDuService(ctx, S, salle, iso, sv), s = plan.service, l = s.resas;
   const conf = l.filter((r) => r.statut === 'confirmee'), arr = l.filter((r) => r.statut === 'arrivee'), dem = l.filter((r) => r.statut === 'a-confirmer');
   const tenues = [...conf, ...arr], parHeure = (a, b) => a.heure.localeCompare(b.heure);
   const avecNote = (r) => { const m = marques(S, r, ctx.partages); return { ...r, allergies: m.allergies || [], noteClient: m.note || '', habitue: !!m.habitue }; };
   return { date: iso, service: sv, ouvert: s.ouvert, complet: s.complet, debut: s.debut, fin: s.fin, pic: s.pic,
-    confirmees: conf.length, couvertsConfirmes: couverts(conf), accueillies: arr.length, couvertsAccueillis: couverts(arr), couvertsAttendus: couverts(tenues),
+    confirmees: conf.length, couvertsConfirmes: couverts(conf), accueillies: arr.length, couvertsAccueillis: couverts(arr), couvertsAttendus: couverts(tenues), arrivees: arriveesParDemiHeure(tenues),
     demandes: dem.sort(parHeure), couvertsDemandes: couverts(dem), absents: s.absents,
     grandes: tenues.filter((r) => +r.couverts >= GRANDE_TABLEE).sort(parHeure),
     aPlacer: plan.aPlacer.filter((r) => r.statut !== 'a-confirmer').sort(parHeure),

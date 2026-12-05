@@ -6445,3 +6445,195 @@ html[data-page="espace"] body { font-size: var(--e-t-corps); }
    sous les espaces.
    ===================================================================================================================== */
 .domaine__demander { flex: none; color: #fbf4e6; }
+
+/* =====================================================================================================================
+   v7.24.0 · Le nouvel habillage de l'espace (demande de Paul du 5 décembre 2026 : « plus aéré, utiliser la largeur,
+   plus beau, plus ludique, plus moderne »). Deux parties.
+   1. L'habillage commun à tous les écrans, à l'ordinateur (1000 px et plus) : une barre latérale sombre sur toute la
+      hauteur, une barre du haut allégée, et un contenu qui utilise la largeur de l'écran (jusqu'à 1560 px).
+   2. L'écran Aujourd'hui : un bandeau avec la vraie photo de la salle (le salut, la date, les trois chiffres du jour
+      dits une seule fois en grand), les priorités en grandes cartes sur toute la largeur, « ce soir » avec ses
+      arrivées par demi-heure.
+   Les règles, les données et les autres rubriques ne changent pas. Une quatrième valeur d'arrondi : la grande carte.
+   ===================================================================================================================== */
+[data-page="espace"] { --e-r-grand: 28px; --e-barre-l: 240px; --e-ombre-carte: 0 1px 2px rgba(28, 23, 18, .06), 0 12px 32px rgba(28, 23, 18, .06); }
+.esp-nav__marque { display: none; }
+
+@media screen and (min-width: 1000px) {
+  /* 1. L'habillage. */
+  [data-page="espace"] .espace.est-connecte > .espace__cadre { width: auto; max-width: none; margin: 0; padding-left: calc(var(--e-barre-l) + clamp(20px, 2.4vw, 48px)); padding-right: clamp(20px, 2.4vw, 48px); }
+  .espace.est-connecte .esp-app { display: block; max-width: 1560px; }
+  .espace.est-connecte .esp-nav { position: fixed; inset: 0 auto 0 0; z-index: 35; display: flex; flex-direction: column; gap: 26px; width: var(--e-barre-l); box-sizing: border-box; padding: 28px 18px 20px; border: 0; border-radius: 0; background: var(--couleur-texte); color: var(--couleur-fond); overflow-y: auto; }
+  .esp-nav__marque { display: block; margin: 0; padding: 0 12px; font-family: var(--police-titres); font-size: 26px; font-weight: 600; line-height: 1.15; }
+  .esp-nav__marque em { font-style: italic; color: var(--or); }
+  .esp-nav__marque span { display: block; margin-top: 8px; font-family: var(--police-texte); font-size: var(--e-t-petit); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #d9cfc0; }
+  .espace.est-connecte .esp-nav__lien { color: var(--couleur-fond); }
+  .espace.est-connecte .esp-nav__lien:hover { background: rgba(246, 241, 231, .1); }
+  .espace.est-connecte .esp-nav__lien[aria-current] { background: var(--couleur-fond); color: var(--couleur-texte); }
+  .espace.est-connecte .esp-nav .esp-maison { margin: auto 0 0; padding: 12px; border: 0; border-radius: var(--e-r-carte); background: rgba(246, 241, 231, .08); }
+  .espace.est-connecte .esp-nav .esp-maison__lieu { color: #d9cfc0; }
+  /* La barre du haut : la marque est dans la barre latérale ; restent la recherche, l'état, les démonstrations. */
+  .espace.est-connecte .esp-tete__titre, .espace.est-connecte .esp-tete__maison { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .espace.est-connecte .esp-tete { max-width: 1560px; border: 0; }
+  .espace.est-connecte .esp-outils { flex: 1; margin-left: 0; }
+  .espace.est-connecte .esp-quoi { flex: 1 1 320px; max-width: 520px; margin-right: auto; border-color: transparent; background: var(--e-surface); box-shadow: 0 1px 2px rgba(28, 23, 18, .08); }
+  .espace.est-connecte .esp-outils__demo { border-color: transparent; background: var(--esp-attente-clair); color: #5c3a08; }
+  .espace.est-connecte .esp-menu__bouton { border-color: transparent; background: var(--e-surface); box-shadow: 0 1px 2px rgba(28, 23, 18, .08); }
+  /* 2. Aujourd'hui : les priorités d'abord, sur toute la largeur ; puis le temps fort et les autres blocs. */
+  .esp-acc { display: flex; flex-wrap: wrap; gap: clamp(18px, 2vw, 28px); align-items: stretch; }
+  .esp-acc > * { flex: 1 1 360px; min-width: 0; margin: 0; }
+  .esp-acc > .esp-carte, .esp-acc > .esp-acc__service { padding: clamp(22px, 2.2vw, 30px); border: 0; border-radius: var(--e-r-grand); background: var(--e-surface); box-shadow: var(--e-ombre-carte); }
+  .esp-acc > .esp-acc__service { flex: 2 1 560px; }
+  /* Les priorités : sur toute la largeur quand la vue les met en tête (Direction, Accueil) ; en colonne à côté du temps fort sinon (Salle, Cuisine). */
+  .esp-acc > .esp-acc__priorites, .esp-acc > .esp-acc__priorites.esp-carte { flex: 1 1 360px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .esp-acc > .esp-acc__priorites:first-child { flex-basis: 100%; }
+  .esp-acc__priorites > h3 { margin: 0 0 16px; font-size: 30px; }
+  .esp-acc__priorites .esp-prio { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: clamp(16px, 1.6vw, 22px); }
+  .esp-acc__priorites .esp-conseil { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 26px 28px; border: 0; border-radius: var(--e-r-grand); background: var(--e-surface); box-shadow: var(--e-ombre-carte); }
+  .esp-acc__priorites .esp-conseil__texte { display: flex; flex-direction: column; gap: 8px; }
+  .esp-acc__priorites .esp-conseil__concerne { order: -1; margin: 0; color: var(--or-fonce); font-size: var(--e-t-petit); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .esp-acc__priorites .esp-conseil__concerne span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .esp-acc__priorites .esp-conseil__titre { margin: 0; font-family: var(--police-titres); font-size: var(--e-t-h3); font-weight: 600; line-height: 1.2; }
+  .esp-acc__priorites .esp-conseil__detail { margin: 0; color: var(--couleur-texte-doux); }
+  .esp-acc__priorites .esp-conseil__actions { margin: auto 0 0; }
+  .esp-acc__priorites .esp-conseil { align-items: stretch; }
+  .esp-acc__priorites .esp-conseil__actions { justify-content: flex-start; gap: 6px 14px; }
+  .esp-acc__priorites .esp-prio__aide { margin: 12px 0 0; }
+  /* Le message du bas se centre sur le contenu, pas sur l'écran entier. */
+  .espace.est-connecte .esp-toast { left: calc(50% + var(--e-barre-l) / 2); }
+  /* Les demandes en attente : à côté du temps fort. Le fil, les tâches et le site suivent. */
+  .esp-acc > .esp-acc__attente h4 { margin: 0 0 14px; font-size: var(--e-t-h4); }
+  .esp-acc > .esp-acc__attente .esp-dem { grid-template-columns: minmax(0, 1fr); padding-right: 6px; }
+  .esp-acc > .esp-acc__attente .esp-dem__tete { grid-template-columns: auto minmax(0, 1fr); }
+  .esp-acc > .esp-acc__attente .esp-dem__etat { grid-column: 2; justify-items: start; grid-auto-flow: column; justify-content: start; align-items: center; gap: 8px; }
+  .esp-acc > .esp-acc__attente .esp-dem__actions { padding: 0 8px 8px; justify-content: flex-start; }
+  .esp-acc > .esp-acc__attente .esp-resa { grid-template-columns: 62px minmax(0, 1fr); border-top-color: transparent; border-right-color: transparent; border-bottom-color: transparent; background: var(--couleur-fond); }
+  .esp-acc > .esp-acc__attente .esp-resa__statut { grid-column: 2; }
+  .esp-acc > .esp-acc__attente .esp-resa__actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .esp-acc > .esp-acc__attente .esp-resa__actions:empty { display: none; }
+  .esp-acc > .esp-acc__service { display: flex; flex-direction: column; }
+  .esp-acc > .esp-acc__service .esp-acc__actions { margin-top: 0; padding-top: 16px; }
+  .esp-acc .esp-dem, .esp-acc .esp-fil__item { border-color: transparent; background: var(--couleur-fond); }
+  /* Le temps fort : ses chiffres en ligne, sans cadres (les grands chiffres sont dans le bandeau). */
+  .esp-acc > .esp-acc__service .esp-acc__chiffres li { padding: 12px 14px; border: 0; background: var(--couleur-fond); }
+  .esp-acc > .esp-acc__service .esp-acc__chiffres li.est-second { padding: 4px 0; background: none; }
+  .esp-acc > .esp-acc__service .esp-acc__chiffres li.est-second.est-alerte { padding: 6px 12px; background: var(--esp-attente-clair); }
+  .esp-acc > .esp-acc__service .esp-acc__savoir { background: var(--couleur-fond); }
+}
+
+/* Les demandes en attente sont une carte à part entière (plus un sous-bloc des priorités) : ni filet ni marge en tête. */
+.esp-acc > .esp-acc__attente { margin-top: 0; border-top: 0; }
+/* Entre 761 et 999 px (deux colonnes, sans barre latérale), elles prennent la largeur : leurs lignes gardent leur forme large. */
+@media (min-width: 761px) and (max-width: 999px) { .esp-acc > .esp-acc__attente { grid-column: 1 / -1; } }
+/* Le bandeau d'Aujourd'hui (toutes largeurs). Le titre de la rubrique reste dans la page pour les lecteurs d'écran ;
+   à l'écran, la rubrique active est dite par la navigation et le bandeau ouvre l'écran. */
+.esp-hero { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px; box-sizing: border-box; margin: 0 0 clamp(16px, 1.7vw, 24px); padding: clamp(20px, 2vw, 30px) clamp(22px, 3vw, 44px); border-radius: var(--e-r-grand); color: var(--e-surface);
+  background: linear-gradient(90deg, rgba(28, 23, 18, .93) 0%, rgba(28, 23, 18, .74) 46%, rgba(28, 23, 18, .22) 100%), var(--couleur-texte) url(/assets/images/vraie/salle-baies-1280.webp) center 58% / cover; }
+.esp-hero.esp-bonjour { max-width: none; font-size: var(--e-t-corps); }
+.esp-hero__texte { flex: 1 1 340px; min-width: 0; }
+.esp-hero__date { margin: 0; color: #f3c97a; font-size: var(--e-t-petit); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.esp-hero__salut { margin: 6px 0 0; font-family: var(--police-titres); font-size: clamp(36px, 3.5vw, 54px); font-weight: 600; line-height: 1.05; }
+.esp-hero .esp-bonjour__salut { color: inherit; font-weight: inherit; }
+.esp-hero__phrase { max-width: 36em; margin: 10px 0 0; font-size: var(--e-t-fort); line-height: 1.45; }
+.esp-hero__chiffres { flex: 0 1 456px; display: flex; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.esp-hero__chiffres li { flex: 1 1 auto; box-sizing: border-box; min-width: 112px; max-width: 200px; padding: 14px 18px; border: 1px solid rgba(255, 253, 248, .28); border-radius: var(--e-r-carte); background: rgba(28, 23, 18, .64); }
+.esp-hero__chiffres b { display: block; font-family: var(--police-titres); font-size: 44px; font-weight: 600; line-height: 1; }
+.esp-hero__chiffres span { display: block; margin-top: 6px; font-size: var(--e-t-note); line-height: 1.35; }
+.esp-hero__chiffres .est-alerte b, .esp-hero__resume .est-alerte { color: #f3c97a; }
+.esp-hero__resume { display: none; flex: 1 1 100%; margin: 0; font-size: var(--e-t-fort); line-height: 1.5; }
+.esp-hero__resume b { font-weight: 800; }
+.esp-hero__bas { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.esp-hero .esp-acc__raccourcis { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+/* Sur la photo, les boutons portent leur propre fond sombre : le texte clair reste lisible quel que soit le coin de l'image. */
+.esp-hero .esp-acc__raccourcis .esp-bouton { border-color: rgba(255, 253, 248, .34); background: rgba(28, 23, 18, .58); color: var(--e-surface); }
+.esp-hero .esp-acc__raccourcis .esp-bouton:hover { background: rgba(28, 23, 18, .82); }
+/* « Voir comme », dans le bandeau. */
+.esp-hero .esp-metier { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; }
+.esp-hero .esp-metier__titre { margin: 0; color: var(--e-surface); font-size: var(--e-t-note); font-weight: 700; }
+.esp-hero .esp-metier__titre .esp-source { background: rgba(255, 253, 248, .18); color: var(--e-surface); }
+.esp-hero .esp-metier__choix { display: inline-flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 4px; border: 1px solid rgba(255, 253, 248, .28); border-radius: var(--e-r-plein); background: rgba(28, 23, 18, .58); }
+.esp-hero .esp-metier__bouton { min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--e-r-plein); background: none; color: var(--e-surface); }
+.esp-hero .esp-metier__bouton[aria-pressed="true"] { background: var(--e-surface); color: var(--couleur-texte); }
+.esp-hero .esp-metier__info summary { border-color: rgba(255, 253, 248, .4); background: rgba(28, 23, 18, .58); color: var(--e-surface); }
+.esp-hero .esp-metier__aide { color: var(--e-surface); }
+.esp-hero .esp-metier-tel__panneau { color: var(--couleur-texte); }
+/* Le menu replié, dans le bandeau : une pastille claire sur la photo, le rôle actif écrit en gras. */
+.esp-hero .esp-metier-tel { position: relative; flex: 0 0 auto; margin: 0; }
+.esp-hero .esp-metier-tel > summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid rgba(255, 253, 248, .34); border-radius: var(--e-r-plein); background: rgba(28, 23, 18, .58); color: var(--e-surface); font-size: var(--e-t-note); line-height: 1.2; cursor: pointer; }
+.esp-hero .esp-metier-tel > summary:hover { background: rgba(28, 23, 18, .82); }
+.esp-hero .esp-metier-tel > summary::-webkit-details-marker { display: none; }
+.esp-hero .esp-metier-tel > summary::after { content: "▾"; font-size: var(--e-t-petit); }
+.esp-hero .esp-metier-tel[open] > summary::after { content: "▴"; }
+.esp-hero .esp-metier-tel__mot { color: inherit; font-size: inherit; font-weight: 500; }
+/* Le panneau du menu replié s'ouvre vers la droite (le menu est à gauche du bandeau) et reprend l'encre sur fond clair. */
+.esp-hero .esp-metier-tel__panneau { right: auto; left: 0; }
+.esp-hero .esp-metier-tel__panneau .esp-metier__choix { background: color-mix(in oklab, var(--couleur-texte) 8%, transparent); }
+.esp-hero .esp-metier-tel__panneau .esp-metier__bouton { color: var(--couleur-texte); }
+.esp-hero .esp-metier-tel__panneau .esp-metier__bouton[aria-pressed="true"] { background: var(--couleur-texte); color: var(--e-surface); }
+.esp-hero .esp-metier-tel__panneau .esp-metier__choix { margin: 0 0 8px; }
+.esp-hero .esp-metier-tel__panneau .esp-metier__aide { margin: 0; color: var(--couleur-texte-doux); font-size: var(--e-t-note); line-height: 1.45; }
+/* Une seule forme de « Voir comme » à la fois : la rangée de boutons à partir de 1280 px, le menu replié en dessous
+   (le rôle actif y reste écrit). */
+.esp-hero .esp-metier-tel { display: none; }
+/* Sur la photo et sur la barre sombre, l'anneau de focus passe en clair : il doit se voir. */
+.esp-hero.esp-bonjour :focus-visible, .esp-hero.esp-bonjour summary:focus-visible { outline-color: #f3c97a; }
+.esp-hero.esp-bonjour .esp-metier-tel__panneau :focus-visible { outline-color: var(--or-fonce); }
+@media screen and (min-width: 1000px) { .espace.est-connecte .esp-nav :focus-visible { outline: 3px solid #f3c97a; outline-offset: 2px; } }
+/* À l'impression, le bandeau redevient du texte sombre sur blanc (les fonds ne s'impriment pas). */
+@media print {
+  .esp-hero { background: none; color: var(--couleur-texte); border: 1px solid var(--couleur-ligne); }
+  .esp-hero__date, .esp-hero__chiffres .est-alerte b, .esp-hero__resume .est-alerte { color: inherit; }
+  .esp-hero__chiffres li { border-color: var(--couleur-ligne); background: none; }
+  .esp-hero__bas { display: none; }
+}
+/* Les arrivées par demi-heure, dans le bloc du temps fort. */
+.esp-arrivees { margin: 18px 0; }
+.esp-arrivees__titre { margin: 0 0 10px; color: var(--couleur-texte-doux); font-size: var(--e-t-note); }
+.esp-arrivees__barres { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: 10px; height: 150px; margin: 0; padding: 0; list-style: none; }
+.esp-arrivees__barres li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; height: 100%; }
+.esp-arrivees__barres b { font-size: var(--e-t-note); font-weight: 800; line-height: 1; }
+.esp-arrivees__barres i { display: block; width: 100%; max-width: 64px; height: calc(var(--h, 0%) * .66); min-height: 4px; border-radius: var(--e-r-champ) var(--e-r-champ) 2px 2px; background: color-mix(in oklab, var(--or) 62%, var(--e-surface)); }
+.esp-arrivees__barres .est-pic i { background: var(--or-fonce); }
+.esp-arrivees__barres span { color: var(--couleur-texte-doux); font-size: var(--e-t-petit); line-height: 1.2; white-space: nowrap; }
+/* Écran peu haut : l'action de chaque priorité suit son texte, pour rester sur le premier écran. */
+@media screen and (min-width: 1000px) and (max-height: 800px) {
+  .esp-hero { padding-top: 18px; padding-bottom: 18px; }
+  .esp-acc__priorites > h3 { margin-bottom: 10px; }
+  .esp-acc__priorites .esp-conseil__actions { margin-top: 0; }
+}
+/* Sous 1280 px (barre latérale comprise), le bandeau se resserre : les trois chiffres en une phrase, « Voir comme » replié
+   dans la même rangée que les raccourcis. Rien n'est retiré, et le bandeau ne prend pas l'écran. */
+@media (max-width: 1279px) {
+  .esp-hero { background: linear-gradient(90deg, rgba(28, 23, 18, .92) 0%, rgba(28, 23, 18, .8) 55%, rgba(28, 23, 18, .66) 100%), var(--couleur-texte) url(/assets/images/vraie/salle-baies-1280.webp) center 58% / cover; }
+  .esp-hero .esp-metier--ordi { display: none; }
+  .esp-hero .esp-metier-tel { display: block; }
+  .esp-hero__bas { justify-content: flex-start; gap: 8px; }
+  .esp-hero__bas .esp-acc__raccourcis { display: contents; }
+  .esp-hero__chiffres { display: none; }
+  .esp-hero__resume { display: block; }
+}
+@media (max-width: 760px) {
+  .esp-hero { min-height: 0; background: linear-gradient(180deg, rgba(28, 23, 18, .9) 0%, rgba(28, 23, 18, .78) 100%), var(--couleur-texte) url(/assets/images/vraie/salle-baies-640.webp) center / cover; }
+  .esp-hero { gap: 12px; padding: 18px 18px 16px; }
+  .esp-hero__salut { font-size: 34px; }
+  .esp-hero { margin-bottom: 12px; }
+  /* Au téléphone, la phrase du bandeau répéterait les deux blocs qui la suivent (« À faire d'abord » compte les priorités,
+     le temps fort donne les heures d'arrivée) : elle leur laisse le premier écran. */
+  .esp-hero__phrase { display: none; }
+  .esp-hero__resume { font-size: var(--e-t-corps); }
+  /* « Voir comme » replié, sur deux lignes, dans le coin du bandeau. */
+  .esp-hero--coin .esp-metier-tel > summary { display: inline-grid; grid-template-columns: auto auto; column-gap: 10px; min-height: 48px; padding: 4px 12px 4px 14px; border-radius: var(--e-r-carte); }
+  .esp-hero--coin .esp-metier-tel__mot { grid-column: 1; grid-row: 1; font-size: var(--e-t-petit); }
+  .esp-hero--coin .esp-metier-tel > summary b { grid-column: 1; grid-row: 2; }
+  .esp-hero--coin .esp-metier-tel > summary::after { grid-column: 2; grid-row: 1 / 3; }
+  .esp-hero--coin .esp-hero__date, .esp-hero--coin .esp-hero__salut { padding-right: 124px; }
+}
+/* Sans raccourcis dans le bandeau (écran étroit : ils suivent le temps fort), « Voir comme » se loge dans le coin, à
+   droite de la date et du salut : le bandeau ne lui donne pas une rangée entière. */
+@media (max-width: 999px) {
+  .esp-hero--coin .esp-hero__bas { position: absolute; top: clamp(16px, 2vw, 30px); right: clamp(16px, 3vw, 44px); flex: 0 0 auto; }
+  .esp-hero--coin .esp-metier-tel__panneau { right: 0; left: auto; }
+}
+@media (min-width: 761px) and (max-width: 999px) {
+  .esp-hero--coin .esp-hero__date, .esp-hero--coin .esp-hero__salut { padding-right: 216px; }
+}
