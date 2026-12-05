@@ -104,6 +104,15 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**Consignes développées : la première priorité reste à l'écran (v7.24.1)**
+
+Recul de la v7.24.0, vu en ligne dans le navigateur de Paul le 5 décembre : quand les consignes d'une démonstration sont développées, le bandeau noir prend 180 à 230 px et le bouton de la première priorité passait sous le bas de l'écran à l'ordinateur. La v7.23.0 le gardait visible. Mes mesures de la v7.24.0 réduisaient les consignes : elles ne voyaient pas ce cas.
+
+- **Corrigé :** tant que les consignes sont développées, le bandeau d'Aujourd'hui devient une bande (le salut, les chiffres du jour en une phrase, « Voir comme » replié avec le rôle écrit, les raccourcis). Consignes réduites, ou hors démonstration, il garde sa taille et ses tuiles. Rien n'est retiré : la phrase d'ouverture laisse la place au titre « Les priorités » et au temps fort, qui disent la même chose.
+- **Mesuré, consignes développées :** le bouton est dans l'écran de 1280 × 720 à 1920 × 1080. À 1024 × 768 il est coupé de 9 px ; pendant la visite guidée (panneau de 375 à 425 px) il reste sous l'écran, sauf à 1920 × 1080.
+- **Audit :** deux contrôles ajoutés à l'ordinateur, à partir de 1280 px de large (consignes développées, puis réduites). **Tests :** `consignes-v7241.test.mjs` (3 tests).
+- **Documents :** `livraison-v7.24.1.md` ; le contrôle en ligne de la v7.24.0 et sa correction sont dans `livraison-v7.24.0.md` (§ 9) ; `limites.md` corrigé.
+
 **Le nouvel habillage de l'espace (v7.24.0)**
 
 Demande de Paul du 5 décembre : l'écran d'accueil de l'espace était « trop en désordre, pas assez aéré », n'utilisait pas la largeur et manquait de modernité. Proposition validée sur maquette, puis construite. Aucune règle, aucune donnée ne change.
