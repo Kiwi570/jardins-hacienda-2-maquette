@@ -104,6 +104,21 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**Le nouvel habillage de l'espace (v7.24.0)**
+
+Demande de Paul du 5 décembre : l'écran d'accueil de l'espace était « trop en désordre, pas assez aéré », n'utilisait pas la largeur et manquait de modernité. Proposition validée sur maquette, puis construite. Aucune règle, aucune donnée ne change.
+
+- **Habillage commun, à l'ordinateur (1000 px et plus) :** une barre latérale sombre sur toute la hauteur (la marque, les rubriques, la vignette de la maison), une barre du haut allégée, un contenu qui utilise la largeur de l'écran : 971 px sur un écran de 1288 px (890 avant), 1045 px à 1366 px (952 avant), 1560 px à 1920 px (952 avant).
+- **Aujourd'hui, le bandeau :** la vraie photo de la salle ; la date, le salut, une phrase qui compte les priorités ; les trois chiffres du jour dits une fois en grand (réservations, couverts attendus, demandes à traiter) ; « Voir comme » et les raccourcis.
+- **Aujourd'hui, la suite :** les priorités en grandes cartes sur toute la largeur (Direction et Accueil ; la Salle et la Cuisine gardent le temps fort d'abord, les priorités à côté) ; le temps fort avec ses arrivées par demi-heure (`arriveesParDemiHeure()`, calculées sur les réservations tenues) ; les demandes en attente à côté ; puis le fil, les tâches, le site.
+- **Téléphone :** le bandeau est compact (les trois chiffres en une phrase, « Voir comme » dans le coin), la première priorité et son bouton puis le temps fort restent sur le premier écran, la barre du bas ne change pas.
+- **Corrigé en route :** le premier audit complet a rendu 253 échecs, tous triés (six causes, détail dans `livraison-v7.24.0.md`) ; trois défauts vus à l'écran en plus (ordre de la touche Tab, anneau de focus sur fond sombre, boutons posés sur la photo).
+- **Audit :** deux contrôles adaptés à la nouvelle disposition, sept ajoutés pour l'ordinateur.
+- **Les cinq autres rubriques** gardent leur contenu dans le nouvel habillage ; leur refonte viendra rubrique par rubrique.
+- **Système visuel :** une quatrième valeur d'arrondi, la grande carte (`--e-r-grand`, 28 px).
+- **Tests :** `_audit/tests/habillage-v7240.test.mjs` (8 tests) ; un test de la v7.20.0 adapté (le salut est dans le bandeau).
+- **Documents :** `livraison-v7.24.0.md`, `captures-v7.24.0/` ; le contrôle en ligne de la v7.23.0 est ajouté à `livraison-v7.23.0.md`.
+
 **Le démarrage rend la main (v7.23.0)**
 
 Étape « Solide » de l'audit du 3 décembre, deuxième partie. Rien n'est retiré, rien ne change à l'écran : les pages répondent mieux pendant qu'elles se chargent.

@@ -84,7 +84,10 @@ Transition entre les pages (v7.5) : un papier crème qui monte en cloche depuis 
 
 > **Site public, v7.21.0.** À l'ordinateur, les deux scènes de l'accueil qui restent à l'écran (« La carte de la semaine », « Le Restaurant ») demandent moins de défilement : l'accueil passe de 16 à 14,6 écrans. Réceptions : un rappel « Demander une réception » sous les espaces. Détail : `_exploitation/livraison-v7.21.0.md`.
 
-## L'espace restaurateur (démonstration, v7.20.0)
+## L'espace restaurateur (démonstration, v7.24.0)
+
+> **v7.24.0 — le nouvel habillage.** À l'ordinateur : barre latérale sombre, contenu sur la largeur de l'écran. Aujourd'hui s'ouvre sur un bandeau (vraie photo de la salle, salut, trois chiffres du jour), puis les priorités en grandes cartes et le temps fort avec ses arrivées par demi-heure. Les autres rubriques gardent leur contenu. Détail : `_exploitation/livraison-v7.24.0.md`.
+>
 
 > **v7.20.0 — la chaleur de l'espace.** Des états vides dessinés, « Rien ne presse » et « Tout a une réponse » dits en grand, un salut selon l'heure, la vignette de la maison sous les rubriques (vraie photo de l'enseigne), des jauges sous deux chiffres du service, une pastille d'initiales par client. Seule l'apparence change. Détail : `_exploitation/livraison-v7.20.0.md`.
 >

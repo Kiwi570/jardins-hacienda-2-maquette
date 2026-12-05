@@ -129,6 +129,8 @@ export default (c) => {
 
     <div class="esp-app" data-esp-app hidden>
       <nav class="esp-nav" aria-label="Rubriques de l'espace">
+        ${/* v7.24.0 : la marque en tête de la barre latérale (ordinateur). Le titre de la page reste celui de l'en-tête. */''}
+        <p class="esp-nav__marque" aria-hidden="true">Votre <em>espace</em><span>Les Jardins de l'Hacienda</span></p>
         <ul class="esp-nav__liste">
           ${VUES.map(([id, nom, court, ico], i) => html`<li${['jour', 'demandes'].includes(id) ? '' : brut(' class="esp-nav__ordi"')}><button type="button" class="esp-nav__lien" data-esp-vue="${id}"${i === 0 ? brut(' aria-current="page"') : ''}><span class="esp-ico" aria-hidden="true">${brut(ico)}</span><span class="esp-long">${nom}</span><span class="esp-court">${court}</span><span class="esp-nav__badge" data-esp-badge="${id}" hidden></span></button></li>`)}
           <li class="esp-nav__tel"><button type="button" class="esp-nav__lien" data-esp-service data-esp-vue="resas"><span class="esp-ico" aria-hidden="true">${brut(VUES[2][3])}</span><span class="esp-court">Agenda</span></button></li>

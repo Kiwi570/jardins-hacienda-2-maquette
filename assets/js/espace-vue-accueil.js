@@ -14,6 +14,9 @@ import { preparation as preparationCommerce, commandes as commandesCommerce, qua
 const VUES_METIER = [['direction', 'Direction', 'Les priorités générales, les dossiers, l\'activité et le bilan.'], ['accueil', 'Accueil', 'Les arrivées, les réservations, les demandes à décider et les retraits.'],
   ['salle', 'Salle', 'Le placement, l\'état des tables, les groupes et les points d\'attention du service.'], ['cuisine', 'Cuisine', 'Les couverts utiles, les informations signalées, la production et les préparations traiteur.']];
 const ORDRE = { direction: ['service', 'priorites', 'fil', 'taches', 'commerce', 'site'], accueil: ['priorites', 'service', 'commerce', 'fil', 'taches', 'site'], salle: ['service', 'priorites', 'fil', 'taches'], cuisine: ['service', 'priorites', 'commerce', 'fil', 'taches'] };
+/* v7.24.0 : à l'ordinateur, la Direction lit ses priorités avant le temps fort (choix de Paul sur maquette, 5 décembre 2026) ; l'Accueil les
+   avait déjà en tête ; la Salle et la Cuisine gardent le temps fort d'abord. Sur un écran étroit, l'ordre ne change pas. */
+const ORDRE_LARGE = { ...ORDRE, direction: ['priorites', 'service', 'fil', 'taches', 'commerce', 'site'] };
 const PRIO = { salle: ['salle', 'complet', 'tache', 'attente', 'venue'], cuisine: ['commande', 'tache'] };
 const RACCOURCIS = { direction: [['bilan', 'Voir le bilan de la semaine'], ['demandes', 'Ouvrir les demandes'], ['mise', 'Préparer l\'outil pour votre restaurant'], ['assistant', 'Demander à l\'assistant']], accueil: [['demandes', 'Ouvrir les demandes'], ['retraits', 'Préparation et retraits'], ['service', 'Voir le service'], ['assistant', 'Demander à l\'assistant']],
   salle: [['salle', 'Ouvrir la salle'], ['briefing', 'Préparer le service'], ['service', 'Voir le service'], ['assistant', 'Demander à l\'assistant']], cuisine: [['briefing', 'Préparer le service'], ['retraits', 'Préparation et retraits'], ['carte', 'Modifier la carte'], ['assistant', 'Demander à l\'assistant']] };
@@ -35,7 +38,7 @@ export function creerAccueil(X) {
   /* ---------- Zone A : le prochain service ---------- */
   /* v7.17.0 : quand le temps fort et les priorités ne tiennent pas côte à côte (moins de 1280 px), la première priorité
      et son action sont rappelées en tête, au-dessus du temps fort. Rien n'est replié ni raccourci pour autant. */
-  const etroit = () => typeof matchMedia === 'function' && matchMedia('(max-width: 1279px)').matches;
+  const etroit = () => typeof matchMedia === 'function' && matchMedia('(max-width: 999px)').matches;   /* v7.24.0 : à partir de 1000 px, les priorités sont en tête sur toute la largeur */
   function zoneService(p, vue) {
     if (!p) return `<section class="esp-carte esp-carte--large esp-acc__service" aria-labelledby="t-prochain"><p class="esp-acc__sur">Le prochain service</p><h3 id="t-prochain">Aucun service ouvert dans les quinze jours</h3>
       <p class="esp-vide" data-vide="calendrier">Les horaires et les fermetures se règlent dans Site. <button type="button" class="esp-lien" data-aller="site" data-onglet="horaires">Voir les horaires</button></p></section>`;
@@ -48,6 +51,10 @@ export function creerAccueil(X) {
     return `<section class="esp-carte esp-carte--large esp-acc__service" aria-labelledby="t-prochain" data-prochain="${e(cleService(p.date, p.service))}">
       <p class="esp-acc__sur">${p.enCours ? 'Le temps fort en cours' : 'Le prochain temps fort'}</p>
       <h3 id="t-prochain">${e(p.nom)} <small>arrivées de ${heure(hhmm(servicesDe(ctx().R).find((s) => s.id === p.service).d))} à ${heure(hhmm(servicesDe(ctx().R).find((s) => s.id === p.service).f))}</small>${p.complet ? ' <span class="esp-pastille esp-pastille--a-confirmer">Complet</span>' : ''}</h3>
+      ${(() => { const l = p.arrivees || [], max = Math.max(1, ...l.map((x) => x.couverts)); if (l.length < 2) return '';
+        /* v7.24.0 : les arrivées en image. Le dessin est décoratif pour un lecteur d'écran : la phrase qui le précède dit la même chose en mots. */
+        return `<div class="esp-arrivees" data-arrivees><p class="esp-arrivees__titre">Arrivées par demi-heure <span class="visuellement-cache">: ${l.map((x) => `${heure(x.heure)}, ${pluriel(x.couverts, 'couvert')}`).join(' ; ')}</span></p>
+          <ol class="esp-arrivees__barres" aria-hidden="true">${l.map((x) => `<li${x.couverts === max ? ' class="est-pic"' : ''}><b>${x.couverts}</b><i style="--h:${Math.round((x.couverts / max) * 100)}%"></i><span>${heure(x.heure)}</span></li>`).join('')}</ol></div>`; })()}
       <ul class="esp-acc__chiffres">
         ${chiffre(p.confirmees + p.accueillies, p.confirmees + p.accueillies > 1 ? 'réservations' : 'réservation')}
         ${chiffre(p.couvertsAttendus, p.couvertsAttendus > 1 ? 'couverts attendus' : 'couvert attendu', '', false, p.accueillies ? jauge(p.couvertsAccueillis, p.couvertsAttendus, `${p.couvertsAccueillis} déjà ${p.couvertsAccueillis > 1 ? 'arrivés' : 'arrivé'}`, p.couvertsAccueillis >= p.couvertsAttendus) : '')}
@@ -88,14 +95,14 @@ export function creerAccueil(X) {
     const prio = vus.length ? `<ol class="esp-conseils__liste esp-prio" data-prio-liste>${vus.map(carte).join('')}</ol>
         ${l.length > 4 ? `<p class="esp-plus esp-conseils__reste"><button type="button" class="esp-lien" data-prio-toutes aria-expanded="${etat.prioToutes}">${etat.prioToutes ? 'Ne garder que les quatre premières' : `Voir les ${l.length - 4 > 1 ? `${l.length - 4} autres priorités` : 'la priorité suivante'}`.replace('Voir les la', 'Voir la')}</button></p>` : ''}
         <p class="esp-aide esp-prio__aide">Une priorité disparaît quand la situation est réglée, pas quand on l'ouvre. « Plus tard » la met de côté jusqu'à demain.</p>` : '';
-    const demandes = vue === 'salle' || vue === 'cuisine' ? '' : `<div class="esp-acc__attente"><h4 id="t-attente">Les demandes qui attendent une réponse${total ? ` <span class="esp-acc__compte">${total}</span>` : ''}</h4>
+    const demandes = vue === 'salle' || vue === 'cuisine' ? '' : `<section class="esp-carte esp-acc__attente" aria-labelledby="t-attente" data-acc-attente><h4 id="t-attente">Les demandes qui attendent une réponse${total ? ` <span class="esp-acc__compte">${total}</span>` : ''}</h4>
         ${total ? `${att.length ? `<ul class="esp-resas">${att.slice(0, 4).map((r) => ligneResa(r, true)).join('')}</ul>` : ''}${autres.length ? `<ul class="esp-dems">${autres.slice(0, 4).map((d) => X.carteDemande(d)).join('')}</ul>` : ''}`
           : '<p class="esp-vide esp-vide--fete"><span class="esp-vide__sceau" aria-hidden="true"></span><span><b>Tout a une réponse.</b> Les prochaines demandes faites sur le site arriveront ici.</span></p>'}
-        <p class="esp-plus"><button type="button" class="esp-lien" data-aller="demandes">${total > Math.min(att.length, 4) + Math.min(autres.length, 4) ? `Voir les ${total} demandes` : 'Ouvrir les demandes'}</button></p></div>`;
+        <p class="esp-plus"><button type="button" class="esp-lien" data-aller="demandes">${total > Math.min(att.length, 4) + Math.min(autres.length, 4) ? `Voir les ${total} demandes` : 'Ouvrir les demandes'}</button></p></section>`;
     /* v7.20.0 : quand rien ne presse, c'est dit en grand, avec un dessin : un moment de calme, pas une boîte grise. */
     const vide = vue === 'cuisine' ? ['Rien ne presse en cuisine', 'Aucune commande à préparer ou à compléter, aucune tâche à échéance.'] : vue === 'salle' ? ['Rien ne presse en salle', 'Ce qui demandera un geste apparaîtra ici.'] : ['Rien ne presse', 'Ce qui demandera une décision apparaîtra ici.'];
     return `<section class="esp-carte esp-carte--large esp-conseils esp-acc__priorites" aria-labelledby="t-priorites" data-prio-total="${l.length}"><h3 id="t-priorites">Les priorités${l.length ? ` <span class="esp-acc__compte">${l.length}</span>` : ''}</h3>
-      ${prio || `<div class="esp-calme" data-prio-vide><span class="esp-calme__dessin" aria-hidden="true"></span><p class="esp-calme__titre">${vide[0]}</p><p class="esp-calme__texte">${vide[1]}</p></div>`}${demandes}</section>`;
+      ${prio || `<div class="esp-calme" data-prio-vide><span class="esp-calme__dessin" aria-hidden="true"></span><p class="esp-calme__titre">${vide[0]}</p><p class="esp-calme__texte">${vide[1]}</p></div>`}</section>${demandes}`;   /* v7.24.0 : les demandes en attente sont un bloc voisin, plus un enfant des priorités */
   }
 
   /* ---------- Zone C : le fil de la journée ---------- */
@@ -152,7 +159,7 @@ export function creerAccueil(X) {
 
   function rendre() {
     const a = accueil(C(), S(), D.salle, A.min), vue = connecte() ? 'direction' : etat.vueMetier, nbDem = X.enAttenteTotal();
-    const p = a.prochain, intro = p ? `${p.nom.toLowerCase().replace(/^./, (c) => c.toUpperCase())} : ${pluriel(p.confirmees + p.accueillies, 'réservation')}, ${pluriel(p.couvertsAttendus, 'couvert')} ${p.couvertsAttendus > 1 ? 'attendus' : 'attendu'}` : 'Pas de service à venir';
+    const p = a.prochain;
     const zones = { service: () => zoneService(p, vue), priorites: () => zonePriorites(a, vue), fil: () => zoneFil(a, vue), taches: () => zoneTaches(a), site: () => zoneSite(), commerce: () => X.aujourdhuiCommerce?.({ sansDemandes: vue === 'direction' || vue === 'accueil', production: vue === 'cuisine' }) || '' };
     const raccourci = ([cle, nom]) => (cle === 'mise' ? `<button type="button" class="esp-bouton" data-mise-ouvrir>${nom}</button>` : cle === 'bilan' ? `<button type="button" class="esp-bouton" data-bilan-ouvrir="semaine">${nom}</button>` : cle === 'demandes' ? `<button type="button" class="esp-bouton" data-aller="demandes">${nom}${nbDem ? ` <span class="esp-filtre__n" aria-label="${nbDem} à traiter">${nbDem}</span>` : ''}</button>`
       : cle === 'assistant' ? `<button type="button" class="esp-bouton esp-bouton--discret" data-esp-quoi>${nom}</button>` : cle === 'retraits' ? `<button type="button" class="esp-bouton" data-com-ouvrir="preparation">${nom}</button>` : cle === 'carte' ? `<button type="button" class="esp-bouton" data-aller="carte" data-onglet-carte="carte">${nom}</button>`
@@ -160,21 +167,44 @@ export function creerAccueil(X) {
     const choixMetier = VUES_METIER.map(([id, nom]) => `<button type="button" class="esp-metier__bouton" data-vue-metier="${id}" aria-pressed="${id === vue}">${nom}</button>`).join('');
     const aideMetier = `${e(VUES_METIER.find(([id]) => id === vue)[2])} Mêmes données et mêmes règles pour tous : ce choix change l'ordre, les raccourcis et le détail, pas les droits.`;
     /* v7.17.0 : « Voir comme » se range dans la ligne du titre ; replié, il dit toujours le rôle choisi. */
-    { const o = X.outils?.('jour'); if (o) o.innerHTML = connecte() ? '' : typo(`<div class="esp-metier esp-metier--ordi" role="group" aria-labelledby="t-metier"><p class="esp-metier__titre" id="t-metier">Voir comme <span class="esp-source">Présentation</span></p>
+    { const o = X.outils?.('jour'); if (o) o.innerHTML = ''; }   /* v7.24.0 : « Voir comme » est dans le bandeau d'Aujourd'hui */
+    const metier = connecte() ? '' : (`<div class="esp-metier esp-metier--ordi" role="group" aria-labelledby="t-metier"><p class="esp-metier__titre" id="t-metier">Voir comme <span class="esp-source">Présentation</span></p>
         <p class="esp-metier__choix">${choixMetier}</p>
         <details class="esp-metier__info" data-metier-info><summary aria-label="À quoi sert « Voir comme » ?"><span aria-hidden="true">?</span></summary><p class="esp-metier__aide">${aideMetier}</p></details></div>
       <details class="esp-metier-tel" data-metier-tel><summary><span class="esp-metier-tel__mot">Voir comme</span> <b>${VUES_METIER.find(([id]) => id === vue)[1]}</b></summary>
         <div class="esp-metier-tel__panneau"><p class="esp-metier__choix" role="group" aria-label="Voir comme">${choixMetier}</p>
-        <p class="esp-metier__aide">${aideMetier} <span class="esp-source">Présentation</span></p></div></details>`); }
+        <p class="esp-metier__aide">${aideMetier} <span class="esp-source">Présentation</span></p></div></details>`);
+    /* v7.24.0 · Le bandeau d'Aujourd'hui : le salut, la date, une phrase, les trois chiffres du jour dits une seule fois en grand,
+       « Voir comme », et les raccourcis de la vue. La photo vient de la feuille de style (vraie photo de la salle). */
+    const nbPrio = prioritesVues(a, vue).length;
+    const phrase = `${p ? `${p.nom.toLowerCase().replace(/^./, (c) => c.toUpperCase())}, les arrivées vont de ${heure(hhmm(servicesDe(ctx().R).find((s) => s.id === p.service).d))} à ${heure(hhmm(servicesDe(ctx().R).find((s) => s.id === p.service).f))}.` : 'Pas de service à venir.'} ${nbPrio ? `${nbPrio > 1 ? `${pluriel(nbPrio, 'priorité')} demandent` : 'Une priorité demande'} votre attention.` : 'Rien ne presse.'}`;
+    const tuile = (n, mot, alerte = false) => `<li${alerte && n ? ' class="est-alerte"' : ''}><b>${n}</b> <span>${mot}</span></li>`;
+    /* Les chiffres du jour, sous deux formes qui disent les mêmes nombres : trois tuiles sur grand écran, une phrase en dessous
+       de 1280 px (la feuille de style n'en montre qu'une). Sans service à venir, il reste les demandes s'il y en a. */
+    const chiffres = [...(p ? [[p.confirmees + p.accueillies, p.confirmees + p.accueillies > 1 ? 'réservations' : 'réservation'], [p.couvertsAttendus, p.couvertsAttendus > 1 ? 'couverts attendus' : 'couvert attendu']] : []),
+      ...(p || nbDem ? [[nbDem, `${nbDem > 1 ? 'demandes' : 'demande'} à traiter, toutes activités confondues`, true]] : [])];
+    const bandeau = (raccourcis) => `<header class="esp-hero esp-bonjour${metier && !raccourcis ? ' esp-hero--coin' : ''}" data-hero>
+        <div class="esp-hero__texte">
+          <p class="esp-hero__date">${e(maj(fmt(A.iso)))}</p>
+          <p class="esp-hero__salut"><b class="esp-bonjour__salut" data-salut>${A.min >= 18 * 60 || A.min < 5 * 60 ? 'Bonsoir' : 'Bonjour'}.</b></p>
+          <p class="esp-hero__phrase">${e(phrase)}</p>
+        </div>
+        ${chiffres.length ? `<ul class="esp-hero__chiffres" data-hero-chiffres>${chiffres.map((c) => tuile(...c)).join('')}</ul>
+        <p class="esp-hero__resume" data-hero-resume>${chiffres.map(([n, mot, alerte]) => `<b${alerte && n ? ' class="est-alerte"' : ''}>${n}</b> ${mot}`).join(' · ')}</p>` : ''}
+        ${metier || raccourcis ? `<div class="esp-hero__bas">${metier}${raccourcis}</div>` : ''}
+      </header>`;
     /* typo() : les espaces insécables de la typographie française, sur tout ce que la rubrique écrit. */
     X.corps('jour').innerHTML = typo(`
-      <p class="esp-bonjour"><b class="esp-bonjour__salut" data-salut>${A.min >= 18 * 60 || A.min < 5 * 60 ? 'Bonsoir' : 'Bonjour'}.</b> ${e(maj(fmt(A.iso)))}. ${e(intro)}${nbDem ? `, ${pluriel(nbDem, 'demande')} à traiter, toutes activités confondues` : ''}.</p>
-      ${(() => { const blocs = ORDRE[vue].map((z) => [z, zones[z]()]).filter(([, h]) => h), trio = blocs[2]?.[0] === 'fil';
+      ${(() => { const blocs = (etroit() ? ORDRE : ORDRE_LARGE)[vue].map((z) => [z, zones[z]()]).filter(([, h]) => h), trio = blocs[2]?.[0] === 'fil';
         /* v7.17.0 : les deux premiers blocs (le temps fort et les priorités) se lisent côte à côte sur un grand écran ; le fil, s'il suit, se range sous le premier. */
         const corps = blocs.map(([z, h], i) => (i < 2 ? h.replace('class="', 'class="esp-acc__cote ') : i === 2 && trio ? h.replace('class="', 'class="esp-acc__sous ') : h));
         const raccourcis = `<p class="esp-acc__raccourcis" data-raccourcis="${vue}" role="group" aria-label="Raccourcis de la vue ${e(VUES_METIER.find(([id]) => id === vue)[1])}">${RACCOURCIS[vue].map(raccourci).join('')}</p>`;
+        /* v7.24.0 : à l'ordinateur, les blocs sont écrits dans l'ordre de la vue, qui est aussi celui où ils se lisent (la touche Tab suit l'écran). Les demandes en attente, sorties des priorités, se rangent à côté du temps fort quand il suit les priorités. */
+        const ordi = () => { const iP = blocs.findIndex(([z]) => z === 'priorites'); if (iP < 0) return corps;
+          const k = corps[iP].indexOf('<section class="esp-carte esp-acc__attente"'), prio = k < 0 ? corps[iP] : corps[iP].slice(0, k), att = k < 0 ? '' : corps[iP].slice(k), suite = corps.slice(iP + 1);
+          return [...corps.slice(0, iP), prio, ...(blocs[iP + 1]?.[0] === 'service' ? [suite[0], att, ...suite.slice(1)] : [att, ...suite])]; };
         /* Sur un écran étroit : la première priorité et son action d'abord, puis le premier bloc, puis les raccourcis. */
-        return `<div class="esp-acc esp-acc--${vue}${trio ? ` esp-acc--trio${blocs[0][0] === 'priorites' ? ' esp-acc--prio-devant' : ''}` : ''}" data-vue-active="${vue}">${(etroit() ? [blocs[0][0] === 'service' ? dabord(a, vue) : '', corps[0], raccourcis, ...corps.slice(1)] : [raccourcis, ...corps]).join('')}</div>`; })()}`);
+        return `${bandeau(etroit() ? '' : raccourcis)}<div class="esp-acc esp-acc--${vue}${trio ? ` esp-acc--trio${blocs[0][0] === 'priorites' ? ' esp-acc--prio-devant' : ''}` : ''}" data-vue-active="${vue}">${(etroit() ? [blocs[0][0] === 'service' ? dabord(a, vue) : '', corps[0], raccourcis, ...corps.slice(1)] : ordi()).join('')}</div>`; })()}`);
     if (etat.tacheEditee) $(`[data-form-tache] [name="titre"]`, X.corps('jour'))?.focus({ preventScroll: true });
   }
 
