@@ -16,7 +16,8 @@ test('une seule fabrique de bande pour les quatre écrans, avec l\'explication �
   assert.match(OFFRES, /function bande\(\{ titre, aide, droite = '', attr = '', h3 = false \}\) \{/);
   assert.match(OFFRES, /<header class="esp-bande esp-bande--offres" data-bande="offres"><div class="esp-bande__texte"><\$\{h3 \? 'h3' : 'p'\} class="esp-bande__titre"\$\{attr\}>\$\{titre\}<\/\$\{h3 \? 'h3' : 'p'\}><p class="esp-bande__aide">\$\{aide\}<\/p><\/div>\$\{droite\}<\/header>/);
   assert.match(OFFRES, /suite: typo\(`<p class="esp-aide esp-bande-aide-bas esp-bande-aide-bas--suite" data-bande-suite>\$\{aide\}<\/p>`\)/);
-  assert.match(OFFRES, /return \{ barre, bande, tuile, zone, rendreCatalogue, rendrePublication, clic, soumis, sources \};/);
+  /* v7.29.0 : la fabrique rend aussi `enAttente`, pour la bande de Site. */
+  assert.match(OFFRES, /return \{ barre, bande, tuile, zone, enAttente, rendreCatalogue, rendrePublication, clic, soumis, sources \};/);
   /* La bande n'est écrite qu'ici : les écrans passent par la fabrique. */
   assert.equal([OFFRES, CARTE, ESPACE].join('').split('esp-bande--offres').length - 1, 1);
   /* Une tuile : un nom, un nombre caché aux lecteurs d'écran, et le même nombre dit en entier pour eux. */
