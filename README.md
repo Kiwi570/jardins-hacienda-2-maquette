@@ -86,6 +86,8 @@ Transition entre les pages (v7.5) : un papier crème qui monte en cloche depuis 
 
 ## L'espace restaurateur (démonstration, v7.24.0)
 
+> **v7.25.0 — Demandes.** La rubrique Demandes passe dans le nouvel habillage : une bande (ce qui attend, les six filtres en tuiles), des cartes alignées, une demande ouverte sur deux colonnes. Détail : `_exploitation/livraison-v7.25.0.md`.
+>
 > **v7.24.1.** Consignes d'une démonstration développées : le bandeau d'Aujourd'hui devient une bande, pour garder la première priorité et son action à l'écran. Détail : `_exploitation/livraison-v7.24.1.md`.
 >
 > **v7.24.0 — le nouvel habillage.** À l'ordinateur : barre latérale sombre, contenu sur la largeur de l'écran. Aujourd'hui s'ouvre sur un bandeau (vraie photo de la salle, salut, trois chiffres du jour), puis les priorités en grandes cartes et le temps fort avec ses arrivées par demi-heure. Les autres rubriques gardent leur contenu. Détail : `_exploitation/livraison-v7.24.0.md`.

@@ -8,7 +8,8 @@ import { arriveesParDemiHeure } from '../../assets/js/espace-accueil.js';
 
 const lire = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const CSS = lire('assets/css/site.css'), VUE = lire('assets/js/espace-vue-accueil.js'), PAGE = lire('espace.html'), ESPACE = lire('assets/js/espace.js'), AUDIT = lire('_audit/parcours-espace.mjs');
-const BLOC = CSS.slice(CSS.indexOf('v7.24.0 · Le nouvel habillage de l\'espace'));
+/* Le bloc de la v7.24.0 (et de son correctif v7.24.1), jusqu'au bloc de la version suivante. */
+const DEBUT = CSS.indexOf('v7.24.0 · Le nouvel habillage de l\'espace'), SUITE = CSS.indexOf('v7.25.0 · La rubrique Demandes dans le nouvel habillage'), BLOC = CSS.slice(DEBUT, SUITE > DEBUT ? SUITE : undefined);
 
 test('les arrivées par demi-heure : les couverts des réservations tenues, creux compris, sans rien inventer', () => {
   const l = arriveesParDemiHeure([{ heure: '19:00', couverts: 2 }, { heure: '20:00', couverts: 4 }, { heure: '20:15', couverts: 6 }, { heure: '20:30', couverts: '6' }]);
