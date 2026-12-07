@@ -47,6 +47,18 @@ export function creerOffres(X) {
     </div>`);
   }
 
+  /* v7.27.0 : la bande qui ouvre chaque écran d'Offres (la carte, l'ardoise, les soirées, le catalogue). Le titre dit
+     ce que l'écran contient ; l'explication est écrite deux fois, dans la bande et juste dessous : la feuille de style
+     n'en montre qu'une (dessous au téléphone et quand les consignes de la démonstration sont développées).
+     `h3` : le titre de la bande est un vrai titre quand il coiffe ce qui suit (la carte de l'ardoise, la liste des
+     soirées à venir) ; ailleurs c'est une phrase, et les titres sont ceux des rubriques ou des genres. */
+  function bande({ titre, aide, droite = '', attr = '', h3 = false }) {
+    return { tete: typo(`<header class="esp-bande esp-bande--offres" data-bande="offres"><div class="esp-bande__texte"><${h3 ? 'h3' : 'p'} class="esp-bande__titre"${attr}>${titre}</${h3 ? 'h3' : 'p'}><p class="esp-bande__aide">${aide}</p></div>${droite}</header>`),
+      suite: typo(`<p class="esp-aide esp-bande-aide-bas esp-bande-aide-bas--suite" data-bande-suite>${aide}</p>`) };
+  }
+  /** Une tuile de la bande : un nom et un nombre (les plats d'une rubrique, les offres d'un genre). */
+  const tuile = (attr, nom, n, quoi) => `<button type="button" class="esp-filtre esp-filtre--tuile esp-filtre--simple${n ? '' : ' est-zero'}" ${attr}><span class="esp-filtre__nom">${e(nom)}</span>${n ? `<span class="esp-filtre__n"><span aria-hidden="true">${n}</span><span class="visuellement-cache">${e(quoi(n))}</span></span>` : `<span class="visuellement-cache"> ${e(quoi(0))}</span>`}</button>`;
+
   /* ---------- Le catalogue commun ---------- */
   const erreursDe = (id) => (etat.offreErreurs?.id === id ? etat.offreErreurs.liste : []);
   function editeur(o) {
@@ -112,10 +124,15 @@ export function creerOffres(X) {
   function rendreCatalogue(onglets) {
     X.demoVu?.('offre-catalogue');
     const tout = catalogue(sources(), S(), A.iso), f = FILTRES.some(([k]) => k === etat.filtreOffres) ? etat.filtreOffres : 'tout', vus = tout.filter((x) => f === 'tout' || x.type === f), prep = enPreparation(sources(), S()).length;
+    /* v7.27.0 : la bande du catalogue. Le compte en titre, les deux boutons de création, les sept filtres en tuiles
+       avec le nombre d'offres de chaque genre (archives non comptées). */
+    const actifs = tout.filter((x) => !x.archive), nDe = (k) => (k === 'tout' ? actifs.length : actifs.filter((x) => x.type === k).length);
+    const b = bande({ titre: `${pluriel(actifs.length, 'offre')} dans votre catalogue`, attr: ' data-catalogue-resume',
+      aide: `Plats, formules, prestations, soirées, cartes cadeaux, produits à emporter. Chacune se prépare une fois, ici, puis sert sur le site et dans vos propositions. ${prep ? `<b>${pluriel(prep, 'élément')} en préparation</b>, pas encore sur le site.` : 'Tout ce qui est ici est publié.'}`,
+      droite: `<p class="esp-bande__actions"><button type="button" class="bouton esp-ajouter" data-offre-nouvelle><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nouvelle offre</span></button><button type="button" class="esp-bouton" data-offre-nouvelle="emporter">Nouveau produit à emporter</button></p>
+        <div class="esp-filtres esp-filtres--tuiles esp-filtres--genres" role="group" aria-label="Montrer">${FILTRES.map(([k, nom]) => tuile(`aria-pressed="${k === f}" data-offre-filtre="${k}"`, nom, nDe(k), (n) => (n ? pluriel(n, 'offre') : 'aucune offre'))).join('')}</div>` });
     corps('carte').innerHTML = typo(`${onglets}<div class="esp-panneau" id="panneau-carte" role="tabpanel" aria-labelledby="onglet-carte-catalogue">
-      <p class="esp-bonjour">${pluriel(tout.filter((x) => !x.archive).length, 'offre')} dans votre catalogue : plats, formules, prestations, soirées, cartes cadeaux, produits à emporter. Chacune se prépare une fois, ici, puis sert sur le site et dans vos propositions. ${prep ? `<b>${pluriel(prep, 'élément')} en préparation</b>, pas encore sur le site.` : 'Tout ce qui est ici est publié.'}</p>
-      <div class="esp-barre"><p class="esp-filtres" role="group" aria-label="Montrer">${FILTRES.map(([k, nom]) => `<button type="button" class="esp-filtre" aria-pressed="${k === f}" data-offre-filtre="${k}">${nom}</button>`).join('')}</p>
-        <p class="esp-barre__actions"><button type="button" class="bouton esp-ajouter" data-offre-nouvelle><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nouvelle offre</span></button><button type="button" class="esp-bouton" data-offre-nouvelle="emporter">Nouveau produit à emporter</button></p></div>
+      ${b.tete}${b.suite}
       <p class="esp-aide"><span class="esp-pastille">Exemple</span> Les prix marqués « Exemple » sont des montants de démonstration : ils ne viennent pas du restaurant et restent à remplacer par les vôtres.</p>
       ${f === 'tout' && vus.length
         /* v7.19.1 : sous « Tout », le catalogue se lit par genre, dans l'ordre des filtres ; mêmes lignes, mêmes actions.
@@ -211,5 +228,5 @@ export function creerOffres(X) {
     const l = enPreparation(sources(), S()).filter((x) => x.perimetre === 'textes');
     return l.length ? l.map((x) => `<p class="esp-pub__titre"><b>${e(x.libelle)}</b></p>${barre('textes', x.id)}`).join('') : typo('<p class="esp-pub esp-pub--net" data-pub-net="textes:"><span class="esp-pastille esp-pastille--confirmee">Publié</span> Le site affiche ces textes : rien n\'attend ici. Une modification se prépare d\'abord, puis se publie page par page.</p>');
   }
-  return { barre, zone, rendreCatalogue, rendrePublication, clic, soumis, sources };
+  return { barre, bande, tuile, zone, rendreCatalogue, rendrePublication, clic, soumis, sources };
 }

@@ -6808,3 +6808,60 @@ html[data-page="espace"] body { font-size: var(--e-t-corps); }
   .esp-bande--agenda, .esp-vue[data-vue="resas"] .esp-service-tete { background: none; color: var(--couleur-texte); border: 1px solid var(--couleur-ligne); }
   .esp-vue[data-vue="resas"] .esp-service-tete__resume { color: inherit; }
 }
+
+/* ==========================================================================
+   v7.27.0 · La rubrique Offres dans le nouvel habillage
+   Les quatre écrans (La carte, L'ardoise, Les soirées, Tout le catalogue) s'ouvrent sur la même bande, sur une vraie
+   photo d'assiette : ce que l'écran contient, dit en grand ; les rubriques ou les genres en tuiles, avec leur compte ;
+   les boutons de création. La barre de publication reste juste dessous. Mêmes offres, mêmes boutons, mêmes règles.
+   ========================================================================== */
+.esp-bande--offres { margin-bottom: 14px; background: linear-gradient(90deg, rgba(28, 23, 18, .95) 0%, rgba(28, 23, 18, .9) 48%, rgba(28, 23, 18, .68) 100%), var(--couleur-texte) url(/assets/images/vraie/plat-cheminee-1280.webp) center 58% / cover; }
+.esp-bande--offres .esp-bande__titre { color: inherit; }
+.esp-bande--offres .esp-voir { display: inline; min-height: 0; color: inherit; font-size: inherit; white-space: nowrap; }
+.esp-bande--offres :is(a, button):focus-visible { outline: 3px solid #f3c97a; outline-offset: 2px; }
+/* Les boutons de la bande : le bouton rouge garde sa couleur, les autres portent leur fond sombre sur la photo. */
+.esp-bande__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.esp-bande--offres .esp-bouton { border-color: rgba(255, 253, 248, .34); background: rgba(28, 23, 18, .58); color: var(--e-surface); }
+.esp-bande--offres .esp-bouton:hover { border-color: rgba(255, 253, 248, .7); background: rgba(28, 23, 18, .86); }
+/* Une tuile sans icône : un nom et un nombre. */
+.esp-filtre--simple { grid-template-columns: minmax(0, 1fr) auto; padding-left: 14px; }
+/* La carte : ses rubriques, deux par ligne, à droite de la phrase. Le catalogue : ses sept genres, sur toute la largeur. */
+.esp-filtres--rubriques { flex: 0 1 380px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.esp-filtres--genres { flex: 1 1 100%; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+/* L'explication écrite sous la bande : montrée seulement là où la bande ne la porte pas (téléphone, consignes développées). */
+.esp-bande-aide-bas--suite { margin: 0 0 14px; }
+/* Le lien de l'explication, dans sa copie sous la bande : à la taille du texte qui le porte. */
+.esp-bande-aide-bas .esp-voir { display: inline; min-height: 0; font-size: inherit; white-space: nowrap; }
+/* Un compte qui n'appelle rien : le nombre de soirées, sans le rouge de « à traiter ». */
+.esp-acc__compte--calme { background: color-mix(in oklab, var(--couleur-texte) 12%, transparent); color: var(--couleur-texte); }
+/* Les titres de genre du catalogue prennent la taille des titres de rubrique. */
+.esp-vue[data-vue="carte"] .esp-offres-groupe__titre { font-size: var(--e-t-h3); }
+/* Les cartes : l'ombre de l'habillage. Ce qui est retiré, archivé ou passé garde son contour en pointillé ou son fond nu. */
+.esp-vue[data-vue="carte"] :is(.esp-plat:not(.est-masque), .esp-offre:not(.est-archive), .esp-evs:not(.esp-evs--passes) .esp-ev, .esp-carte) { border-color: transparent; box-shadow: var(--e-ombre-carte); }
+@media (max-width: 1279px) {
+  .esp-filtres--rubriques { flex: 1 1 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .esp-filtres--genres { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .esp-bande--offres { margin-bottom: 12px; }
+  .esp-filtres--rubriques, .esp-filtres--genres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .esp-bande-aide-bas.esp-bande-aide-bas--suite { margin: 0 0 14px; }
+  /* Les deux boutons de création se partagent la ligne, sur deux lignes de texte au besoin ; un bouton seul la prend entière. */
+  .esp-bande--offres .esp-bande__actions { flex: 1 1 100%; flex-wrap: nowrap; }
+  .esp-bande--offres .esp-bande__actions > :is(.bouton, .esp-bouton) { flex: 1 1 0; min-width: 0; padding: 4px 10px; border-radius: var(--e-r-carte); font-size: var(--e-t-note); line-height: 1.2; white-space: normal; text-align: center; }
+}
+/* Sous 360 px, les deux boutons s'empilent. */
+@media (max-width: 359px) {
+  .esp-bande--offres .esp-bande__actions { flex-wrap: wrap; }
+  .esp-bande--offres .esp-bande__actions > :is(.bouton, .esp-bouton) { flex: 1 1 100%; }
+}
+/* Consignes de la démonstration développées, à l'ordinateur : la bande d'Offres se resserre (règle commune des bandes)
+   mais garde son explication : écrite dessous, elle prenait plus de place que dedans. */
+@media screen and (min-width: 1000px) {
+  .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-bande--offres .esp-bande__aide { display: block; }
+  .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-bande-aide-bas--suite { display: none; }
+}
+@media print {
+  .esp-bande--offres { background: none; color: var(--couleur-texte); border: 1px solid var(--couleur-ligne); }
+  .esp-bande--offres .esp-bande__actions { display: none; }
+}
