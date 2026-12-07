@@ -6947,3 +6947,28 @@ html[data-page="espace"] body { font-size: var(--e-t-corps); }
   .esp-bande--site { background: none; color: var(--couleur-texte); border: 1px solid var(--couleur-ligne); }
   .esp-bande--site .esp-bande__actions { display: none; }
 }
+
+/* ==========================================================================
+   v7.30.0 · Les restes de l'habillage
+   Trois écrans gardaient leur en-tête d'avant : « Préparation et retraits » et « Cartes cadeaux émises » (Demandes),
+   « Bilan » (Agenda). Leur en-tête devient la bande de leur rubrique, à partir de 761 px, sans rien réécrire : c'est
+   la feuille de style seule, comme pour Service, Salle et Attente (v7.26.0). Leurs cartes prennent l'ombre de
+   l'habillage. Au téléphone, ils gardent leur en-tête.
+   ========================================================================== */
+.esp-vue[data-vue="demandes"] .esp-com .esp-carte, .esp-vue[data-vue="resas"] .esp-tuile { border-color: transparent; box-shadow: var(--e-ombre-carte); }
+@media (min-width: 761px) {
+  /* Demandes : les deux écrans secondaires, sur la photo de la rubrique. */
+  .esp-vue[data-vue="demandes"] :is([data-com-preparation], [data-com-cartes]) > .esp-rec-tete { padding: 12px clamp(18px, 2.6vw, 36px); border-radius: var(--e-r-grand); color: var(--e-surface); background: linear-gradient(90deg, rgba(28, 23, 18, .95) 0%, rgba(28, 23, 18, .88) 45%, rgba(28, 23, 18, .7) 100%), var(--couleur-texte) url(/assets/images/vraie/lanternes-1280.webp) center 42% / cover; }
+  .esp-vue[data-vue="demandes"] :is([data-com-preparation], [data-com-cartes]) > .esp-rec-tete .esp-rec-tete__titre { color: inherit; font-size: clamp(27px, 2.2vw, 32px); line-height: 1.12; }
+  .esp-vue[data-vue="demandes"] :is([data-com-preparation], [data-com-cartes]) > .esp-rec-tete .esp-rec-tete__sous { color: rgba(255, 253, 248, .86); }
+  /* Agenda, Bilan : la semaine, sur la photo de la rubrique. */
+  .esp-vue[data-vue="resas"] .esp-semaine--bilan { margin-bottom: 14px; padding: 12px clamp(18px, 2.6vw, 36px); border-radius: var(--e-r-grand); color: var(--e-surface); background: linear-gradient(90deg, rgba(28, 23, 18, .95) 0%, rgba(28, 23, 18, .88) 50%, rgba(28, 23, 18, .74) 100%), var(--couleur-texte) url(/assets/images/vraie/salle-nuit-1280.webp) center 55% / cover; }
+  .esp-vue[data-vue="resas"] .esp-semaine--bilan .esp-semaine__titre { color: inherit; font-size: clamp(27px, 2.2vw, 32px); line-height: 1.12; }
+  .esp-vue[data-vue="resas"] .esp-semaine--bilan .esp-rond { border-color: rgba(255, 253, 248, .34); background: rgba(28, 23, 18, .58); color: var(--e-surface); }
+  .esp-vue[data-vue="resas"] .esp-semaine--bilan .esp-rond:hover { border-color: rgba(255, 253, 248, .7); background: rgba(28, 23, 18, .86); }
+  .esp-vue[data-vue="resas"] .esp-semaine--bilan .esp-rond:focus-visible { outline: 3px solid #f3c97a; outline-offset: 2px; }
+}
+@media print {
+  .esp-vue[data-vue="demandes"] :is([data-com-preparation], [data-com-cartes]) > .esp-rec-tete, .esp-vue[data-vue="resas"] .esp-semaine--bilan { background: none; color: var(--couleur-texte); border: 1px solid var(--couleur-ligne); }
+  .esp-vue[data-vue="demandes"] :is([data-com-preparation], [data-com-cartes]) > .esp-rec-tete .esp-rec-tete__sous { color: inherit; }
+}
