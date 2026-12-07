@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs';
 
 const lire = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const CSS = lire('assets/css/site.css'), ESPACE = lire('assets/js/espace.js'), AUDIT = lire('_audit/parcours-espace.mjs');
-const BLOC = CSS.slice(CSS.indexOf('v7.26.0 · La rubrique Agenda dans le nouvel habillage'));
+const DEBUT = CSS.indexOf('v7.26.0 · La rubrique Agenda dans le nouvel habillage'), FIN = CSS.indexOf('v7.27.0 · La rubrique Offres dans le nouvel habillage');
+const BLOC = CSS.slice(DEBUT, FIN > DEBUT ? FIN : undefined);
 const TETE = '.esp-vue[data-vue="resas"] .esp-service-tete', ETAT = '.esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app';
 const blocMedia = (debut) => { const i = BLOC.indexOf(debut); assert.ok(i >= 0, debut); return BLOC.slice(i, BLOC.indexOf('\n}\n', i)); };
 

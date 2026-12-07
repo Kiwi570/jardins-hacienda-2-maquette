@@ -104,6 +104,20 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**La rubrique Offres dans le nouvel habillage (v7.27.0)**
+
+Troisième des cinq rubriques (« ok go » de Paul, 7 décembre). Ses quatre écrans s'ouvrent sur la même bande, sur une vraie photo d'assiette. Aucune règle, aucune donnée ne change ; les textes d'explication sont les mêmes.
+
+- **La carte :** le nombre de plats en titre (avec les plats épuisés, s'il y en a), l'explication dans la bande, les rubriques en tuiles avec leur nombre de plats. La barre de publication est juste sous la bande.
+- **Tout le catalogue :** le nombre d'offres en titre, « Nouvelle offre » et « Nouveau produit à emporter » dans la bande, les sept genres en tuiles avec leur compte (archives non comptées). La note sur les prix d'exemple reste, sous la bande.
+- **Les soirées :** le nombre d'événements à venir en titre (c'est le titre de la liste), « Nouvel événement » dans la bande ; « Passés » devient un vrai titre, avec son compte.
+- **L'ardoise :** la bande porte le titre et l'explication de l'ardoise, qui ne sont plus répétés dans la carte.
+- **Cartes :** les plats, les offres et les soirées à venir prennent l'ombre de l'habillage ; ce qui est retiré, archivé ou passé garde son aspect.
+- **Téléphone et consignes développées :** au téléphone, l'explication se lit juste sous la bande (pas au bas de la page) ; consignes développées, elle reste dans la bande. Les deux boutons du catalogue tiennent sur une ligne.
+- **Pas touché :** les lignes de plat et d'offre, les éditeurs (plat, offre, événement), l'ardoise elle-même, la barre et le résumé de publication.
+- **Audit :** quatre contrôles ajoutés (la bande de chaque écran). Deux contrôles existants adaptés, raisons dans `livraison-v7.27.0.md` : « mise en main » lit le nom de la tuile active du catalogue (elle porte maintenant aussi un compte) ; les cibles de 44 px des bandes se comparent à 43,5 px, le seuil de la sonde générale (une tuile de 44 px se mesure à 43,99997 px pendant l'animation d'entrée d'une rubrique). **Tests :** `offres-v7270.test.mjs` (9 tests) ; le test de la v7.26.0 borne son bloc de styles.
+- **Documents :** `livraison-v7.27.0.md`, `captures-v7.27.0/` ; le contrôle en ligne de la v7.26.0 est ajouté à `livraison-v7.26.0.md`.
+
 **La rubrique Agenda dans le nouvel habillage (v7.26.0)**
 
 Deuxième des cinq rubriques (« ok go » de Paul, 7 décembre). La rubrique a cinq écrans ; cette version les habille sans changer leur contenu. Aucune règle, aucune donnée ne change.

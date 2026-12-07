@@ -378,9 +378,13 @@ export function init(root) {
       <div class="esp-ev__texte"><p class="esp-ev__type">${e(x.type)}${x.debut.slice(0, 10) < A.iso ? ' · passé' : ''}${x.nouveau ? ' · <span class="esp-pastille">Nouveau</span>' : ''}${x.masque ? ' · <span class="esp-pastille esp-pastille--refusee">Masqué</span>' : ''}${prepSoiree(x.id) ? ` · <span class="esp-pastille esp-pastille--cours" data-ev-prep>${publiees.has(x.id) ? 'Modification en préparation' : 'Brouillon, pas encore sur le site'}</span>` : ''}</p><h4 class="esp-ev__titre">${e(x.titre)}</h4><p class="esp-ev__date">${e(maj(fmt(x.debut.slice(0, 10))))} · ${x.service === 'midi' ? 'midi' : 'soir'}</p>${x.prix ? `<p class="esp-ev__prix">${e(x.prix)}</p>` : ''}</div>
       <p class="esp-ev__actions"><button type="button" class="esp-bouton" data-editer="${e(x.id)}">Modifier</button><button type="button" class="esp-bascule" aria-pressed="${!x.masque}" data-visible="${e(x.id)}"><span class="esp-bascule__rail" aria-hidden="true"></span>Sur le site</button></p>
       ${liees(x.id)}${vOffres.barre('soiree', x.id, { discret: true })}</li>`;
-    corps('evenements').innerHTML = `<div class="esp-barre"><p class="esp-barre__texte">Une soirée n'ouvre pas un service fermé et ne libère aucune table : la réservation suit les règles de l'agenda. Une fois publiées, elles s'affichent sur la page Les fêtes, dans « Prochaine soirée » de l'accueil et dans le choix des dates de la réservation.</p><button type="button" class="bouton esp-ajouter" data-nouvel-ev>${ICO.plus}<span>Nouvel événement</span></button></div>
-      <h3 class="esp-sous">À venir</h3><ul class="esp-evs">${venir.map(carte).join('') || '<li class="esp-vide" data-vide="calendrier">Aucun événement à venir. <button type="button" class="esp-lien" data-nouvel-ev>Créer une soirée</button></li>'}</ul>
-      ${passes.length ? `<h3 class="esp-sous">Passés</h3><ul class="esp-evs esp-evs--passes">${passes.map(carte).join('')}</ul>` : ''}`;
+    /* v7.27.0 : la bande de l'écran. Ce qui vient en titre, le bouton de création dans la bande ; le titre de la bande est celui de la liste « à venir » ; « Passés » garde le sien, avec son compte. */
+    const b = vOffres.bande({ titre: venir.length ? `${pluriel(venir.length, 'événement')} à venir` : 'Aucun événement à venir', h3: true, attr: ' id="t-soirees" data-soirees-resume',
+      aide: 'Une soirée n\'ouvre pas un service fermé et ne libère aucune table : la réservation suit les règles de l\'agenda. Une fois publiées, elles s\'affichent sur la page Les fêtes, dans « Prochaine soirée » de l\'accueil et dans le choix des dates de la réservation.',
+      droite: `<p class="esp-bande__actions"><button type="button" class="bouton esp-ajouter" data-nouvel-ev>${ICO.plus}<span>Nouvel événement</span></button></p>` });
+    corps('evenements').innerHTML = `${b.tete}${b.suite}
+      <ul class="esp-evs" aria-labelledby="t-soirees">${venir.map(carte).join('') || '<li class="esp-vide" data-vide="calendrier">Aucun événement à venir. <button type="button" class="esp-lien" data-nouvel-ev>Créer une soirée</button></li>'}</ul>
+      ${passes.length ? `<h3 class="esp-sous esp-sous--titre">Passés <span class="esp-acc__compte esp-acc__compte--calme">${passes.length}</span></h3><ul class="esp-evs esp-evs--passes">${passes.map(carte).join('')}</ul>` : ''}`;
   }
   function rendreEditeur(x) {
     corps('evenements').innerHTML = `<p><button type="button" class="esp-lien esp-retour" data-fermer-ev>← Tous les événements</button></p>
@@ -444,7 +448,8 @@ export function init(root) {
       horaires: `<article class="esp-carte esp-carte--large" aria-labelledby="t-horaires"><h3 id="t-horaires">Horaires de la semaine</h3><p class="esp-aide">Le statut « ouvert maintenant » du site et les services proposés à la réservation suivent ces horaires.</p>
         <form data-form-horaires><div class="esp-table-defile" tabindex="0" role="group" aria-label="Horaires de la semaine, à faire défiler"><table class="esp-horaires"><caption class="visuellement-cache">Horaires du midi et du soir, jour par jour</caption><thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead><tbody>${SEMAINE.map(ligneH).join('')}</tbody></table></div></form>
       </article>`,
-      ardoise: `<article class="esp-carte esp-carte--large" aria-labelledby="t-ardoise"><h3 id="t-ardoise">L'ardoise de la semaine</h3><p class="esp-aide">Elle s'affiche sur La carte et au dos de la photo du chef, à l'accueil.</p>
+      /* v7.27.0 : le titre et l'explication de l'ardoise sont dans la bande de l'écran (espace-vue-carte.js), qui porte l'identifiant « t-ardoise ». */
+      ardoise: `<article class="esp-carte esp-carte--large" aria-labelledby="t-ardoise">
         <form class="esp-ardoises" data-form-ardoise>${ardoise('jour', 'Le midi')}${ardoise('soir', 'Le soir')}</form>
       </article>`,
       textes: `<article class="esp-carte esp-carte--large" aria-labelledby="t-textes"><h3 id="t-textes">Les textes du site</h3>
