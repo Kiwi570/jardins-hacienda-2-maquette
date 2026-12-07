@@ -104,6 +104,19 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**La rubrique Site dans le nouvel habillage (v7.29.0)**
+
+Cinquième et dernière rubrique (demande de Paul du 7 décembre, 21 h 11 : finir l'habillage sans l'attendre). Aucune règle de publication, aucune donnée ne change.
+
+- **La bande :** basse, au-dessus des onglets, sur une vraie photo de la maison. Elle dit où en est le site : « Tout est publié », ou « 2 à publier » avec le bouton « Voir ce qui attend », qui ouvre l'onglet Publication. « Sur cet appareil » rappelle où la publication est gardée.
+- **L'accès à la mise en main** (« Préparer l'outil pour votre restaurant »), qui ouvrait la rubrique, est dans la bande.
+- **Pendant la frappe** (une annonce, un texte, un cadrage), seul le titre de la bande suit : sa hauteur ne change pas, rien ne bouge sous les doigts. Le bouton arrive au prochain rendu de l'écran.
+- **Cartes :** les cartes des cinq onglets (annonce, fermetures, horaires, textes, messages, photos, publication, historique) prennent l'ombre de l'habillage.
+- **Mesures :** les onglets descendent de 22 px à l'ordinateur et à la tablette, de 46 px au téléphone.
+- **Pas touché :** le contenu des cinq onglets, la publication, l'aperçu.
+- **Audit :** deux contrôles ajoutés (la bande ; l'onglet Publication), aucun contrôle existant modifié. **Tests :** `site-v7290.test.mjs` (8 tests) ; le test de la v7.28.0 borne son bloc de styles, celui de la v7.27.0 suit la fabrique étendue.
+- **Documents :** `livraison-v7.29.0.md`, `captures-v7.29.0/` ; le contrôle en ligne de la v7.28.0 est ajouté à `livraison-v7.28.0.md`.
+
 **La rubrique Clients dans le nouvel habillage (v7.28.0)**
 
 Quatrième des cinq rubriques (« ok go » de Paul, 7 décembre). Aucune règle, aucune donnée ne change ; la fiche client n'est pas touchée.

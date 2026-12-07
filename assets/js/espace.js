@@ -275,7 +275,8 @@ export function init(root) {
   const vCommerce = creerCommerce(X); X.commerce = vCommerce; X.boutonCommerce = vCommerce.boutonDemande; X.accesCommerce = vCommerce.acces; X.ficheCommerce = vCommerce.fiche; X.aujourdhuiCommerce = vCommerce.aujourdhui;
   /* La barre « en préparation » suit une saisie enregistrée au fil de l'eau, sans redessiner le formulaire (le champ garde le curseur). */
   /* v7.13.1 : les zones « en préparation / publié » de la rubrique Site suivent une saisie enregistrée au fil de l'eau. */
-  X.majZones = () => { if (etat.pub) return; for (const z of $$('[data-pub-zone]', root)) z.innerHTML = vOffres.zone(z.dataset.pubZone); };
+  /* v7.29.0 : la bande de Site dit ce qui attend la publication ; elle suit les zones, sans redessiner l'écran. */
+  X.majZones = () => { majBandeSite(); if (etat.pub) return; for (const z of $$('[data-pub-zone]', root)) z.innerHTML = vOffres.zone(z.dataset.pubZone); };
   X.majBarre = (perimetre) => { const z = $('#panneau-carte > .esp-pub, #panneau-carte > [data-pub-net]', root); if (z && !etat.pub) z.outerHTML = vOffres.barre(perimetre); };
   const vCarte = creerCarte(X);
   X.executer = (p) => executer(p);
@@ -466,10 +467,28 @@ export function init(root) {
     /* Les soirées sont une offre : leur éditeur est dans Offres, et tout ce qui pointait vers « Site, Soirées » y mène. */
     if (etat.onglet === 'soirees') { etat.onglet = 'horaires'; etat.ongletCarte = 'soirees'; allerVue('carte'); return; }
     if (!ONGLETS.some(([id]) => id === etat.onglet)) etat.onglet = 'horaires';
-    $('[data-esp-rendu="site"]', root).innerHTML = `<p class="esp-mise__acces" data-mise-acces><button type="button" class="esp-lien" data-mise-ouvrir>Préparer l'outil pour votre restaurant</button> <span>Relire vos réglages, rubrique par rubrique.</span></p><div class="esp-onglets" role="tablist" aria-label="Ce que vous changez sur le site">${ONGLETS.map(([id, nom]) => `<button type="button" class="esp-onglet" role="tab" id="onglet-${id}" aria-selected="${id === etat.onglet}" aria-controls="panneau-site" tabindex="${id === etat.onglet ? 0 : -1}" data-onglet="${id}">${nom}</button>`).join('')}<button type="button" class="esp-onglet esp-onglet--renvoi" role="tab" aria-selected="false" tabindex="-1" data-onglet="soirees">Soirées <span aria-hidden="true">↗</span><span class="visuellement-cache"> : dans Offres</span></button></div>
+    $('[data-esp-rendu="site"]', root).innerHTML = `${bandeSite()}<div class="esp-onglets" role="tablist" aria-label="Ce que vous changez sur le site">${ONGLETS.map(([id, nom]) => `<button type="button" class="esp-onglet" role="tab" id="onglet-${id}" aria-selected="${id === etat.onglet}" aria-controls="panneau-site" tabindex="${id === etat.onglet ? 0 : -1}" data-onglet="${id}">${nom}</button>`).join('')}<button type="button" class="esp-onglet esp-onglet--renvoi" role="tab" aria-selected="false" tabindex="-1" data-onglet="soirees">Soirées <span aria-hidden="true">↗</span><span class="visuellement-cache"> : dans Offres</span></button></div>
       <div class="esp-panneau" id="panneau-site" role="tabpanel" aria-labelledby="onglet-${etat.onglet}" data-esp-panneau></div>`;
     ({ horaires: rendreHoraires, textes: rendreTextesSite, messages: vDemandes.rendreMessages, photos: rendrePhotos, publication: vOffres.rendrePublication })[etat.onglet]();
   }
+
+  /* v7.29.0 : la bande de la rubrique Site, au-dessus des onglets. Elle dit où en est le site : ce qui attend la
+     publication (avec le bouton qui y mène), ou que tout est publié ; « Sur cet appareil » rappelle où la publication
+     est gardée. Elle reste basse : un titre court, pas d'explication (chaque zone dit déjà « En préparation… les
+     visiteurs voient toujours la version publiée »). L'accès à la mise en main, qui ouvrait la rubrique, est dans la
+     bande, avec ses repères. */
+  const titreSite = (n) => (n ? `${n} à publier` : 'Tout est publié');
+  const detailSite = (n) => (n ? ` : ${pluriel(n, 'élément')} en préparation, pas encore sur le site` : '');
+  function bandeSite() {
+    const n = vOffres.enAttente().length;
+    return typo(`<header class="esp-bande esp-bande--site" data-bande="site" data-bande-attente="${n}">
+      <div class="esp-bande__texte"><p class="esp-bande__titre"><span data-bande-etat>${titreSite(n)}</span><span class="visuellement-cache" data-bande-detail>${detailSite(n)}</span> <span class="esp-pastille esp-bande__marque">Sur cet appareil</span></p></div>
+      <div class="esp-bande__actions">${n && etat.onglet !== 'publication' ? '<button type="button" class="bouton" data-aller="site" data-onglet="publication">Voir ce qui attend</button>' : ''}<p class="esp-mise__acces" data-mise-acces><button type="button" class="esp-lien" data-mise-ouvrir>Préparer l'outil pour votre restaurant</button> <span>Relire vos réglages, rubrique par rubrique.</span></p></div>
+    </header>`);
+  }
+  /* Pendant la frappe (une annonce, un texte, un cadrage), seul le titre de la bande suit : sa hauteur ne change pas,
+     rien ne bouge sous les doigts. Le bouton « Voir ce qui attend » arrive au prochain rendu de l'écran. */
+  function majBandeSite() { const b = $('[data-bande="site"]', root); if (!b) return; const n = vOffres.enAttente().length; if (String(n) === b.dataset.bandeAttente) return; b.dataset.bandeAttente = n; $('[data-bande-etat]', b).textContent = titreSite(n); $('[data-bande-detail]', b).textContent = detailSite(n); }
 
   function rendrePhotos() {
     const s = S();

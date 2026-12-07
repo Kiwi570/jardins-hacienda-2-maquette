@@ -6910,3 +6910,40 @@ html[data-page="espace"] body { font-size: var(--e-t-corps); }
   .esp-bande--clients { background: none; color: var(--couleur-texte); border: 1px solid var(--couleur-ligne); }
   .esp-bande--clients .esp-clients__champ { display: none; }
 }
+
+/* ==========================================================================
+   v7.29.0 · La rubrique Site dans le nouvel habillage
+   Une bande basse ouvre la rubrique, au-dessus des onglets, sur une vraie photo de la maison : ce qui attend la
+   publication, dit en grand, avec le bouton qui y mène ; l'accès à la mise en main. Les cartes des cinq onglets prennent l'ombre de
+   l'habillage. Mêmes écrans, mêmes boutons, mêmes règles de publication.
+   ========================================================================== */
+.esp-bande--site { gap: 10px 20px; margin-bottom: 14px; padding-top: 12px; padding-bottom: 12px; background: linear-gradient(90deg, rgba(28, 23, 18, .95) 0%, rgba(28, 23, 18, .9) 50%, rgba(28, 23, 18, .7) 100%), var(--couleur-texte) url(/assets/images/vraie/piscine-pergola-1280.webp) center 60% / cover; }
+.esp-bande--site .esp-bande__texte { flex: 1 1 260px; }
+/* « Sur cet appareil » : à côté du titre, à la taille d'une pastille. */
+.esp-bande__marque { margin-left: 6px; vertical-align: 5px; font-family: var(--police-texte); }
+.esp-bande--site .esp-bande__actions { flex: 0 1 auto; justify-content: flex-end; }
+/* L'accès à la mise en main, dans la bande : son lien en clair sur un fond sombre ; son explication à côté sur grand écran. */
+.esp-bande--site .esp-mise__acces { margin: 0; padding: 0 16px; border: 1px solid rgba(255, 253, 248, .34); border-radius: var(--e-r-plein); background: rgba(28, 23, 18, .58); }
+.esp-bande--site .esp-mise__acces .esp-lien { color: var(--e-surface); }
+.esp-bande--site .esp-mise__acces span { color: rgba(255, 253, 248, .82); }
+.esp-bande--site :is(a, button):focus-visible { outline: 3px solid #f3c97a; outline-offset: 2px; }
+/* Les cartes des onglets : l'ombre de l'habillage. */
+.esp-vue[data-vue="site"] :is(.esp-carte, .esp-photo, .esp-attente-pub, .esp-histo__ligne) { border-color: transparent; box-shadow: var(--e-ombre-carte); }
+@media (max-width: 1599px) {
+  .esp-bande--site .esp-mise__acces span { display: none; }
+}
+@media (max-width: 760px) {
+  /* Au téléphone, la bande est au plus bas : le titre, puis le lien de mise en main sur sa ligne de 44 px, sans cadre. */
+  .esp-bande--site { gap: 0; margin-bottom: 12px; padding: 10px 14px 2px; }
+  .esp-bande--site .esp-bande__actions { flex: 1 1 100%; justify-content: flex-start; }
+  .esp-bande--site .esp-mise__acces { padding: 0; border: 0; border-radius: 0; background: none; }
+  .esp-bande--site .esp-bande__actions .bouton { margin: 8px 12px 6px 0; }
+}
+/* Consignes de la démonstration développées, à l'ordinateur : la bande de Site se resserre encore. */
+@media screen and (min-width: 1000px) {
+  .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-bande--site { padding-top: 10px; padding-bottom: 10px; }
+}
+@media print {
+  .esp-bande--site { background: none; color: var(--couleur-texte); border: 1px solid var(--couleur-ligne); }
+  .esp-bande--site .esp-bande__actions { display: none; }
+}

@@ -228,5 +228,7 @@ export function creerOffres(X) {
     const l = enPreparation(sources(), S()).filter((x) => x.perimetre === 'textes');
     return l.length ? l.map((x) => `<p class="esp-pub__titre"><b>${e(x.libelle)}</b></p>${barre('textes', x.id)}`).join('') : typo('<p class="esp-pub esp-pub--net" data-pub-net="textes:"><span class="esp-pastille esp-pastille--confirmee">Publié</span> Le site affiche ces textes : rien n\'attend ici. Une modification se prépare d\'abord, puis se publie page par page.</p>');
   }
-  return { barre, bande, tuile, zone, rendreCatalogue, rendrePublication, clic, soumis, sources };
+  /** v7.29.0 : ce qui attend la publication, tous périmètres confondus (pour la bande de la rubrique Site). */
+  const enAttente = () => enPreparation(sources(), S());
+  return { barre, bande, tuile, zone, enAttente, rendreCatalogue, rendrePublication, clic, soumis, sources };
 }

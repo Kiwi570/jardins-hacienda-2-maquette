@@ -86,6 +86,8 @@ Transition entre les pages (v7.5) : un papier crème qui monte en cloche depuis 
 
 ## L'espace restaurateur (démonstration, v7.24.0)
 
+> **v7.29.0 — Site.** La rubrique Site s'ouvre sur une bande basse, au-dessus des onglets : « Tout est publié » ou « 2 à publier », avec le bouton qui mène à la publication et l'accès à la mise en main. Les cinq rubriques sont dans le nouvel habillage. Détail : `_exploitation/livraison-v7.29.0.md`.
+>
 > **v7.28.0 — Clients.** La rubrique Clients s'ouvre sur une bande : le nombre de clients, la recherche, les quatre filtres en tuiles avec leur compte. À l'ordinateur, un client par ligne. La fiche client et les règles ne changent pas. Détail : `_exploitation/livraison-v7.28.0.md`.
 >
 > **v7.27.0 — Offres.** Les quatre écrans de la rubrique Offres (La carte, L'ardoise, Les soirées, Tout le catalogue) s'ouvrent sur la même bande : ce que l'écran contient en titre, les rubriques ou les genres en tuiles avec leur compte, les boutons de création. Les lignes, les éditeurs et la publication ne changent pas. Détail : `_exploitation/livraison-v7.27.0.md`.
