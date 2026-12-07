@@ -86,6 +86,8 @@ Transition entre les pages (v7.5) : un papier crème qui monte en cloche depuis 
 
 ## L'espace restaurateur (démonstration, v7.24.0)
 
+> **v7.26.0 — Agenda.** Les cinq écrans de la rubrique Agenda passent dans le nouvel habillage : une bande pour la semaine et le jour (Agenda), l'en-tête en bande pour Service, Salle et Attente, des cartes à l'ombre de l'habillage. Leur contenu ne change pas. Détail : `_exploitation/livraison-v7.26.0.md`.
+>
 > **v7.25.0 — Demandes.** La rubrique Demandes passe dans le nouvel habillage : une bande (ce qui attend, les six filtres en tuiles), des cartes alignées, une demande ouverte sur deux colonnes. Détail : `_exploitation/livraison-v7.25.0.md`.
 >
 > **v7.24.1.** Consignes d'une démonstration développées : le bandeau d'Aujourd'hui devient une bande, pour garder la première priorité et son action à l'écran. Détail : `_exploitation/livraison-v7.24.1.md`.

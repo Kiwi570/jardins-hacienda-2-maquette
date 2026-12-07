@@ -6748,3 +6748,63 @@ html[data-page="espace"] body { font-size: var(--e-t-corps); }
   .esp-bande__aide { color: inherit; }
   .esp-filtres--tuiles { display: none; }
 }
+
+/* ==========================================================================
+   v7.26.0 · La rubrique Agenda dans le nouvel habillage
+   Chaque écran s'ouvre sur une bande, sur une vraie photo de la salle : la semaine et le jour choisi (Agenda) ; le
+   jour, son résumé et ses actions (Service, Salle, Attente : leur en-tête commun, sans changement d'écriture, à partir
+   de 761 px). Les cartes prennent l'ombre de l'habillage. Mêmes réservations, mêmes boutons, mêmes règles.
+   Bilan : inchangé.
+   ========================================================================== */
+/* Agenda : la semaine, puis le jour choisi et son bouton. */
+.esp-bande--agenda { display: grid; gap: 14px; margin-bottom: clamp(14px, 1.6vw, 22px); background: linear-gradient(90deg, rgba(28, 23, 18, .95) 0%, rgba(28, 23, 18, .88) 50%, rgba(28, 23, 18, .74) 100%), var(--couleur-texte) url(/assets/images/vraie/salle-nuit-1280.webp) center 55% / cover; }
+.esp-bande--agenda .esp-jourtete { margin: 0; }
+.esp-bande--agenda .esp-jourtete h3 { color: inherit; }
+/* Un jour par tuile : sombre sur la photo, clair quand il est choisi ; aujourd'hui garde son liseré d'or. */
+.esp-bande--agenda .esp-jour { border-color: rgba(255, 253, 248, .22); background: rgba(28, 23, 18, .62); color: var(--e-surface); }
+.esp-bande--agenda .esp-jour :is(.esp-jour__nom, .esp-jour__n) { color: rgba(255, 253, 248, .8); }
+.esp-bande--agenda .esp-jour:hover { border-color: rgba(255, 253, 248, .6); background: rgba(28, 23, 18, .86); }
+.esp-bande--agenda .esp-jour.est-auj { box-shadow: inset 0 0 0 2px #f3c97a; }
+.esp-bande--agenda .esp-jour[aria-pressed="true"] { border-color: var(--e-surface); background: var(--e-surface); color: var(--couleur-texte); }
+.esp-bande--agenda .esp-jour[aria-pressed="true"] :is(.esp-jour__nom, .esp-jour__n) { color: var(--couleur-texte-doux); }
+.esp-bande--agenda .esp-jour[aria-pressed="true"].est-auj { box-shadow: inset 0 0 0 2px var(--or-fonce); }
+/* Sur la photo, les boutons ronds portent leur fond sombre ; le bouton principal reste rouge. */
+.esp-bande--agenda .esp-rond { border-color: rgba(255, 253, 248, .34); background: rgba(28, 23, 18, .58); color: var(--e-surface); }
+.esp-bande--agenda .esp-rond:hover { border-color: rgba(255, 253, 248, .7); background: rgba(28, 23, 18, .86); }
+.esp-bande--agenda :is(button, a):focus-visible { outline: 3px solid #f3c97a; outline-offset: 2px; }
+/* Les cartes de la rubrique : l'ombre de l'habillage, sans cadre. */
+.esp-vue[data-vue="resas"] .esp-service, .esp-vue[data-vue="resas"] .esp-carte { border-color: transparent; box-shadow: var(--e-ombre-carte); }
+@media (min-width: 761px) {
+  .esp-bande--agenda .esp-jourtete h3, .esp-vue[data-vue="resas"] .esp-service-tete h3 { font-size: clamp(27px, 2.2vw, 32px); line-height: 1.12; }
+  /* Service, Salle, Attente : l'en-tête commun devient la bande. Au téléphone il reste tel quel : la bande y aurait
+     fait descendre la liste de 50 px (marges, résumé sur deux lignes). */
+  .esp-vue[data-vue="resas"] .esp-service-tete { align-items: center; margin-bottom: clamp(14px, 1.6vw, 22px); padding: clamp(16px, 1.5vw, 22px) clamp(18px, 2.6vw, 36px); border-radius: var(--e-r-grand); color: var(--e-surface); background: linear-gradient(90deg, rgba(28, 23, 18, .95) 0%, rgba(28, 23, 18, .88) 50%, rgba(28, 23, 18, .74) 100%), var(--couleur-texte) url(/assets/images/vraie/salle-nuit-1280.webp) center 55% / cover; }
+  .esp-vue[data-vue="resas"] .esp-service-tete h3 { color: inherit; }
+  .esp-vue[data-vue="resas"] .esp-service-tete__resume { margin-top: 6px; color: rgba(255, 253, 248, .86); }
+  /* La notice d'une réception garde son fond clair : son texte reste sombre. */
+  .esp-vue[data-vue="resas"] .esp-service-tete .esp-rec-notice { color: var(--couleur-texte); }
+  .esp-vue[data-vue="resas"] .esp-service-tete .esp-rond { border-color: rgba(255, 253, 248, .34); background: rgba(28, 23, 18, .58); color: var(--e-surface); }
+  .esp-vue[data-vue="resas"] .esp-service-tete .esp-rond:hover { border-color: rgba(255, 253, 248, .7); background: rgba(28, 23, 18, .86); }
+  .esp-vue[data-vue="resas"] .esp-service-tete :is(button, a, summary):focus-visible { outline: 3px solid #f3c97a; outline-offset: 2px; }
+  .esp-vue[data-vue="resas"] .esp-service-tete .esp-choix { border: 1px solid rgba(255, 253, 248, .28); background: rgba(28, 23, 18, .58); }
+  .esp-vue[data-vue="resas"] .esp-service-tete .esp-choix__b { color: var(--e-surface); }
+  .esp-vue[data-vue="resas"] .esp-service-tete .esp-choix__b[aria-pressed="true"] { background: var(--e-surface); color: var(--couleur-texte); }
+  .esp-vue[data-vue="resas"] .esp-service-tete .esp-bouton:not(.esp-bouton--ok) { border-color: rgba(255, 253, 248, .34); background: rgba(28, 23, 18, .58); color: var(--e-surface); }
+  .esp-vue[data-vue="resas"] .esp-service-tete .esp-bouton:not(.esp-bouton--ok):hover { border-color: rgba(255, 253, 248, .7); background: rgba(28, 23, 18, .86); }
+}
+/* Au téléphone, la bande de l'agenda reste basse. */
+@media (max-width: 760px) {
+  .esp-bande--agenda { gap: 8px; margin-bottom: 12px; padding: 12px 8px; }
+  /* Les sept jours gardent une cible de 44 px de large à 390 px (45 px avant la bande). */
+  .esp-bande--agenda .esp-semaine__jours { gap: 4px; }
+  .esp-bande--agenda .esp-jourtete { padding: 0 4px; }
+}
+/* Consignes de la démonstration développées, à l'ordinateur : les bandes de l'agenda se resserrent aussi. */
+@media screen and (min-width: 1000px) {
+  .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-bande--agenda { gap: 8px; }
+  .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-vue[data-vue="resas"] .esp-service-tete { margin-bottom: 12px; padding-top: 12px; padding-bottom: 12px; }
+}
+@media print {
+  .esp-bande--agenda, .esp-vue[data-vue="resas"] .esp-service-tete { background: none; color: var(--couleur-texte); border: 1px solid var(--couleur-ligne); }
+  .esp-vue[data-vue="resas"] .esp-service-tete__resume { color: inherit; }
+}

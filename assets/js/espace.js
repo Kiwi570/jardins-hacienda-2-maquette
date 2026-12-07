@@ -340,6 +340,7 @@ export function init(root) {
       </section>`;
     };
     corps('resas').innerHTML = `${onglets}<div class="esp-panneau" id="panneau-resas" role="tabpanel" aria-labelledby="onglet-resas-agenda" data-esp-panneau-resas>
+      ${/* v7.26.0 : la bande de l'écran Agenda. La semaine (un jour par tuile) et le jour choisi, avec son bouton, dans le même bloc. */''}<header class="esp-bande esp-bande--agenda" data-bande="agenda">
       <div class="esp-semaine">
         <button type="button" class="esp-rond" data-semaine="-7" aria-label="Semaine précédente"><span aria-hidden="true">‹</span><span class="esp-semaine__mot" aria-hidden="true">Semaine précédente</span></button>
         <ol class="esp-semaine__jours">${jours.map((iso) => { const lj = resas(iso), n = couverts(lj), att = lj.filter((r) => r.statut === 'a-confirmer').length; const rec = API ? [] : receptionsDuJour(ctx(), S(), iso).filter((x) => x.type !== 'visite'); return `<li><button type="button" class="esp-jour${iso === A.iso ? ' est-auj' : ''}${rec.length ? ` a-une-reception${rec.some((x) => x.type === 'confirmee') ? ' est-confirmee' : ''}` : ''}" data-jour="${iso}" aria-pressed="${iso === etat.jour}"><span class="esp-jour__nom">${e(fmt(iso, { weekday: 'short' }).replace('.', ''))}</span><b>${+iso.slice(8)}</b><span class="esp-jour__n">${n ? `${n} couv.` : '—'}</span>${att ? `<span class="esp-jour__att" aria-label="${att} à confirmer">${att}</span>` : ''}${rec.length ? `<span class="esp-jour__rec">${rec.some((x) => x.type === 'confirmee') ? 'Réception' : 'Option'}</span>` : ''}</button></li>`; }).join('')}</ol>
@@ -347,6 +348,7 @@ export function init(root) {
       </div>
       <div class="esp-jourtete"><h3>${e(maj(fmt(etat.jour)))}${etat.jour === A.iso ? ' <span class="esp-pastille">Aujourd\'hui</span>' : ''}</h3>
         <button type="button" class="bouton esp-ajouter" data-ajouter aria-expanded="${etat.ajoutOuvert}">${ICO.plus}<span>Ajouter une réservation</span></button></div>
+      </header>
       ${etat.ajoutOuvert ? `<form class="esp-carte esp-form-ajout" data-form-ajout aria-label="Nouvelle réservation prise au téléphone">
         <p class="esp-champ"><label for="aj-nom">Nom</label><input id="aj-nom" name="nom" required autocomplete="off"></p>
         <p class="esp-champ"><label for="aj-tel">Téléphone</label><input id="aj-tel" name="telephone" type="tel" autocomplete="off"></p>

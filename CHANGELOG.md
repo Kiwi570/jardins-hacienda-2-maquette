@@ -104,6 +104,19 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**La rubrique Agenda dans le nouvel habillage (v7.26.0)**
+
+Deuxième des cinq rubriques (« ok go » de Paul, 7 décembre). La rubrique a cinq écrans ; cette version les habille sans changer leur contenu. Aucune règle, aucune donnée ne change.
+
+- **Agenda :** une bande, sur une vraie photo de la salle, réunit la semaine (un jour par tuile, le jour choisi en clair, aujourd'hui avec son liseré) et le jour choisi avec son bouton « Ajouter une réservation ».
+- **Service, Salle, Attente :** leur en-tête commun devient une bande, à partir de 761 px : le jour, le résumé, le choix midi ou soir, les boutons. Rien n'est réécrit : c'est la feuille de style seule.
+- **Cartes :** l'ombre de l'habillage, sans cadre.
+- **Téléphone :** la bande d'Agenda coûte 6 px ; les sept jours gardent 45 px de large. Service, Salle et Attente gardent leur en-tête d'avant : la bande y faisait descendre la liste de 50 px.
+- **Consignes de démonstration développées :** les bandes se resserrent, comme pour Aujourd'hui et Demandes.
+- **Pas touché :** le graphique, le plan de salle, les lignes de réservation, la liste d'attente ; **Bilan** n'a pas de bande.
+- **Audit :** deux contrôles ajoutés (la bande d'Agenda ; l'en-tête de Service, en bande à partir de 761 px et tel quel au téléphone). **Tests :** `agenda-v7260.test.mjs` (7 tests) ; le test de la v7.25.0 borne son bloc de styles.
+- **Documents :** `livraison-v7.26.0.md`, `captures-v7.26.0/` ; le contrôle en ligne de la v7.25.0 est ajouté à `livraison-v7.25.0.md`.
+
 **La rubrique Demandes dans le nouvel habillage (v7.25.0)**
 
 Suite de la direction validée par Paul le 5 décembre (« Oui, continuer ainsi »), première des cinq rubriques à refaire (« ok go », 7 décembre). Aucune règle, aucune donnée ne change : mêmes demandes, mêmes boutons.

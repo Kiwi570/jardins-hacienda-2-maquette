@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs';
 
 const lire = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const CSS = lire('assets/css/site.css'), VUE = lire('assets/js/espace-vue-demandes.js'), AUDIT = lire('_audit/parcours-espace.mjs');
-const BLOC = CSS.slice(CSS.indexOf('v7.25.0 · La rubrique Demandes dans le nouvel habillage'));
+/* Le bloc de la v7.25.0, jusqu'au bloc de la version suivante. */
+const DEBUT = CSS.indexOf('v7.25.0 · La rubrique Demandes dans le nouvel habillage'), SUITE = CSS.indexOf('v7.26.0 · La rubrique Agenda dans le nouvel habillage'), BLOC = CSS.slice(DEBUT, SUITE > DEBUT ? SUITE : undefined);
 const ech = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const ETAT = '.esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app';
 
