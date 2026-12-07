@@ -104,6 +104,18 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**La rubrique Clients dans le nouvel habillage (v7.28.0)**
+
+Quatrième des cinq rubriques (« ok go » de Paul, 7 décembre). Aucune règle, aucune donnée ne change ; la fiche client n'est pas touchée.
+
+- **La bande :** sur une vraie photo de la salle, le nombre de clients en titre, la période et le mode d'emploi, la recherche, les quatre filtres en tuiles avec leur compte (Tous, Attendus bientôt, Habitués, Avec une demande).
+- **Le compte sous la bande :** il ne parle plus que lorsqu'une recherche ou un filtre réduit la liste (« 1 client sur 10 ») ; sans filtre, le total est dans la bande et la ligne ne prend pas de place.
+- **Les lignes :** l'ombre de l'habillage ; à partir de 1280 px, un client par ligne, les marques (habitué, allergie, exemple, à vérifier) à droite.
+- **De 761 à 1279 px :** la phrase et la recherche se partagent la première ligne de la bande. **Téléphone :** l'explication se lit juste sous la bande.
+- **Mesures :** le premier client remonte à toutes les largeurs, de 22 à 77 px.
+- **Audit :** quatre contrôles ajoutés (la bande ; la liste et son compte ; la ligne unique à l'ordinateur ; un filtre). **Tests :** `clients-v7280.test.mjs` (8 tests) ; le test de la v7.27.0 borne son bloc de styles.
+- **Documents :** `livraison-v7.28.0.md`, `captures-v7.28.0/` ; le contrôle en ligne de la v7.27.0 est ajouté à `livraison-v7.27.0.md`.
+
 **La rubrique Offres dans le nouvel habillage (v7.27.0)**
 
 Troisième des cinq rubriques (« ok go » de Paul, 7 décembre). Ses quatre écrans s'ouvrent sur la même bande, sur une vraie photo d'assiette. Aucune règle, aucune donnée ne change ; les textes d'explication sont les mêmes.

@@ -6865,3 +6865,48 @@ html[data-page="espace"] body { font-size: var(--e-t-corps); }
   .esp-bande--offres { background: none; color: var(--couleur-texte); border: 1px solid var(--couleur-ligne); }
   .esp-bande--offres .esp-bande__actions { display: none; }
 }
+
+/* ==========================================================================
+   v7.28.0 · La rubrique Clients dans le nouvel habillage
+   Une bande ouvre la rubrique, sur une vraie photo de la salle : le nombre de clients, dit en grand ; la recherche ;
+   les quatre filtres en tuiles, avec leur compte. Les lignes prennent l'ombre de l'habillage et, à l'ordinateur,
+   tiennent sur une ligne. Mêmes clients, même fiche, mêmes règles.
+   ========================================================================== */
+.esp-bande--clients { margin-bottom: 14px; background: linear-gradient(90deg, rgba(28, 23, 18, .95) 0%, rgba(28, 23, 18, .9) 50%, rgba(28, 23, 18, .74) 100%), var(--couleur-texte) url(/assets/images/vraie/salle-soleil-1280.webp) center 62% / cover; }
+/* La recherche, dans la bande : son libellé en clair, son champ sur fond clair. */
+.esp-bande--clients .esp-clients__champ { flex: 0 1 440px; max-width: none; margin: 0; }
+.esp-bande--clients .esp-clients__champ label { color: inherit; }
+.esp-bande--clients .esp-clients__champ input { border-color: transparent; background: var(--e-surface); color: var(--couleur-texte); }
+.esp-bande--clients :is(input, button):focus-visible { outline: 3px solid #f3c97a; outline-offset: 2px; }
+.esp-filtres--clients { flex: 1 1 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Sous la bande, le compte ne prend de place que lorsqu'il parle (une recherche, un filtre). */
+.esp-vue[data-vue="clients"] .esp-clients__compte:empty { min-height: 0; margin: 0; }
+/* Les lignes : l'ombre de l'habillage. */
+.esp-vue[data-vue="clients"] .esp-cli { border-color: transparent; box-shadow: var(--e-ombre-carte); }
+.esp-vue[data-vue="clients"] .esp-clients { gap: 8px; }
+@media screen and (min-width: 1280px) {
+  /* Une ligne par client : les marques (habitué, allergie, exemple, à vérifier) passent à droite, sur la même ligne. */
+  .esp-vue[data-vue="clients"] .esp-cli { grid-template-columns: 40px minmax(150px, 1.1fr) minmax(130px, .7fr) minmax(0, 1.5fr) minmax(0, auto); min-height: 60px; }
+  .esp-vue[data-vue="clients"] .esp-cli .esp-initiales { grid-row: 1; }
+  .esp-vue[data-vue="clients"] .esp-cli__marques { grid-column: 5; grid-row: 1; justify-content: flex-end; max-width: 340px; }
+}
+/* De 761 à 1279 px, la phrase et la recherche se partagent la première ligne de la bande. */
+@media (max-width: 1279px) {
+  .esp-bande--clients .esp-bande__texte { flex: 1 1 240px; }
+  .esp-bande--clients .esp-clients__champ { flex: 1.4 1 320px; }
+}
+@media (max-width: 760px) {
+  .esp-bande--clients { margin-bottom: 12px; }
+  .esp-bande--clients .esp-bande__texte, .esp-bande--clients .esp-clients__champ { flex: 1 1 100%; }
+  /* Le champ est plus étroit dans la bande : son texte d'aide passe à la taille des notes pour tenir à 360 px. */
+  .esp-bande--clients .esp-clients__champ input::placeholder { font-size: var(--e-t-note); }
+  .esp-filtres--clients { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Consignes de la démonstration développées, à l'ordinateur : comme dans Offres, la bande garde son explication. */
+@media screen and (min-width: 1000px) {
+  .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-bande--clients .esp-bande__aide { display: block; }
+}
+@media print {
+  .esp-bande--clients { background: none; color: var(--couleur-texte); border: 1px solid var(--couleur-ligne); }
+  .esp-bande--clients .esp-clients__champ { display: none; }
+}

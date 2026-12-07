@@ -25,18 +25,28 @@ export function creerClients(X) {
         <span class="esp-cli__suite">${[c.aClarifier.length ? `Attendu ${e(jour(c.aClarifier[0].date))} à ${heure(c.aClarifier[0].heure)}, heure passée : à clarifier` : '', c.prochaine ? `Prochaine venue ${e(jour(c.prochaine.date))} à ${heure(c.prochaine.heure)}${c.prochaine.statut === 'a-confirmer' ? ' (à confirmer)' : ''}` : c.derniere ? `Dernière venue ${e(jour(c.derniere.date))}` : '', c.demandes.length ? pluriel(c.demandes.length, 'demande') : ''].filter(Boolean).join(' · ') || 'Pas de réservation dans l\'agenda'}</span>
       </li>`).join('')}</ul>` };
   }
+  /* v7.28.0 : le total est dans la bande ; sous elle, le compte ne parle que lorsqu'un filtre ou une recherche réduit la liste. */
+  const compte = (n, total) => (n && (etat.filtreClients !== 'tous' || etat.rechercheClients.trim().length >= 2) ? `${pluriel(n, 'client')} sur ${total}` : '');
   function rendre() {
-    const r = lignes(), total = X.clients().length;
+    const r = lignes(), tous = X.clients(), total = tous.length;
+    /* v7.28.0 : la bande de la rubrique. Le nombre de clients en titre, la période et le mode d'emploi, la recherche, les
+       quatre filtres en tuiles avec leur compte (la fabrique de tuiles est celle d'Offres). L'explication est écrite deux
+       fois, dans la bande et dessous : la feuille de style n'en montre qu'une (dessous au téléphone). */
+    const nDe = { tous: total, venir: tous.filter((c) => c.aVenir > 0).length, habitues: tous.filter((c) => c.habitue).length, demandes: tous.filter((c) => c.demandes.length > 0).length };
+    const aide = total ? `Sur la période affichée, du ${e(fmt(ajouter(A.iso, -7), { day: 'numeric', month: 'long' }))} au ${e(fmt(ajouter(A.iso, 28), { day: 'numeric', month: 'long' }))} : dans l'agenda, les demandes et vos notes. Touchez un nom pour ouvrir sa fiche.` : 'Les clients de vos réservations et de vos demandes.';
     X.corps('clients').innerHTML = typo(`
-      <p class="esp-intro">${total ? `Sur la période affichée, du ${e(fmt(ajouter(A.iso, -7), { day: 'numeric', month: 'long' }))} au ${e(fmt(ajouter(A.iso, 28), { day: 'numeric', month: 'long' }))} : ${pluriel(total, 'client')} dans l'agenda, les demandes et vos notes. Touchez un nom pour ouvrir sa fiche.` : 'Les clients de vos réservations et de vos demandes.'}</p>
-      <div class="esp-clients__outils"><p class="esp-champ esp-clients__champ"><label for="clients-recherche">Retrouver un client</label><input id="clients-recherche" type="search" data-clients-recherche value="${e(etat.rechercheClients)}" placeholder="Un nom ou un numéro de téléphone" autocomplete="off" enterkeyhint="search"></p>
-        <p class="esp-filtres" role="group" aria-label="Filtrer les clients">${FILTRES.map(([id, nom]) => `<button type="button" class="esp-filtre" data-filtre-clients="${id}" aria-pressed="${id === etat.filtreClients}">${nom}</button>`).join('')}</p></div>
-      <p class="esp-clients__compte" role="status" aria-live="polite" data-clients-compte>${r.n ? pluriel(r.n, 'client') : ''}</p>
+      <header class="esp-bande esp-bande--clients" data-bande="clients">
+        <div class="esp-bande__texte"><p class="esp-bande__titre" data-clients-total>${total ? pluriel(total, 'client') : 'Vos clients'}</p><p class="esp-bande__aide esp-intro">${aide}</p></div>
+        <p class="esp-champ esp-clients__champ"><label for="clients-recherche">Retrouver un client</label><input id="clients-recherche" type="search" data-clients-recherche value="${e(etat.rechercheClients)}" placeholder="Un nom ou un numéro de téléphone" autocomplete="off" enterkeyhint="search"></p>
+        <div class="esp-filtres esp-filtres--tuiles esp-filtres--clients" role="group" aria-label="Filtrer les clients">${FILTRES.map(([id, nom]) => X.offres.tuile(`data-filtre-clients="${id}" aria-pressed="${id === etat.filtreClients}"`, nom, nDe[id], (n) => (n ? pluriel(n, 'client') : 'aucun client'))).join('')}</div>
+      </header>
+      <p class="esp-aide esp-intro esp-bande-aide-bas esp-bande-aide-bas--suite" data-bande-suite>${aide}</p>
+      <p class="esp-clients__compte" role="status" aria-live="polite" data-clients-compte>${compte(r.n, total)}</p>
       <div data-clients-liste>${r.html}</div>
       <p class="esp-aide">Deux fiches au même nom ne sont jamais réunies d'office : seul un même téléphone (06… ou +33 6…) ou l'identifiant du client les rassemble.${X.ctx().exemples === false ? ' Les notes et allergies d\'une fiche restent pour l\'instant sur cet appareil.' : ''}</p>`);
   }
   /* La frappe ne redessine que la liste : le champ garde son curseur. */
-  root.addEventListener('input', (ev) => { const c = ev.target.closest?.('[data-clients-recherche]'); if (!c) return; etat.rechercheClients = c.value; const r = lignes(); $('[data-clients-liste]', root).innerHTML = typo(r.html); $('[data-clients-compte]', root).textContent = r.n ? pluriel(r.n, 'client') : ''; });
+  root.addEventListener('input', (ev) => { const c = ev.target.closest?.('[data-clients-recherche]'); if (!c) return; etat.rechercheClients = c.value; const r = lignes(); $('[data-clients-liste]', root).innerHTML = typo(r.html); $('[data-clients-compte]', root).textContent = compte(r.n, X.clients().length); });
   function clic(t) {
     const f = t.closest('[data-filtre-clients]'); if (f) { etat.filtreClients = f.dataset.filtreClients; X.rendre(); $(`[data-filtre-clients="${etat.filtreClients}"]`, root)?.focus({ preventScroll: true }); return true; }
     if (t.closest('[data-clients-tout]')) { etat.rechercheClients = ''; etat.filtreClients = 'tous'; X.rendre(); $('#clients-recherche', root)?.focus({ preventScroll: true }); return true; }
