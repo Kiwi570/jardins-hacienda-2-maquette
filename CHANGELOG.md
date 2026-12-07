@@ -104,6 +104,21 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**La rubrique Demandes dans le nouvel habillage (v7.25.0)**
+
+Suite de la direction validée par Paul le 5 décembre (« Oui, continuer ainsi »), première des cinq rubriques à refaire (« ok go », 7 décembre). Aucune règle, aucune donnée ne change : mêmes demandes, mêmes boutons.
+
+- **Une bande ouvre la rubrique**, sur une vraie photo de la maison (les lanternes) : ce qui attend, dit une fois en grand, et l'explication « Les cinq formulaires du site arrivent ici… ».
+- **Les six filtres deviennent des tuiles** : l'icône du formulaire, son nom, ce qui attend. Mêmes boutons, mêmes comptes.
+- **Les listes ont un vrai titre** (« À traiter » avec son compte, « En cours et terminées »).
+- **Les cartes** sont sur fond clair avec l'ombre de l'habillage ; à partir de 1280 px, l'état et les boutons s'alignent d'une carte à l'autre, et une table à confirmer suit les mêmes colonnes.
+- **Une demande ouverte utilise la largeur** : détails à gauche, message au client à droite, étapes sur une ligne, note et tâches côte à côte. Le message est écrit avant les étapes : la touche Tab suit l'écran.
+- **Téléphone :** même bande, tuiles sur deux colonnes ; l'explication passe sous la liste, la première demande ne descend que de 3 px.
+- **Consignes de démonstration développées, à l'ordinateur :** la bande se resserre (même règle qu'en v7.24.1), la première demande et son bouton restent dans le premier écran.
+- **Pas touché :** les deux autres écrans de la rubrique (« Préparation et retraits », « Cartes cadeaux émises ») gardent leur contenu et leur mise en page.
+- **Audit :** trois contrôles ajoutés (la bande et ses tuiles ; la première demande à l'écran, consignes réduites puis développées). **Tests :** `demandes-v7250.test.mjs` (8 tests) ; le test de la v7.24.0 borne maintenant son bloc de styles.
+- **Documents :** `livraison-v7.25.0.md`, `captures-v7.25.0/` ; le contrôle en ligne de la v7.24.1 est ajouté à `livraison-v7.24.1.md`.
+
 **Consignes développées : la première priorité reste à l'écran (v7.24.1)**
 
 Recul de la v7.24.0, vu en ligne dans le navigateur de Paul le 5 décembre : quand les consignes d'une démonstration sont développées, le bandeau noir prend 180 à 230 px et le bouton de la première priorité passait sous le bas de l'écran à l'ordinateur. La v7.23.0 le gardait visible. Mes mesures de la v7.24.0 réduisaient les consignes : elles ne voyaient pas ce cas.

@@ -13,6 +13,8 @@ const ICO = {
   traiteur: '<path d="M6 8.5h12l-1 11H7l-1-11ZM9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
   cadeau: '<rect x="4" y="9.5" width="16" height="10.5" rx="1.5"/><path d="M3 6.5h18v3H3zM12 6.5V20M12 6.5c-1.5-3.5-5-3-4.5-.6.3 1.2 2.5 1 4.5.6Zm0 0c1.5-3.5 5-3 4.5-.6-.3 1.2-2.5 1-4.5.6Z"/>',
   question: '<path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.5 3.5V16.5a2 2 0 0 1-2-2v-8Z"/><path d="M10 9a2 2 0 1 1 2.8 1.8c-.6.3-.8.7-.8 1.4M12 14.2v.1"/>',
+  /* v7.25.0 : la tuile « Tout » de la bande (une corbeille d'arrivée). */
+  tout: '<path d="M4 13.5 6.3 5.7a1.6 1.6 0 0 1 1.5-1.2h8.4a1.6 1.6 0 0 1 1.5 1.2L20 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18v-4.5Z"/><path d="M4 13.5h4.4l1 2.2h5.2l1-2.2H20"/>',
 };
 const ico = (g) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICO[g] || ICO.question}</svg>`;
 const FILTRES = [['tout', 'Tout'], ['table', 'Tables'], ['reception', 'Réceptions'], ['traiteur', 'Traiteur'], ['cadeau', 'Cartes cadeaux'], ['question', 'Questions']];
@@ -35,10 +37,11 @@ export function creerDemandes(X) {
     const etapes = !ouverte || com ? '' : `<div class="esp-dem__bloc"><p class="esp-champ__titre" id="et-${e(d.id)}">Où elle en est</p>
       <ol class="esp-etapes" aria-labelledby="et-${e(d.id)}">${g.etapes.map(([id, nom], i) => `<li><button type="button" class="esp-etape${g.etapes.findIndex(([x]) => x === d.statut) >= i ? ' est-faite' : ''}" data-etape-demande="${e(d.id)}" data-statut="${id}"${d.statut === id ? ' aria-current="step"' : ''}><span class="esp-etape__n" aria-hidden="true">${i + 1}</span>${nom}</button></li>`).join('')}</ol>
       ${g.fin ? `<p><button type="button" class="esp-bouton esp-bouton--discret" data-etape-demande="${e(d.id)}" data-statut="${g.fin[0]}" aria-pressed="${d.statut === g.fin[0]}">${g.fin[1]}</button></p>` : ''}</div>`;
+    /* v7.25.0 : le message au client est écrit avant les étapes : sur grand écran il se range à droite des détails, et la touche Tab suit l'écran. */
     const corpsCarte = !ouverte ? '' : `<div class="esp-dem__corps" id="dem-${e(d.id)}">
       <dl class="esp-dem__details">${d.lignes.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>
       ${d.telephone || d.email ? `<p class="esp-dem__contact">${d.telephone ? `<a class="esp-bouton" href="tel:${e(d.telephone.replace(/\s/g, ''))}">Appeler ${e(d.telephone)}</a>` : ''}${d.email ? `<a class="esp-bouton" href="mailto:${e(d.email)}">Écrire à ${e(d.email)}</a>` : ''}${cleDemande(d) && d.qui !== 'Sans nom' ? `<button type="button" class="esp-bouton" data-client="${e(cleDemande(d))}" aria-haspopup="dialog">Retrouver ce client</button>` : ''}</p>` : ''}
-      ${etapes}${msg ? bulle(msg.texte, msg.cle) : ''}
+      ${msg ? bulle(msg.texte, msg.cle) : ''}${etapes}
       <p class="esp-champ esp-champ--large"><label for="note-${e(d.id)}">Note pour l'équipe</label><textarea id="note-${e(d.id)}" rows="2" data-note-demande="${e(d.id)}" placeholder="Rappeler après 18 h, budget évoqué…">${e(d.note)}</textarea></p>
       ${X.tachesDe ? X.tachesDe('demande', d.id, `${d.qui} · ${g.nom}`, `Rappeler ${d.prenom || d.qui}`) : ''}</div>`;
     return `<li class="esp-dem est-${d.statut}${ouverte ? ' est-ouverte' : ''}" data-demande="${e(d.id)}">
@@ -56,16 +59,22 @@ export function creerDemandes(X) {
     const tables = f === 'tout' || f === 'table' ? att.tables : [];
     /* v7.12.0 : le filtre « Réceptions » montre le suivi des dossiers, phase par phase ; les demandes qui n'ont pas encore de dossier y figurent. */
     const suivi = f === 'reception' ? (X.suiviReceptions?.() || '') : '';
+    /* v7.25.0 : la bande de la rubrique. Ce qui attend, dit une fois en grand ; d'où viennent les demandes ; les six filtres en tuiles, avec leur compte. Au téléphone, la phrase d'explication passe sous la liste (la feuille de style n'en montre qu'une). */
+    const aide = typo(ctx().exemples === false ? 'Les demandes de table du site arrivent ici, sur tous vos appareils. Réception, traiteur, carte cadeau et question ne sont pas encore partagées.' : 'Les cinq formulaires du site arrivent ici : table, réception, traiteur, carte cadeau, question.');
+    const nTraiter = tables.length + neuves.length;
     corps('demandes').innerHTML = `
       ${X.accesCommerce ? X.accesCommerce('demandes') : ''}
-      <p class="esp-bonjour">${nb ? `${pluriel(nb, 'demande')} ${nb > 1 ? 'attendent' : 'attend'} une réponse.` : 'Tout a une réponse.'} ${ctx().exemples === false ? 'Les demandes de table du site arrivent ici, sur tous vos appareils. Réception, traiteur, carte cadeau et question ne sont pas encore partagées.' : 'Les cinq formulaires du site arrivent ici : table, réception, traiteur, carte cadeau, question.'}</p>
-      <div class="esp-filtres" role="group" aria-label="Filtrer les demandes">${FILTRES.map(([id, nom]) => `<button type="button" class="esp-filtre" data-filtre-demandes="${id}" aria-pressed="${id === f}">${nom}${compte[id] ? `<span class="esp-filtre__n" aria-label="${compte[id]} à traiter">${compte[id]}</span>` : ''}</button>`).join('')}</div>
+      <header class="esp-bande esp-bande--demandes" data-bande="demandes">
+        <div class="esp-bande__texte"><p class="esp-bande__titre">${nb ? `${pluriel(nb, 'demande')} ${nb > 1 ? 'attendent' : 'attend'} une réponse.` : 'Tout a une réponse.'}</p><p class="esp-bande__aide">${aide}</p></div>
+        <div class="esp-filtres esp-filtres--tuiles" role="group" aria-label="Filtrer les demandes">${FILTRES.map(([id, nom]) => `<button type="button" class="esp-filtre esp-filtre--tuile${compte[id] ? '' : ' est-zero'}" data-filtre-demandes="${id}" aria-pressed="${id === f}"><span class="esp-filtre__ico" aria-hidden="true">${ico(id)}</span><span class="esp-filtre__nom">${nom}</span>${compte[id] ? `<span class="esp-filtre__n" aria-label="${compte[id]} à traiter">${compte[id]}</span>` : ''}</button>`).join('')}</div>
+      </header>
       ${suivi}
-      ${f === 'reception' && ctx().exemples !== false ? '<h3 class="esp-sous">Les demandes reçues</h3>' : '<h3 class="esp-sous">À traiter</h3>'}
+      ${f === 'reception' && ctx().exemples !== false ? `<h3 class="esp-sous esp-sous--titre">Les demandes reçues${nTraiter ? ` <span class="esp-acc__compte" aria-label="${nTraiter} à traiter">${nTraiter}</span>` : ''}</h3>` : `<h3 class="esp-sous esp-sous--titre">À traiter${nTraiter ? ` <span class="esp-acc__compte">${nTraiter}</span>` : ''}</h3>`}
       ${tables.length || neuves.length ? `${tables.length ? `<ul class="esp-resas esp-resas--demandes">${tables.map(table).join('')}</ul>` : ''}${neuves.length ? `<ul class="esp-dems">${neuves.map((d) => carte(d)).join('')}</ul>` : ''}`
         : `<p class="esp-vide esp-vide--fete"><span class="esp-vide__sceau" aria-hidden="true"></span><span><b>Tout a une réponse.</b> ${f === 'tout' ? 'Les prochaines demandes faites sur le site arriveront ici.' : 'Rien à traiter dans cette catégorie.'}</span></p>`}
       ${f === 'table' ? '<p class="esp-plus"><button type="button" class="esp-lien" data-aller="resas">Voir toutes les réservations dans l\'agenda</button></p>' : ''}
-      ${autres.length ? `<h3 class="esp-sous">En cours et terminées</h3><ul class="esp-dems">${autres.map((d) => carte(d)).join('')}</ul>` : ''}`;
+      ${autres.length ? `<h3 class="esp-sous esp-sous--titre">En cours et terminées</h3><ul class="esp-dems">${autres.map((d) => carte(d)).join('')}</ul>` : ''}
+      <p class="esp-aide esp-bande-aide-bas">${aide}</p>`;
   }
 
   /** L'onglet « Messages » : un modèle par situation, son aperçu avec un exemple. */
