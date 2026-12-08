@@ -1,15 +1,15 @@
 # Rapport d’audit
 
-Projet : `jardins-hacienda-2-maquette` · 07/12/2026 22:34:31 · 27 min · 1 page(s) · audit complet ciblé sur /espace (étapes : fichiers, mesures, parcours)
+Projet : `jardins-hacienda-2-maquette` · 08/12/2026 12:15:58 · 28 min · 1 page(s) · audit complet ciblé sur /espace (étapes : fichiers, mesures, parcours)
 
 ## Résumé
 
 - Statut : **tout a tourné, aucun échec**
-- Passe : `20261207-210713-complet-cible-partiel` · version ?v=7
+- Passe : `20261208-104755-complet-cible-partiel` · version ?v=7
 - Échecs : **0**
 - À regarder : **0**
 - Non lancé : **0**
-- Contrôles passés : vercel.json (1), .vercelignore (1), robots.txt (1), numéro de version (1), langues (1), mesures (39), balayage (1), intro accélérable et passable (7), menu (1), clavier (1), liens et boutons (1), liens profonds (4), liens vers la page en cours (1), espace : prête à présenter (1366×768) (1), espace : réceptions (1366×768) (1), espace : prête à présenter (768×1024) (1), espace : réceptions (390×844) (1), espace : prête à présenter (390×844) (1), espace : offres (1366×768) (1), espace : consolidation (1366×768) (1), espace : un service parfaitement accompagné (1366×768) (1), espace : la journée en main (1366×768) (1), espace : un service parfaitement accompagné (390×844) (1), espace : la journée en main (390×844) (1), espace : commerce (1366×768) (1), espace : démonstrations (1366×768) (1), espace : offres (390×844) (1), espace : consolidation (390×844) (1), toute la maison v7.10.0 (1366×768) (1), espace : commerce (390×844) (1), toute la maison v7.10.0 (390×844) (1), cohérence : mêmes règles pour le site et l’équipe (1), stabilisation v7.8.1 (1), espace : démonstrations (390×844) (1), espace : plan de salle et fiche client (1), espace : tout arrive ici (1), espace : la carte en main (1), espace : barre « Que voulez-vous faire ? » (2), espace : service (1), espace : réserver puis confirmer (1), espace : suggestions, bilan, écran d’accueil (1), espace : réserver et réceptions (390×844) (1), espace : mesures (5), espace : balayage (1), parcours du projet (1)
+- Contrôles passés : vercel.json (1), .vercelignore (1), robots.txt (1), numéro de version (1), langues (1), mesures (39), balayage (1), intro accélérable et passable (7), menu (1), clavier (1), liens et boutons (1), liens profonds (4), liens vers la page en cours (1), espace : prête à présenter (1366×768) (1), espace : réceptions (1366×768) (1), espace : prête à présenter (768×1024) (1), espace : réceptions (390×844) (1), espace : offres (1366×768) (1), espace : prête à présenter (390×844) (1), espace : consolidation (1366×768) (1), espace : un service parfaitement accompagné (1366×768) (1), espace : la journée en main (1366×768) (1), espace : un service parfaitement accompagné (390×844) (1), espace : la journée en main (390×844) (1), espace : commerce (1366×768) (1), espace : offres (390×844) (1), espace : démonstrations (1366×768) (1), espace : consolidation (390×844) (1), toute la maison v7.10.0 (1366×768) (1), espace : commerce (390×844) (1), toute la maison v7.10.0 (390×844) (1), stabilisation v7.8.1 (1), cohérence : mêmes règles pour le site et l’équipe (1), espace : démonstrations (390×844) (1), espace : plan de salle et fiche client (1), espace : la carte en main (1), espace : barre « Que voulez-vous faire ? » (2), espace : tout arrive ici (1), espace : service (1), espace : réserver puis confirmer (1), espace : suggestions, bilan, écran d’accueil (1), espace : réserver et réceptions (390×844) (1), espace : mesures (5), espace : balayage (1), parcours du projet (1)
 
 ## Passes de cette version (?v=7)
 
@@ -221,7 +221,8 @@ Chaque passe garde son rapport dans `_audit/passes/` : une relance ciblée ne fa
 | 20261207-191404-complet-cible-partiel | complet | /espace | fichiers, mesures, parcours | 0 | 0 | 3 | INCOMPLET |
 | 20261207-192005-complet-cible-partiel | complet | /espace | fichiers, mesures, parcours | 0 | 0 | 0 | complet |
 | 20261207-202609-complet-cible-partiel | complet | /espace | fichiers, mesures, parcours | 0 | 0 | 0 | complet |
-| **20261207-210713-complet-cible-partiel** (celle-ci) | complet | /espace | fichiers, mesures, parcours | 0 | 0 | 0 | complet |
+| 20261207-210713-complet-cible-partiel | complet | /espace | fichiers, mesures, parcours | 0 | 0 | 0 | complet |
+| **20261208-104755-complet-cible-partiel** (celle-ci) | complet | /espace | fichiers, mesures, parcours | 0 | 0 | 0 | complet |
 
 ## Échecs
 

@@ -6972,3 +6972,48 @@ html[data-page="espace"] body { font-size: var(--e-t-corps); }
   .esp-vue[data-vue="demandes"] :is([data-com-preparation], [data-com-cartes]) > .esp-rec-tete, .esp-vue[data-vue="resas"] .esp-semaine--bilan { background: none; color: var(--couleur-texte); border: 1px solid var(--couleur-ligne); }
   .esp-vue[data-vue="demandes"] :is([data-com-preparation], [data-com-cartes]) > .esp-rec-tete .esp-rec-tete__sous { color: inherit; }
 }
+
+/* ==========================================================================
+   v7.31.0 · L'écran Service : la liste d'abord
+   Pendant un service, on agit sur la liste (signaler une arrivée, noter un départ) : elle passe en premier. À
+   l'ordinateur, le graphique des couverts, les tables et les rappels se rangent dans une colonne à droite ; à la
+   tablette, ils passent sous la liste, comme au téléphone. Les lignes se resserrent : le nom, l'état et la note sur une
+   colonne large, les boutons sur une ligne, la frise en trait fin dessous. Mêmes réservations, mêmes boutons.
+   ========================================================================== */
+/* À l'écran seulement : la feuille de service imprimée garde sa mise en page. */
+@media screen {
+  /* Les lignes : l'ombre de l'habillage ; le trait de couleur à gauche (retard, arrivée, à confirmer) reste. */
+  .esp-vue[data-vue="resas"] .esp-frise__ligne { border-color: transparent; box-shadow: var(--e-ombre-carte); }
+  .esp-vue[data-vue="resas"] .esp-frise__ligne:is(.est-p-retard, .est-p-non-traitee) { box-shadow: inset 4px 0 0 var(--rouge), var(--e-ombre-carte); }
+  .esp-vue[data-vue="resas"] .esp-frise__ligne:is(.est-p-arrive, .est-a-confirmer) { box-shadow: inset 4px 0 0 var(--or), var(--e-ombre-carte); }
+  .esp-vue[data-vue="resas"] .esp-frise__ligne.est-ouverte { box-shadow: inset 0 0 0 2px var(--or), var(--e-ombre-carte); }
+  .esp-vue[data-vue="resas"] .esp-frise__ligne:is(.est-refusee, .est-annulee, .est-absente, .est-p-parti) { border: 1px dashed var(--couleur-ligne); box-shadow: none; }
+}
+/* De 721 à 1279 px : la liste d'abord, le graphique et les tables dessous (l'ordre du téléphone). */
+@media screen and (min-width: 721px) and (max-width: 1279px) {
+  .esp-panneau[data-service] { display: flex; flex-direction: column; }
+  .esp-panneau[data-service] > .esp-charge { order: 2; margin-top: 16px; }
+  .esp-panneau[data-service] > :is(.esp-tables-etat, .esp-portee) { order: 3; }
+}
+@media screen and (min-width: 1280px) {
+  /* Deux colonnes : la liste à gauche, le graphique, les tables et les rappels à droite. */
+  .esp-panneau[data-service] { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 22vw, 320px); grid-auto-flow: row dense; align-items: start; column-gap: 16px; }
+  .esp-panneau[data-service] > * { grid-column: 1 / -1; min-width: 0; }
+  .esp-panneau[data-service] > .esp-frise { grid-column: 1; grid-row: span 3; }
+  .esp-panneau[data-service] > :is(.esp-charge, .esp-tables-etat, .esp-rappels) { grid-column: 2; }
+  /* La colonne de droite : trois cartes à la même marge ; la précision d'un titre passe sous lui. */
+  .esp-panneau[data-service] > :is(.esp-charge, .esp-tables-etat, .esp-rappels) { padding: 18px; }
+  .esp-panneau[data-service] > :is(.esp-charge, .esp-tables-etat) > h3 small { display: block; margin: 2px 0 0; }
+  /* La ligne : qui et quoi à gauche, les boutons à droite sur une ligne, la frise en trait fin dessous. */
+  .esp-panneau[data-service] .esp-frise__axe { grid-template-columns: 0 minmax(0, 1fr) 0; gap: 0; }
+  .esp-panneau[data-service] .esp-frise__ligne { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "qui actions" "piste piste"; gap: 8px 14px; padding: 10px 14px; }
+  .esp-panneau[data-service] .esp-frise__qui { grid-area: qui; }
+  .esp-panneau[data-service] .esp-frise__actions { grid-area: actions; max-width: 400px; align-items: center; gap: 4px; }
+  .esp-panneau[data-service] .esp-frise__actions .esp-bouton--discret { padding-left: 10px; padding-right: 10px; }
+  .esp-panneau[data-service] .esp-frise__piste { grid-area: piste; height: 8px; }
+  .esp-panneau[data-service] .esp-frise__bloc { top: 0; bottom: 0; }
+  .esp-panneau[data-service] .esp-frise__bloc b { display: none; }
+  .esp-panneau[data-service] .esp-frise__ligne > :is(.esp-frise__form, .esp-frise__outil, .esp-frise__modif) { grid-column: 1 / -1; }
+  /* « Autres actions » s'écrit « Autres » : le mot entier reste lu par les lecteurs d'écran. */
+  .esp-panneau[data-service] .esp-frise__plus-suite { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
