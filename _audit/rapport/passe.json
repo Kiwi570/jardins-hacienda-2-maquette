@@ -1,17 +1,18 @@
 {
- "id": "20261208-141859-complet-cible-partiel",
- "date": "2026-12-08T14:47:14.471Z",
+ "id": "20261208-152615-complet-cible-partiel",
+ "date": "2026-12-08T16:01:50.355Z",
  "niveau": "complet",
- "pages": "/espace",
+ "pages": "/,/la-carte,/reserver",
  "etapes": [
   "fichiers",
   "mesures",
-  "parcours"
+  "parcours",
+  "fluidite"
  ],
  "version": "7",
- "echecs": 0,
- "aRegarder": 0,
+ "echecs": 2,
+ "aRegarder": 2,
  "nonLances": 0,
  "manquants": 0,
- "statut": "complet"
+ "statut": "échecs"
 }

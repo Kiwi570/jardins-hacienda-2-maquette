@@ -104,6 +104,19 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**L'accueil du site public : deux fois moins de temps d'arrêt au défilement (v7.35.0)**
+
+Dernier point de « l'essentiel d'une démo » (choix de Paul du 8 décembre). Rien ne change à l'écran.
+
+- **Le défaut, mesuré d'abord :** à l'ordinateur, processeur ralenti quatre fois, l'accueil avait 10,7 à 22 % d'images de plus de 50 ms au défilement (les autres pages publiques : 1 à 5 %) et des tâches jusqu'à 283 ms. Au téléphone : 0 %.
+- **La cause :** à chaque changement de section, le script posait les deux couleurs de l'en-tête sur la racine de la page ; le navigateur recalculait alors le style des 855 éléments de l'accueil. Sept temps d'arrêt par traversée.
+- **La correction :** ces deux couleurs sont posées sur l'en-tête, seul à les lire (`teinterEntete`, trois appels : accueil, La carte, Réserver). La couleur du voile n'est réécrite que si elle change.
+- **Après, en cinq paires de mesures alternées :** plus aucun recalcul de toute la page ; les images de plus de 100 ms passent de 10 à 5 par traversée ; la tâche la plus longue de 172-231 ms à 83-136 ms. Les couleurs de l'en-tête sont identiques, relevées avant et après sur les trois pages.
+- **Ce qui ne bouge pas :** la part des images de plus de 50 ms (15,9 % avant, 14,8 % après, pour des mesures qui varient de 8 à 21 %). Le contrôle « fluidité » de l'audit échouait sur l'accueil ; il échoue encore.
+- **Non changé :** le reste vient surtout des apparitions des blocs, sans doute aussi des ombres : une décision d'aspect, laissée à Paul. Mettre en pause les animations hors de l'écran n'apporte rien de mesurable : non fait.
+- **Audit des pages publiques (accueil, La carte, Réserver) :** 2 échecs et 2 points à regarder, tous déjà présents sur la version d'avant, rejouée pour comparer. Espace : 0 échec.
+- **Tests :** `accueil-v7350.test.mjs` (4 tests). **Documents :** `livraison-v7.35.0.md` ; le contrôle en ligne de la v7.34.0 est ajouté à `livraison-v7.34.0.md`.
+
 **Le dossier d'une réception : l'essentiel en tête (v7.34.0)**
 
 Quatrième écran de « l'essentiel d'une démo » (choix de Paul du 8 décembre). Aucune règle, aucune donnée ne change ; le site public ne reçoit rien.

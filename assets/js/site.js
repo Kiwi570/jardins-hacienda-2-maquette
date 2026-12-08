@@ -33,6 +33,10 @@ const gsap = window.gsap;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const html = document.documentElement;
+/* v7.35.0 : les deux couleurs de l'en-tête se posent sur l'en-tête, pas sur la racine. Une propriété posée sur la racine
+   fait recalculer le style de toute la page (plus de 850 éléments à l'accueil) : à chaque changement de section, le
+   défilement marquait un temps d'arrêt. Seul l'en-tête lit ces deux couleurs. */
+const teinterEntete = (fond, texte) => { const cible = document.querySelector('[data-entete]') || html; cible.style.setProperty('--entete-fond', fond); cible.style.setProperty('--entete-texte', texte); };
 const telephone = () => matchMedia('(max-width: 760px)').matches;
 
 /* ---------- Heures des pages : couleur du voile et chiffres de l'heure d'arrivée ---------- */
@@ -345,10 +349,9 @@ function lumiere() {
     if (m !== dernierM && hEl) { dernierM = m; hEl.textContent = String(Math.floor(m / 60) % 24).padStart(2, '0'); mEl.textContent = String(m % 60).padStart(2, '0'); }
     if (a.l !== dernierL) {
       dernierL = a.l;
-      html.style.setProperty('--entete-fond', `rgb(${TEINTES[a.l].join(',')})`);
-      html.style.setProperty('--entete-texte', NUIT.has(a.l) ? '#f6efe2' : '#1c1712');
+      teinterEntete(`rgb(${TEINTES[a.l].join(',')})`, NUIT.has(a.l) ? '#f6efe2' : '#1c1712');
       html.dataset.enteteTheme = NUIT.has(a.l) ? 'nuit' : 'jour';
-      html.style.setProperty('--voile-fond', '#f6f1e7');
+      if (html.style.getPropertyValue('--voile-fond') !== '#f6f1e7') html.style.setProperty('--voile-fond', '#f6f1e7');
     }
     const f = Math.round(Math.max(0, Math.min(1, (m - 720) / 720)) * 50) / 50;
     if (f !== dernierF) { dernierF = f; chiffres.forEach((el) => axes(el, f)); }
@@ -800,8 +803,7 @@ function basculeMoment() {
   const poser = (mo) => {
     html.dataset.moment = mo;
     if (html.hasAttribute('data-theme-auto')) html.dataset.theme = mo === 'soir' ? 'nuit' : 'jour';
-    html.style.setProperty('--entete-fond', mo === 'soir' ? '#120c09' : '#f6f1e7');
-    html.style.setProperty('--entete-texte', mo === 'soir' ? '#f6efe2' : '#1c1712');
+    teinterEntete(mo === 'soir' ? '#120c09' : '#f6f1e7', mo === 'soir' ? '#f6efe2' : '#1c1712');
     html.dataset.enteteTheme = mo === 'soir' ? 'nuit' : 'jour';
     poserHorloge(mo === 'soir' ? '20:30' : '12:30');
     for (const el of $$('.heure-geante')) axes(el, mo === 'soir' ? 0.7 : 0.04);
@@ -2090,8 +2092,7 @@ function lumiereService() {
     if (html.dataset.service === sv) return;
     html.classList.add('transition-moment'); setTimeout(() => html.classList.remove('transition-moment'), 900);
     html.dataset.service = sv;
-    html.style.setProperty('--entete-fond', sv === 'midi' ? '#f6f1e7' : '#120c09');
-    html.style.setProperty('--entete-texte', sv === 'midi' ? '#1c1712' : '#f6efe2');
+    teinterEntete(sv === 'midi' ? '#f6f1e7' : '#120c09', sv === 'midi' ? '#1c1712' : '#f6efe2');
     html.dataset.enteteTheme = sv === 'midi' ? 'jour' : 'nuit';
     poserHorloge(sv === 'midi' ? '12:30' : '21:00');
     for (const el of $$('.heure-geante')) axes(el, sv === 'midi' ? 0.04 : 0.66);

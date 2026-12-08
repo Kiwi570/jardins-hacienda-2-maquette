@@ -1,15 +1,15 @@
 # Rapport d’audit
 
-Projet : `jardins-hacienda-2-maquette` · 08/12/2026 15:47:14 · 28 min · 1 page(s) · audit complet ciblé sur /espace (étapes : fichiers, mesures, parcours)
+Projet : `jardins-hacienda-2-maquette` · 08/12/2026 17:01:50 · 36 min · 3 page(s) · audit complet ciblé sur /,/la-carte,/reserver (étapes : fichiers, mesures, parcours, fluidite)
 
 ## Résumé
 
-- Statut : **tout a tourné, aucun échec**
-- Passe : `20261208-141859-complet-cible-partiel` · version ?v=7
-- Échecs : **0**
-- À regarder : **0**
+- Statut : **2 échec(s)**
+- Passe : `20261208-152615-complet-cible-partiel` · version ?v=7
+- Échecs : **2**
+- À regarder : **2**
 - Non lancé : **0**
-- Contrôles passés : vercel.json (1), .vercelignore (1), robots.txt (1), numéro de version (1), langues (1), mesures (39), balayage (1), intro accélérable et passable (7), menu (1), clavier (1), liens et boutons (1), liens profonds (4), liens vers la page en cours (1), espace : prête à présenter (1366×768) (1), espace : réceptions (1366×768) (1), espace : prête à présenter (768×1024) (1), espace : réceptions (390×844) (1), espace : offres (1366×768) (1), espace : consolidation (1366×768) (1), espace : prête à présenter (390×844) (1), espace : un service parfaitement accompagné (1366×768) (1), espace : un service parfaitement accompagné (390×844) (1), espace : la journée en main (1366×768) (1), espace : commerce (1366×768) (1), espace : la journée en main (390×844) (1), espace : offres (390×844) (1), espace : consolidation (390×844) (1), toute la maison v7.10.0 (1366×768) (1), espace : démonstrations (1366×768) (1), espace : commerce (390×844) (1), toute la maison v7.10.0 (390×844) (1), stabilisation v7.8.1 (1), cohérence : mêmes règles pour le site et l’équipe (1), espace : plan de salle et fiche client (1), espace : la carte en main (1), espace : barre « Que voulez-vous faire ? » (2), espace : tout arrive ici (1), espace : démonstrations (390×844) (1), espace : service (1), espace : suggestions, bilan, écran d’accueil (1), espace : réserver puis confirmer (1), espace : réserver et réceptions (390×844) (1), espace : mesures (5), espace : balayage (1), parcours du projet (1)
+- Contrôles passés : vercel.json (1), .vercelignore (1), robots.txt (1), numéro de version (1), langues (1), mesures (117), balayage (3), intro accélérable et passable (7), menu (1), clavier (3), liens et boutons (3), liens profonds (14), liens vers la page en cours (3), changements de hauteur (3), espace : prête à présenter (1366×768) (1), espace : réceptions (1366×768) (1), espace : prête à présenter (768×1024) (1), espace : réceptions (390×844) (1), espace : offres (1366×768) (1), espace : consolidation (1366×768) (1), espace : prête à présenter (390×844) (1), espace : un service parfaitement accompagné (1366×768) (1), espace : un service parfaitement accompagné (390×844) (1), espace : la journée en main (1366×768) (1), espace : commerce (1366×768) (1), espace : la journée en main (390×844) (1), espace : offres (390×844) (1), espace : consolidation (390×844) (1), toute la maison v7.10.0 (1366×768) (1), espace : démonstrations (1366×768) (1), espace : commerce (390×844) (1), toute la maison v7.10.0 (390×844) (1), stabilisation v7.8.1 (1), cohérence : mêmes règles pour le site et l’équipe (1), espace : plan de salle et fiche client (1), espace : la carte en main (1), espace : tout arrive ici (1), espace : barre « Que voulez-vous faire ? » (2), espace : démonstrations (390×844) (1), espace : service (1), espace : réserver puis confirmer (1), espace : suggestions, bilan, écran d’accueil (1), espace : réserver et réceptions (390×844) (1), espace : mesures (5), espace : balayage (1), parcours du projet (1), fluidité (6), défilement selon l’appareil (5)
 
 ## Passes de cette version (?v=7)
 
@@ -226,15 +226,27 @@ Chaque passe garde son rapport dans `_audit/passes/` : une relance ciblée ne fa
 | 20261208-115950-complet-cible-partiel | complet | /espace | fichiers, mesures, parcours | 5 | 0 | 0 | échecs |
 | 20261208-123222-complet-cible-partiel | complet | /espace | fichiers, mesures, parcours | 0 | 0 | 0 | complet |
 | 20261208-132603-complet-cible-partiel | complet | /espace | fichiers, mesures, parcours | 0 | 0 | 0 | complet |
-| **20261208-141859-complet-cible-partiel** (celle-ci) | complet | /espace | fichiers, mesures, parcours | 0 | 0 | 0 | complet |
+| 20261208-141859-complet-cible-partiel | complet | /espace | fichiers, mesures, parcours | 0 | 0 | 0 | complet |
+| 20261208-145857-complet-cible-partiel | complet | / | fichiers, fluidite | 1 | 0 | 0 | échecs |
+| 20261208-150002-complet-cible-partiel | complet | / | fichiers, fluidite | 1 | 0 | 0 | échecs |
+| **20261208-152615-complet-cible-partiel** (celle-ci) | complet | /,/la-carte,/reserver | fichiers, mesures, parcours, fluidite | 2 | 2 | 0 | échecs |
 
 ## Échecs
 
-Aucun.
+### textes qui se chevauchent (1)
+
+- **textes qui se chevauchent** — `/` — h2#venir-titre > div.fx-ligne-mask:nth-of-type(2) > div.fx-ligne « à 19 km de Metz » — avec section#venir > div.conteneur.venir__grille > div.venir__texte:nth-of-type(1) > p:nth-of-type(2) « À Moineville, entre Metz, Thionville, Nancy et le  » _(1920×1080 normal)_
+
+### fluidité (1)
+
+- **fluidité** — `/` — 19 % d'images de plus de 50 ms, tâche la plus longue 111 ms _(1366×768 défilement à la molette, processeur ralenti 4 fois)_
 
 ## À regarder
 
-Rien.
+### rechargement au milieu de la page (2)
+
+- **rechargement au milieu de la page** — `/la-carte` — écran différent à la même position après rechargement (50.3 %), voir comparaisons/rechargement-la-carte-*.png _(1366×768)_
+- **rechargement au milieu de la page** — `/reserver` — écran différent à la même position après rechargement (10.4 %), voir comparaisons/rechargement-reserver-*.png _(1366×768)_
 
 ## Non lancé
 
@@ -250,8 +262,12 @@ Tout a été lancé.
 - Journal : « corrections d'après le visiteur et le regard neuf (assiette en vraie photo, agenda, Saint-Sylvestre, heures, typographie, ancres) » 45 min pour 30 prévues.
 - Journal : « audit complet, corrections et contre-audit ciblé » 64 min pour 30 prévues.
 - Accessibilité : axe-core 4.14.1 en plus des contrôles intégrés.
-- Changements de hauteur /espace : aucun effet ScrollTrigger, rien à recalculer.
 - Mode calme retiré de la maquette (config.sansModeCalme) : étape sans objet.
+- Fluidité /la-carte 1366×768 (molette) : 3 % d'images lentes sur 305, tâche la plus longue 84 ms
+- Fluidité /reserver 1366×768 (molette) : 2 % d'images lentes sur 216, tâche la plus longue 67 ms
+- Fluidité / 390×844 (doigt) : 0 % d'images lentes sur 1425, tâche la plus longue 55 ms
+- Fluidité /la-carte 390×844 (doigt) : 0 % d'images lentes sur 1374, tâche la plus longue 0 ms
+- Fluidité /reserver 390×844 (doigt) : 0 % d'images lentes sur 1374, tâche la plus longue 0 ms
 
 ## Fichiers
 
@@ -259,3 +275,12 @@ Tout a été lancé.
 - Films : `films/` (planches contact de l’ouverture, des transitions, des retours, des ancres et des épinglages ; ⚠ = image signalée)
 - Comparaisons : `comparaisons/`
 - Détail complet : `rapport.json`
+
+
+## Relancer seulement ce qui a échoué
+
+Après correction, si elle ne touche que ces pages (sinon, relancer l’audit standard en entier) :
+
+```
+node _audit/audit.mjs --complet --pages=/ --seulement=fichiers,mesures,fluidite
+```

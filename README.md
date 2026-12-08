@@ -86,6 +86,8 @@ Transition entre les pages (v7.5) : un papier crème qui monte en cloche depuis 
 
 ## L'espace restaurateur (démonstration, v7.24.0)
 
+> **v7.35.0 — L'accueil du site public, deux fois moins de temps d'arrêt au défilement.** Les deux couleurs de l'en-tête sont posées sur l'en-tête, plus sur la racine de la page : le navigateur ne recalcule plus toute la page à chaque section. Rien ne change à l'écran ; le contrôle « fluidité » de l'audit échoue encore sur l'accueil. Mesures : `_exploitation/livraison-v7.35.0.md`.
+>
 > **v7.34.0 — Le dossier d'une réception, l'essentiel en tête.** L'en-tête d'un dossier donne les invités, les espaces et le montant de la proposition de référence, sur tous les onglets, et prend la bande de la rubrique Demandes à partir de 761 px. Détail : `_exploitation/livraison-v7.34.0.md`.
 >
 > **v7.33.0 — La fiche client sur deux colonnes.** À l'ordinateur, la fiche d'un client s'élargit : à gauche ce que l'agenda sait (venues, demandes, réservations), à droite ce que la maison note (habitué, allergies, préférences). Partout, les allergies notées se lisent en tête de fiche. Détail : `_exploitation/livraison-v7.33.0.md`.
