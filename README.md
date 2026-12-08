@@ -86,6 +86,8 @@ Transition entre les pages (v7.5) : un papier crème qui monte en cloche depuis 
 
 ## L'espace restaurateur (démonstration, v7.24.0)
 
+> **v7.32.0 — Salle, le plan et ses réservations côte à côte.** Dans Agenda, l'écran Salle met le plan à gauche et les réservations à droite (à partir de 1340 px) ; chaque table porte le nom de qui s'y assoit ; une réservation survolée montre sa table ; la fiche d'une table s'ouvre à côté du plan. Détail : `_exploitation/livraison-v7.32.0.md`.
+>
 > **v7.31.0 — Service, la liste d'abord.** Dans Agenda, l'écran Service montre la liste des réservations avant le graphique : à l'ordinateur, le graphique, les tables et les rappels passent dans une colonne à droite ; les lignes se resserrent. Détail : `_exploitation/livraison-v7.31.0.md`.
 >
 > **v7.30.0 — Les restes de l'habillage.** « Préparation et retraits », « Cartes cadeaux émises » (Demandes) et « Bilan » (Agenda) prennent la bande de leur rubrique. Tout l'espace est dans le nouvel habillage ; l'état final et ce qui attend une décision sont dans `_exploitation/livraison-v7.30.0.md`.

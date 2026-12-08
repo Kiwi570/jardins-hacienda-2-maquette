@@ -18,7 +18,7 @@ const FOND = `<svg class="esp-salle__fond" viewBox="0 0 1000 640" aria-hidden="t
   <rect class="esp-salle__bar" x="36" y="568" width="224" height="36" rx="8"/>
   <path class="esp-salle__mur" d="M420 620H20V20H700V226M700 434V620H520"/>
   <path class="esp-salle__vitre" d="M262 20H684M700 232V428"/>
-  <g class="esp-salle__noms"><text x="44" y="150">AU COIN DU FEU</text><text x="470" y="204" text-anchor="middle">LES BAIES VITRÉES</text><text x="470" y="412" text-anchor="middle">LA GRANDE TABLE</text><text x="816" y="596" text-anchor="middle">TERRASSE</text><text x="148" y="592" text-anchor="middle">BAR</text><text x="470" y="610" text-anchor="middle">ENTRÉE</text></g>
+  <g class="esp-salle__noms"><text x="44" y="150">AU COIN DU FEU</text><text x="470" y="212" text-anchor="middle">LES BAIES VITRÉES</text><text x="470" y="272" text-anchor="middle">LA GRANDE TABLE</text><text x="816" y="596" text-anchor="middle">TERRASSE</text><text x="148" y="592" text-anchor="middle">BAR</text><text x="470" y="610" text-anchor="middle">ENTRÉE</text></g>
 </svg>`;
 
 export function creerSalle(X) {
@@ -36,7 +36,7 @@ export function creerSalle(X) {
     const dit = `Table ${t.id}, ${t.places} places, ${t.zoneNom}, ${etatDit}${t.horsSaison ? '' : t.resas.length ? ` : ${t.resas.map((r) => `${nom(r)} à ${heure(r.heure)}, ${pluriel(+r.couverts, 'couvert')}${r.installe ? ', installés' : r.parti ? ', partis' : ''}`).join(' ; ')}${avec}` : ' : aucune réservation'}${conflit ? '. Deux réservations en même temps' : ''}${prop ? '. Proposée' : ''}${avis && !avis.ok ? `. Ne convient pas : ${avis.raison}` : ''}`;
     const marque = t.horsSaison || ['prete', 'occupee'].includes(t.etat) ? '' : t.reception ? 'Réception' : ETATS_TABLE[t.etat];
     return `<button type="button" class="esp-table esp-table--${e(t.forme)} est-${genre} est-t-${t.etat}${possible ? ' est-possible' : ''}${prop ? ' est-proposee' : ''}${conflit ? ' est-conflit' : ''}${qui?.via ? ' est-rapprochee' : ''}${etat.tableVue === t.id ? ' est-vue' : ''}" data-table="${e(t.id)}" data-etat-de-table="${t.etat}" style="--x:${pct(t.x, 1000)};--y:${pct(t.y, 640)};--l:${pct(t.l, 1000)};--ht:${pct(t.h, 640)}"${t.horsSaison ? ' aria-disabled="true"' : ''}${ch ? '' : ` aria-expanded="${etat.tableVue === t.id}"`}><span class="visuellement-cache" data-table-dit>${e(dit)}. </span>
-      <b>${e(t.id)}</b><small>${t.places} pl.</small>
+      <b>${e(t.id)}</b><small>${t.places} pl.</small>${qui && !t.horsSaison ? `<span class="esp-table__prenom" aria-hidden="true">${e(nom(qui))}</span>` : ''}
       <span class="esp-table__qui">${t.horsSaison ? 'Fermée' : qui ? `${qui.installe ? 'Installés' : qui.statut === 'arrivee' && !qui.parti ? 'Arrivés' : heure(qui.heure)} · <span class="esp-table__nom">${e(nom(qui))} · </span>${+qui.couverts}${t.resas.length > 1 ? ` (+${t.resas.length - 1})` : ''}` : marque ? '' : 'Libre'}${conflit ? ' · à revoir' : ''}</span>${marque ? `<i class="esp-table__etat">${marque}</i>` : ''}${qui?.via ? `<i class="esp-table__lien" aria-hidden="true">+ ${e(qui.via.split('+').filter((x) => x !== t.id).join(', '))}</i>` : ''}${prop ? '<i class="esp-table__badge">Proposée</i>' : ''}</button>`;
   }
 
@@ -125,7 +125,7 @@ export function creerSalle(X) {
     const resume = [pluriel(sv.tables, 'réservation'), ...(!sv.tables ? [] : !p.aPlacer.length ? [sv.tables > 1 ? 'toutes placées' : 'placée'] : [p.placees.length ? `${p.placees.length} ${p.placees.length > 1 ? 'placées' : 'placée'}` : '', `${p.aPlacer.length} à placer`])].filter(Boolean).join(' · ');
     /* v7.17.0 : sur un écran étroit, quand tout le monde est placé, le plan vient d'abord ; la liste des réservations (pour en déplacer une) suit le plan. Rien n'est retiré. */
     const listeApres = !!tous.length && !p.aPlacer.length && typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches;
-    const listeResas = tous.length ? `<div class="esp-salle__resas" role="group" aria-label="Les réservations du service">${tous.map((r) => { const place = p.placees.includes(r); return `<button type="button" class="esp-etiquette${place ? ' est-placee' : ''}" data-choisir-resa="${e(r.id)}" aria-pressed="${etat.resaAPlacer === r.id}" draggable="true"><b>${heure(r.heure)}</b><span>${e(nom(r))} · ${+r.couverts} couv.</span><small>${place ? `table ${e(r.table)}` : 'à placer'}</small></button>`; }).join('')}</div>` : '';
+    const listeResas = tous.length ? `<div class="esp-salle__resas" role="group" aria-label="Les réservations du service">${tous.map((r) => { const place = p.placees.includes(r); return `<button type="button" class="esp-etiquette${place ? ' est-placee' : ''}" data-choisir-resa="${e(r.id)}" data-sur-table="${e(place ? r.table : '')}" aria-pressed="${etat.resaAPlacer === r.id}" draggable="true"><b>${heure(r.heure)}</b><span>${e(nom(r))} · ${+r.couverts} couv.</span><small>${place ? `table ${e(r.table)}` : 'à placer'}</small></button>`; }).join('')}</div>` : '';
     cible.innerHTML = `<div class="esp-service-tete"><div><h3 class="esp-service-tete__jour">${e(maj(fmt(etat.jour, { weekday: 'long', day: 'numeric', month: 'long' })))}${etat.jour === A.iso ? ' <span class="esp-pastille">Aujourd\'hui</span>' : ''}</h3>
           <p class="esp-service-tete__resume">${sv.ouvert || sv.resas.length ? e(resume) : 'Pas de service.'}</p></div>
         <p class="esp-service-tete__outils"><span class="esp-choix" role="group" aria-label="Le service à voir">${svs.map((s) => `<button type="button" class="esp-choix__b" data-service-vu="${s.id}" aria-pressed="${s.id === sv.service}">${s.libelle}</button>`).join('')}</span>
@@ -136,8 +136,8 @@ export function creerSalle(X) {
         ${X.noticeReception?.(etat.jour, sv.service) || ''}
         ${listeApres ? '' : listeResas}
         <p class="esp-salle__consigne" role="status">${!tous.length ? (sv.ouvert ? 'Pas encore de réservation pour ce service.' : 'Pas de service ce jour-là.') : ch ? `Touchez une table pour ${e(nom(ch))} (${pluriel(+ch.couverts, 'couvert')}, ${heure(ch.heure)}).${prop ? ` La table ${e(prop.id)} est proposée.` : ' Aucune table libre n\'a assez de places\u00a0: rapprochez deux tables (ci-dessous) ou choisissez-en une plus petite.'}` : listeApres ? 'Touchez une table pour voir qui s\'y assoit. Pour déplacer une réservation, touchez-la dans la liste sous le plan, puis une table.' : 'Touchez une réservation, puis une table. Ou une table, pour voir qui s\'y assoit.'}</p>
-        <div class="esp-salle${ch ? ' est-en-choix' : ''}" data-salle>${FOND}${zones.map((z) => `<div class="esp-salle__zone" data-zone="${e(z)}"><h4>${e(D.salle.zones?.[z] || z)}</h4><div class="esp-salle__tables">${p.tables.filter((t) => t.zone === z).map((t) => table(t, p, ch, prop?.id === t.id)).join('')}</div></div>`).join('')}</div>
-        <ul class="esp-salle__legende" aria-label="Légende"><li class="est-libre">Libre</li><li class="est-prise">Réservée</li><li class="est-arrivee">Arrivés ou installés</li><li class="est-a-remettre">À débarrasser ou à préparer</li><li class="est-fermee">Fermée ou indisponible</li></ul>
+        <div class="esp-salle__plan"><div class="esp-salle${ch ? ' est-en-choix' : ''}" data-salle>${FOND}${zones.map((z) => `<div class="esp-salle__zone" data-zone="${e(z)}"><h4>${e(D.salle.zones?.[z] || z)}</h4><div class="esp-salle__tables">${p.tables.filter((t) => t.zone === z).map((t) => table(t, p, ch, prop?.id === t.id)).join('')}</div></div>`).join('')}</div>
+        <ul class="esp-salle__legende" aria-label="Légende"><li class="est-libre">Libre</li><li class="est-prise">Réservée</li><li class="est-arrivee">Arrivés ou installés</li><li class="est-a-remettre">À débarrasser ou à préparer</li><li class="est-fermee">Fermée ou indisponible</li></ul></div>
         ${listeApres ? `<h4 class="esp-salle__apres" id="t-salle-resas">Déplacer une réservation</h4>${listeResas}` : ''}
         ${typo(aideChoix(p, ch) + ficheTable(p))}
         <p class="esp-aide">Les tables sont celles du plan de la page Réserver\u00a0: un client qui a choisi sa table sur le site arrive déjà placé. ${terrasseOuverte(etat.jour) ? 'La terrasse est ouverte.' : 'La terrasse rouvre en juin.'}</p>
@@ -199,6 +199,13 @@ export function creerSalle(X) {
   root.addEventListener('dragover', (ev) => { if (glissee && ev.target.closest?.('[data-table]')) { ev.preventDefault(); ev.dataTransfer.dropEffect = 'move'; } });
   root.addEventListener('drop', (ev) => { const tb = ev.target.closest?.('[data-table]'); if (!glissee || !tb) return; ev.preventDefault(); const id = glissee; glissee = null; asseoir(id, tb.dataset.table); etat.resaAPlacer = null; X.rendre(); });
   root.addEventListener('dragend', () => { glissee = null; if (!etat.resaAPlacer) $('[data-salle]', root)?.classList.remove('est-en-choix'); });
+
+  /* v7.32.0 : survoler une réservation (ou l'atteindre au clavier) montre sa table sur le plan, et inversement. Un repère visuel : rien n'est changé. */
+  const reperer = (cible, oui) => { const zone = $('[data-plan-salle]', root), et = cible?.closest?.('[data-choisir-resa]'), tb = cible?.closest?.('[data-table]'); if (!zone || (!et && !tb)) return;
+    const tables = et ? (et.dataset.surTable || '').split('+').filter(Boolean) : [];
+    for (const x of zone.querySelectorAll('[data-table]')) x.classList.toggle('est-reperee', oui && tables.includes(x.dataset.table));
+    for (const x of zone.querySelectorAll('[data-choisir-resa]')) x.classList.toggle('est-reperee', oui && !!tb && (x.dataset.surTable || '').split('+').includes(tb.dataset.table)); };
+  for (const [quoi, oui] of [['pointerover', true], ['pointerout', false], ['focusin', true], ['focusout', false]]) root.addEventListener(quoi, (ev) => reperer(ev.target, oui));
 
   function change(t) {
     const ch = t.closest('[data-repli-choix]'); if (ch && etat.repli) { (etat.repli.choix ||= {})[ch.dataset.repliChoix] = ch.value; X.demoVu?.('repli-ajuste'); X.rendre(); ($(`[data-repli-choix="${CSS.escape(ch.dataset.repliChoix)}"]`, root) || $('article[data-repli]', root))?.focus(); return true; }
