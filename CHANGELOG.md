@@ -104,6 +104,20 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**L'écran Service : la liste d'abord (v7.31.0)**
+
+Premier écran de « l'essentiel d'une démo » (choix de Paul du 8 décembre : refaire, avant de montrer la maquette à Régis, Service, Salle, la fiche client, le dossier d'une réception, puis la fluidité de l'accueil). Aucune règle, aucune donnée ne change.
+
+- **La liste d'abord :** pendant un service, on agit sur la liste (signaler une arrivée, noter un départ). Elle était sous le graphique des couverts ; elle le précède maintenant. En 1366 × 768, elle commence à 504 px au lieu de 856.
+- **Ordinateur (à partir de 1280 px) :** deux colonnes. La liste à gauche ; le graphique, les tables et les rappels à droite. La page passe de 2057 à 1502 px de haut.
+- **Tablette (721 à 1279 px) :** la liste, puis les rappels, le graphique, les tables : l'ordre du téléphone.
+- **Les lignes, à l'ordinateur :** le nom, l'état et la note sur une colonne large ; les trois boutons sur une ligne (« Autres actions » s'y écrit « Autres », le nom entier reste lu par les lecteurs d'écran) ; la frise en trait fin sous la ligne, alignée sur les heures.
+- **Les lignes, partout :** l'ombre de l'habillage ; le trait de couleur d'un retard, d'une arrivée ou d'une réservation à confirmer reste.
+- **Téléphone et impression :** inchangés.
+- **Site public :** rien de cette version. `les-fetes.html` est régénéré avec le compte à rebours du jour (23 jours avant la Saint-Sylvestre au lieu de 24) : le générateur l'écrit à la date où il tourne, le script de la page le recalcule à l'ouverture.
+- **Audit :** deux contrôles ajoutés, aucun contrôle existant modifié. **Tests :** `service-v7310.test.mjs` (8 tests) ; le test de la v7.30.0 borne son bloc de styles.
+- **Documents :** `livraison-v7.31.0.md`, `captures-v7.31.0/` ; le contrôle en ligne des v7.29.0 et v7.30.0 est ajouté à `livraison-v7.30.0.md`.
+
 **Les restes de l'habillage (v7.30.0)**
 
 Suite de la demande de Paul du 7 décembre (finir l'habillage sans l'attendre). Trois écrans gardaient leur en-tête d'avant ; aucun script ne change, c'est la feuille de style seule.
