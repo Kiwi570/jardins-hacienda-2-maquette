@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 
 const lire = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const CSS = lire('assets/css/site.css'), VUE = lire('assets/js/espace-vue-salle.js'), AUDIT = lire('_audit/parcours-espace.mjs');
-const BLOC = CSS.slice(CSS.indexOf('v7.32.0 · L\'écran Salle : le plan et ses réservations côte à côte'));
+const BLOC = CSS.slice(CSS.indexOf('v7.32.0 · L\'écran Salle : le plan et ses réservations côte à côte'), CSS.indexOf('v7.33.0 · '));
 const C = '.esp-salle-carte';
 const ech = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const blocDe = (debut) => { const i = BLOC.indexOf(debut); assert.ok(i >= 0, debut); return BLOC.slice(i, BLOC.indexOf('\n}\n', i)); };

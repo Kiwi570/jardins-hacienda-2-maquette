@@ -104,6 +104,17 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**La fiche client : ce que l'agenda sait à gauche, ce que la maison note à droite (v7.33.0)**
+
+Troisième écran de « l'essentiel d'une démo » (choix de Paul du 8 décembre). Aucune règle, aucune donnée ne change ; le site public ne reçoit rien.
+
+- **Le défaut :** on ouvre une fiche pour savoir qui vient ; les quatorze cases d'allergies passaient avant l'historique. En 1366 × 768, « Ses demandes » et « Dans l'agenda » commençaient à 760 et 906 px du haut d'une fiche qui en montre 564.
+- **Ordinateur (à partir de 1100 px) :** la fenêtre passe de 640 à 1120 px. À gauche, ce que l'agenda sait (téléphone, chiffres, prochaine venue, réceptions, commandes, demandes, réservations) ; à droite, sur une carte, ce que la maison note (habitué, allergies, préférences). Pour Camille R., la fiche passe de 1092 à 652 px et l'historique se lit sans défiler.
+- **Partout :** les allergies notées se lisent en tête de fiche, sur une ligne rouge clair (« Allergies : gluten, lait »), dans les mots des réservations ; elle suit ce qui est enregistré.
+- **Sous 1100 px :** la fenêtre et l'ordre d'avant, mêmes hauteurs ; seule la ligne des allergies s'ajoute quand il y en a.
+- **Audit :** deux contrôles ajoutés (ils n'écrivent rien), aucun contrôle existant modifié. **Tests :** `fiche-v7330.test.mjs` (7 tests) ; le test de la v7.32.0 borne son bloc de styles.
+- **Documents :** `livraison-v7.33.0.md`, `captures-v7.33.0/` ; le contrôle en ligne de la v7.32.0 est ajouté à `livraison-v7.32.0.md`.
+
 **L'écran Salle : le plan et ses réservations côte à côte (v7.32.0)**
 
 Deuxième écran de « l'essentiel d'une démo » (choix de Paul du 8 décembre). Aucune règle, aucune donnée ne change ; le site public ne reçoit rien.

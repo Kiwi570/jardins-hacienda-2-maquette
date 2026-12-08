@@ -24,6 +24,7 @@ export function creerClient(X) {
     if (f.nom === 'Sans nom' && dem[0]) { f.nom = dem[0].qui; f.telephone ||= dem[0].telephone; }
     return `<header class="esp-modale__tete esp-modale__tete--client">${((i) => `<span class="esp-initiales esp-initiales--grand esp-initiales--${i.teinte}" aria-hidden="true">${e(i.lettres)}</span>`)(initiales(f.nom))}<h2 id="client-titre">${e(f.nom)} <span class="esp-habitue" data-client-habitue${f.habitue ? '' : ' hidden'}>Habitué</span></h2><button type="button" class="esp-rond" data-fermer-client aria-label="Fermer">×</button></header>
       <div class="esp-fiche">
+        <p class="esp-fiche__allergies" data-client-allergies${f.allergies.length ? '' : ' hidden'}><b>Allergies\u00a0:</b> <span data-client-allergies-liste>${e(f.allergies.join(', ').toLowerCase())}</span></p>
         <p class="esp-fiche__contact">${f.telephone ? `<a href="tel:${e(f.telephone.replace(/\s/g, ''))}">${e(f.telephone)}</a>` : 'Pas de téléphone noté.'}${f.exemple ? ' <span class="esp-source">Client d\'exemple, nom inventé</span>' : ''}</p>
         <p class="esp-fiche__periode">Sur la période affichée, du ${e(fmt(f.periode.du, { day: 'numeric', month: 'long' }))} au ${e(fmt(f.periode.au, { day: 'numeric', month: 'long' }))}\u00a0:</p>
         <ul class="esp-fiche__chiffres"><li><b>${f.venues}</b> ${f.venues > 1 ? 'venues' : 'venue'}</li><li><b>${f.aVenir}</b> à venir</li><li><b>${f.absences}</b> ${f.absences > 1 ? 'absences' : 'absence'}</li></ul>
@@ -62,6 +63,8 @@ export function creerClient(X) {
     if (conflits.includes('note')) f.elements.note.value = apres.note; if (conflits.includes('habitue')) f.elements.habitue.checked = apres.habitue;
     for (const i of $$('input[name="allergie"]', f)) i.checked = apres.allergies.includes(i.value);
     ouverture = { habitue: apres.habitue, allergies: [...apres.allergies], note: apres.note }; $('[data-client-habitue]', fen).hidden = !apres.habitue;
+    /* v7.33.0 : les allergies notées se lisent en tête de fiche, sans parcourir les quatorze cases. */
+    $('[data-client-allergies]', fen).hidden = !apres.allergies.length; $('[data-client-allergies-liste]', fen).textContent = apres.allergies.join(', ').toLowerCase();
     dit.textContent = conflits.length ? `${conflits.includes('note') ? 'Les préférences' : 'La mention « Habitué »'} ${conflits.length > 1 ? 'et la mention « Habitué » ont' : conflits.includes('note') ? 'ont' : 'a'} été modifiée${conflits.includes('note') ? 's' : ''} ailleurs pendant que la fiche était ouverte : la version enregistrée est affichée, la vôtre n'a pas été prise.` : 'Enregistré.';
   }
 
