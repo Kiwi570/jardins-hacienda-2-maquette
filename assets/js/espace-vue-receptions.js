@@ -69,9 +69,15 @@ export function creerReceptions(X) {
   /* ---------- Le dossier ---------- */
   function entete(d) {
     const v = actionsClient(venues(), d.id), et = etapeDe(d, v, maintenant()), ret = etatRetenue(d, maintenant()), pa = prochaineAction(d, v, { maintenant: maintenant(), auj: A.iso, taches: taches(d.id) }), f = fichePreparation(ctx(), d, v, taches(d.id)), tt = taches(d.id), k = commerceDe(d, v);
+    /* v7.34.0 : l'essentiel du dossier en tête, dans les mots de sa carte dans la liste : les invités, les espaces, et le montant de la proposition qui fait référence (l'acceptée, sinon celle qui attend un accord). */
+    const pj = d.projet || {}, idsEsp = d.espaces?.retenus?.length ? d.espaces.retenus : d.espaces?.envisages || [], ref = k.acceptee?.proposition || k.attente || null;
+    const faits = [['Invités', pj.invitesConfirmes ? `${pluriel(pj.invitesConfirmes, 'invité')} ${pj.invitesConfirmes > 1 ? 'confirmés' : 'confirmé'}` : pj.invitesAnnonces ? `${pluriel(pj.invitesAnnonces, 'invité')} ${pj.invitesAnnonces > 1 ? 'annoncés' : 'annoncé'}` : 'Effectif à préciser'],
+      ['Espaces', idsEsp.length ? `${nomsEspaces(lieux(), idsEsp).join(', ')}${d.espaces?.retenus?.length ? '' : ' (envisagé)'}` : 'Espace à choisir'],
+      ...(ref ? [['Proposition', `${euros(ref.total ?? totalProposition(ref))} · version ${ref.v} ${k.acceptee ? 'acceptée' : 'présentée'}`]] : [])];
     return `<p class="esp-rec-retour"><button type="button" class="esp-lien" data-rec-retour><span aria-hidden="true">←</span> Tous les dossiers</button></p>
-      <header class="esp-rec-tete"><h3 class="esp-rec-tete__titre" id="rec-titre" tabindex="-1">${e(d.projet?.intitule || 'Réception')} ${source(d)}</h3>
-        <p class="esp-rec-tete__sous">${e(d.client?.nom || '')}${d.jour ? ` · ${e(maj(jour(d.jour)))}` : d.souhait?.date ? ` · ${e(maj(jour(d.souhait.date)))} (date souhaitée)` : ''}</p></header>
+      <header class="esp-rec-tete esp-rec-tete--dossier"><h3 class="esp-rec-tete__titre" id="rec-titre" tabindex="-1">${e(d.projet?.intitule || 'Réception')} ${source(d)}</h3>
+        <p class="esp-rec-tete__sous">${e(d.client?.nom || '')}${d.jour ? ` · ${e(maj(jour(d.jour)))}` : d.souhait?.date ? ` · ${e(maj(jour(d.souhait.date)))} (date souhaitée)` : ''}</p>
+        <dl class="esp-rec-faits" data-rec-faits>${faits.map(([quoi, dit]) => `<div><dt>${quoi}</dt><dd>${e(dit)}</dd></div>`).join('')}</dl></header>
       ${(() => {
         /* v7.17.0 : l'état du dossier tient en une bande d'une ligne (quatre repères) ; le détail de chaque repère s'ouvre à la demande. Mêmes informations qu'avant. */
         const espacesDit = ret.etat === 'option' ? `jusqu'au ${instantDit(ret.echeance)}` : ret.etat === 'aucune' ? 'rien n\'est bloqué' : ret.etat === 'ferme' ? nomsEspaces(lieux(), d.retenue.espaces).join(', ') : ret.etat === 'expiree' ? `depuis le ${instantDit(ret.echeance)}` : '';

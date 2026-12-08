@@ -86,6 +86,8 @@ Transition entre les pages (v7.5) : un papier crème qui monte en cloche depuis 
 
 ## L'espace restaurateur (démonstration, v7.24.0)
 
+> **v7.34.0 — Le dossier d'une réception, l'essentiel en tête.** L'en-tête d'un dossier donne les invités, les espaces et le montant de la proposition de référence, sur tous les onglets, et prend la bande de la rubrique Demandes à partir de 761 px. Détail : `_exploitation/livraison-v7.34.0.md`.
+>
 > **v7.33.0 — La fiche client sur deux colonnes.** À l'ordinateur, la fiche d'un client s'élargit : à gauche ce que l'agenda sait (venues, demandes, réservations), à droite ce que la maison note (habitué, allergies, préférences). Partout, les allergies notées se lisent en tête de fiche. Détail : `_exploitation/livraison-v7.33.0.md`.
 >
 > **v7.32.0 — Salle, le plan et ses réservations côte à côte.** Dans Agenda, l'écran Salle met le plan à gauche et les réservations à droite (à partir de 1340 px) ; chaque table porte le nom de qui s'y assoit ; une réservation survolée montre sa table ; la fiche d'une table s'ouvre à côté du plan. Détail : `_exploitation/livraison-v7.32.0.md`.

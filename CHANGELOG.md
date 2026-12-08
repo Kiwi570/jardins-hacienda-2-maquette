@@ -104,6 +104,18 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**Le dossier d'une réception : l'essentiel en tête (v7.34.0)**
+
+Quatrième écran de « l'essentiel d'une démo » (choix de Paul du 8 décembre). Aucune règle, aucune donnée ne change ; le site public ne reçoit rien.
+
+- **Le défaut :** l'en-tête d'un dossier disait le titre, le client, la date et quatre états, mais ni le nombre d'invités, ni les espaces, ni le montant : il fallait ouvrir trois onglets. La carte du dossier dans la liste les donnait ; le dossier ouvert, non.
+- **Les faits en tête, sur tous les onglets :** « Invités » et « Espaces », dans les mots mêmes de la carte, et « Proposition » (« 3 600 € · version 1 acceptée » : l'acceptée, sinon celle qui attend un accord). Ils suivent le dossier.
+- **L'en-tête en bande (à partir de 761 px) :** la bande de la rubrique Demandes. À l'ordinateur (1280 px et plus), les faits en petit tableau à droite du titre ; à la tablette, sur une ligne sous le titre.
+- **Téléphone :** l'en-tête d'avant, sans ces lignes (elles faisaient passer les onglets sous l'écran).
+- **Coût :** le contenu des onglets commence 31 px plus bas à l'ordinateur, 46 à 49 px à la tablette.
+- **Audit :** deux contrôles ajoutés (ils n'écrivent rien), aucun contrôle existant modifié. **Tests :** `dossier-v7340.test.mjs` (8 tests) ; le test de la v7.33.0 borne son bloc de styles.
+- **Documents :** `livraison-v7.34.0.md`, `captures-v7.34.0/` ; le contrôle en ligne de la v7.33.0 est ajouté à `livraison-v7.33.0.md`.
+
 **La fiche client : ce que l'agenda sait à gauche, ce que la maison note à droite (v7.33.0)**
 
 Troisième écran de « l'essentiel d'une démo » (choix de Paul du 8 décembre). Aucune règle, aucune donnée ne change ; le site public ne reçoit rien.

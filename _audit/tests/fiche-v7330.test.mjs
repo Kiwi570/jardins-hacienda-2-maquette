@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 
 const lire = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const CSS = lire('assets/css/site.css'), VUE = lire('assets/js/espace-vue-client.js'), AUDIT = lire('_audit/parcours-espace.mjs');
-const BLOC = CSS.slice(CSS.indexOf('v7.33.0 · La fiche client : ce que l\'agenda sait à gauche, ce que la maison note à droite'));
+const BLOC = CSS.slice(CSS.indexOf('v7.33.0 · La fiche client : ce que l\'agenda sait à gauche, ce que la maison note à droite'), CSS.indexOf('v7.34.0 · '));
 const large = () => { const i = BLOC.indexOf('@media screen and (min-width: 1100px) {'); assert.ok(i >= 0); return BLOC.slice(i, BLOC.indexOf('\n}\n', i)); };
 
 test('à l\'ordinateur : la fenêtre s\'élargit, l\'historique à gauche, les notes de la maison à droite', () => {
