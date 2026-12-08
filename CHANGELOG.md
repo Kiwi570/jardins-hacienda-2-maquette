@@ -104,6 +104,18 @@ Comparaison de l'archive v6 (commit 0cc7532) et de la v7, fichier par fichier : 
 - Accueil, le déjeuner : une carte « Carte de la semaine » avant « Nos entrées ». Elle reste à l'écran pendant cinq paliers de défilement : une nappe de lin rayée se déroule sur l'assiette fumante, puis chaque rubrique (Entrées, Plats, À partager, Desserts) glisse et se pose dans sa place en pointillés pendant que son assiette tombe sur la nappe ; la rubrique en cours donne sa fourchette de prix et son nombre de plats (calculés depuis la carte). En sortie, la table se lève et l'assiette fumante revient ; un clic sur une rubrique mène à son palier. Animations réduites, téléphone ou sans JavaScript : les quatre rubriques d'un coup.
 - Le déjeuner, suite : le titre de la section et la « Carte de la semaine » restent fixés ensemble, centrés dans l'écran (resserrés sur écran bas), l'image de droite à la même hauteur ; la nappe devient une table cosy (plateau de bois, nappe de lin écru posée de biais avec plis et ourlet cousu, bougie dont la flamme vacille) ; les assiettes posées sur la nappe sont les quatre vignettes du dessous, qui restent visibles puis s'envolent une à une de leur place, montent en arc en grandissant et se posent ; elles redescendent à leur place quand la table se lève.
 
+**L'écran Salle : le plan et ses réservations côte à côte (v7.32.0)**
+
+Deuxième écran de « l'essentiel d'une démo » (choix de Paul du 8 décembre). Aucune règle, aucune donnée ne change ; le site public ne reçoit rien.
+
+- **Le défaut :** placer quelqu'un, c'est regarder le plan et la liste en même temps ; l'écran les empilait. En 1366 × 768, le plan commençait à 675 px, et la fiche d'une table s'ouvrait sous le plan, à 1356 px.
+- **Ordinateur (à partir de 1340 px) :** le plan à gauche ; à droite, une colonne avec la consigne, la fiche de la table touchée, les réservations du service et l'aide au choix. Le plan commence à 445 px ; la fiche s'ouvre à côté de lui. La page passe de 1581 à 1154 px de haut. Quand la colonne est plus longue que le plan, le plan reste à l'écran.
+- **Sur le plan :** chaque table réservée porte le nom de qui s'y assoit (« Rose S. », puis « 20 h 30 · 4 »), dès que le plan fait 660 px de large. Une réservation survolée, ou atteinte au clavier, montre sa table ; une table survolée montre sa réservation.
+- **Rien ne se recouvre :** « Proposée » s'écrit sous la table libre proposée ; l'étiquette de deux tables rapprochées (« + 9 ») se range à droite de la table ; « La grande table » s'écrit au-dessus de sa table, « Les baies vitrées » un peu plus bas.
+- **Téléphone et tablette :** même disposition, mêmes hauteurs de page qu'avant, état par état. Le repère au survol et les étiquettes déplacées valent aussi pour le plan de la tablette.
+- **Audit :** quatre contrôles ajoutés, aucun contrôle existant modifié. **Tests :** `salle-v7320.test.mjs` (10 tests) ; le test de la v7.31.0 borne son bloc de styles.
+- **Documents :** `livraison-v7.32.0.md`, `captures-v7.32.0/` ; le contrôle en ligne de la v7.31.0 est ajouté à `livraison-v7.31.0.md`.
+
 **L'écran Service : la liste d'abord (v7.31.0)**
 
 Premier écran de « l'essentiel d'une démo » (choix de Paul du 8 décembre : refaire, avant de montrer la maquette à Régis, Service, Salle, la fiche client, le dossier d'une réception, puis la fluidité de l'accueil). Aucune règle, aucune donnée ne change.

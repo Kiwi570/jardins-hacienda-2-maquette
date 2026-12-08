@@ -7017,3 +7017,59 @@ html[data-page="espace"] body { font-size: var(--e-t-corps); }
   /* « Autres actions » s'écrit « Autres » : le mot entier reste lu par les lecteurs d'écran. */
   .esp-panneau[data-service] .esp-frise__plus-suite { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+
+/* ==========================================================================
+   v7.32.0 · L'écran Salle : le plan et ses réservations côte à côte
+   Placer quelqu'un, c'est regarder le plan et la liste en même temps. À l'ordinateur, le plan passe à gauche et la
+   colonne de droite porte la consigne, la fiche de la table touchée, les réservations du service et l'aide au choix :
+   plus rien ne s'ouvre sous le plan. Sur le plan, chaque table porte le nom de qui s'y assoit ; une réservation
+   survolée montre sa table, une table survolée montre sa réservation. Mêmes règles, mêmes boutons.
+   ========================================================================== */
+.esp-table__prenom { display: none; }
+.esp-table.est-reperee { box-shadow: 0 0 0 3px var(--or); }
+.esp-etiquette.est-reperee { border-color: var(--or-fonce); box-shadow: inset 0 0 0 1px var(--or-fonce); }
+/* Sur le plan, l'étiquette d'un assemblage (« + 9 ») se range à droite de la table : au-dessus, elle touchait le numéro d'une petite table ou le nom de la table du dessus. */
+@container (min-width: 620px) {
+  /* Le bloc du plan devient la mesure de ce qu'il contient (les noms ci-dessous) ; sa marge basse reprend celle de la légende, pour que rien ne bouge autour. */
+  .esp-salle__plan { container-type: inline-size; margin-bottom: 12px; }
+  .esp-salle__plan > .esp-salle__legende { margin-bottom: 0; }
+  .esp-table__lien { top: 50%; left: calc(100% + 3px); translate: 0 -50%; }
+}
+/* Le nom sous la table, dès que le plan est assez large pour que deux tables voisines ne se touchent pas. */
+@container (min-width: 660px) {
+  /* Le nom est écrit en entier, sur une ligne : rien n'est coupé. */
+  .esp-table__prenom { display: block; position: absolute; left: 50%; top: calc(100% + 2px); translate: -50% 0; white-space: nowrap; font-size: var(--e-t-petit); font-weight: 700; line-height: 14px; color: var(--couleur-texte); }
+  /* Sous une table occupée (verte), le nom prend le fond clair de la ligne « Installés » : il se lit sur le plan, pas sur la table. */
+  .esp-table.est-t-occupee > .esp-table__prenom { padding: 0 7px; border-radius: var(--e-r-plein); background: var(--esp-vert-clair); }
+  .esp-table:has(> .esp-table__prenom) > .esp-table__qui { top: calc(100% + 17px); line-height: 15px; }
+  .esp-table:has(> .esp-table__etat) > .esp-table__prenom { top: calc(100% + 11px); }
+  .esp-table:has(> .esp-table__etat):has(> .esp-table__prenom) > .esp-table__qui { top: calc(100% + 26px); }
+  /* « Proposée » passe sous la table libre, à la place de « Libre » : elle ne recouvre plus la table du dessus. */
+  .esp-table.est-proposee:not(:has(> .esp-table__prenom)) > .esp-table__badge { top: calc(100% + 4px); }
+  .esp-table.est-proposee:not(:has(> .esp-table__prenom)):has(> .esp-table__etat) > .esp-table__badge { top: calc(100% + 11px); }
+  .esp-table.est-proposee:not(:has(> .esp-table__prenom)) > .esp-table__qui { display: none; }
+}
+@media screen and (min-width: 1340px) {
+  .esp-salle-carte { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 21vw, 400px); grid-template-rows: repeat(9, auto) 1fr; column-gap: 16px; align-items: start; padding: 16px; }
+  .esp-salle-carte > * { grid-column: 2; min-width: 0; }
+  /* Le titre de la carte reste pour les lecteurs d'écran : l'onglet s'appelle déjà « Salle ». */
+  .esp-salle-carte > h3 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .esp-salle-carte > .esp-salle__plan { grid-column: 1; grid-row: 1 / 11; justify-self: center; width: 100%; max-width: max(700px, calc((100vh - 470px) * 1.5625)); }
+  .esp-salle-carte > .esp-salle__plan { margin-bottom: 0; }
+  .esp-salle-carte > .esp-salle__plan .esp-salle__legende { justify-content: center; gap: 6px 12px; }
+  .esp-salle-carte > .esp-aide { grid-column: 1 / -1; grid-row: 11; margin: 14px 0 0; }
+  .esp-salle-carte > .esp-plus { grid-column: 1 / -1; grid-row: 12; }
+  /* La colonne de droite, dans l'ordre : ce qu'une réception retient, la consigne, la fiche de la table, les réservations, l'aide au choix. */
+  .esp-salle-carte > .esp-rec-notice { order: -3; }
+  .esp-salle-carte > .esp-salle__consigne { order: -2; margin: 4px 0 12px; }
+  .esp-salle-carte > .esp-salle__fiche { order: -1; margin: 0 0 12px; }
+  .esp-salle-carte > .esp-salle__choix { margin-top: 0; }
+  .esp-salle-carte > .esp-salle__resas { display: grid; gap: 6px; margin-bottom: 12px; }
+  .esp-salle-carte > .esp-salle__resas .esp-etiquette { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; width: 100%; padding: 6px 12px; }
+  .esp-salle-carte > .esp-salle__resas .esp-etiquette b { grid-row: 1 / 3; min-width: 62px; }
+  .esp-salle-carte > .esp-salle__resas .esp-etiquette :is(span, small) { grid-column: 2; }
+}
+/* Quand la colonne de droite est plus longue que le plan, le plan reste à l'écran pendant qu'on la parcourt. */
+@media screen and (min-width: 1340px) and (min-height: 700px) {
+  .esp-salle-carte > .esp-salle__plan { position: sticky; top: calc(var(--esp-barre-h, 68px) + 12px); }
+}
