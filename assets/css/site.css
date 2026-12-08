@@ -7073,3 +7073,20 @@ html[data-page="espace"] body { font-size: var(--e-t-corps); }
 @media screen and (min-width: 1340px) and (min-height: 700px) {
   .esp-salle-carte > .esp-salle__plan { position: sticky; top: calc(var(--esp-barre-h, 68px) + 12px); }
 }
+
+/* ==========================================================================
+   v7.33.0 · La fiche client : ce que l'agenda sait à gauche, ce que la maison note à droite
+   On ouvre une fiche pour savoir qui vient : ses venues, sa prochaine réservation, ses demandes. Les quatorze cases
+   d'allergies passaient avant et repoussaient l'historique sous l'écran. À l'ordinateur, la fenêtre s'élargit : à
+   gauche ce que l'agenda sait, à droite ce que la maison note (habitué, allergies, préférences). Partout, les
+   allergies notées se lisent d'abord, en tête de fiche. Mêmes cases, mêmes règles d'enregistrement.
+   ========================================================================== */
+.esp-fiche__allergies { padding: 10px 14px; border-radius: var(--e-r-carte); background: #f6dcd9; color: #8a1f1a; font-size: var(--e-t-corps); font-weight: 700; }
+.esp-fiche__allergies[hidden] { display: none; }
+@media screen and (min-width: 1100px) {
+  .esp-modale--fiche .esp-modale__boite { width: min(100%, 1120px); }
+  /* Trente rangées souples puis une rangée qui prend le reste : la colonne de droite, plus haute, n'écarte pas les blocs de gauche. */
+  .esp-fiche { grid-template-columns: minmax(0, 1fr) clamp(380px, 40%, 440px); grid-template-rows: repeat(30, auto) 1fr; gap: 0 28px; }
+  .esp-fiche > * { grid-column: 1; margin-bottom: 14px; }
+  .esp-fiche > .esp-fiche__form { grid-column: 2; grid-row: 1 / -1; align-self: start; margin-bottom: 0; padding: 16px 18px; border-radius: var(--e-r-carte); background: var(--e-surface); box-shadow: var(--e-ombre-carte); }
+}
