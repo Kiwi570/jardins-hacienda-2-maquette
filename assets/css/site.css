@@ -7090,3 +7090,35 @@ html[data-page="espace"] body { font-size: var(--e-t-corps); }
   .esp-fiche > * { grid-column: 1; margin-bottom: 14px; }
   .esp-fiche > .esp-fiche__form { grid-column: 2; grid-row: 1 / -1; align-self: start; margin-bottom: 0; padding: 16px 18px; border-radius: var(--e-r-carte); background: var(--e-surface); box-shadow: var(--e-ombre-carte); }
 }
+
+/* ==========================================================================
+   v7.34.0 · Le dossier d'une réception : l'essentiel en tête
+   On ouvre un dossier pour savoir où il en est : qui, quand, combien d'invités, quels espaces, quel montant. Ces
+   faits étaient dans les onglets ; ils se lisent maintenant en tête, à côté du titre, sur tous les onglets, dans les
+   mots de la carte du dossier dans la liste. À partir de 761 px, l'en-tête prend la bande de la rubrique Demandes.
+   Mêmes onglets, mêmes formulaires, mêmes règles.
+   ========================================================================== */
+/* Au téléphone, l'en-tête reste celui d'avant : ces trois lignes y feraient passer les onglets sous l'écran. */
+.esp-rec-faits { display: none; }
+@media screen and (min-width: 761px) {
+  .esp-vue[data-vue="demandes"] .esp-rec-tete--dossier { padding: 14px clamp(18px, 2.6vw, 36px); border-radius: var(--e-r-grand); color: var(--e-surface); background: linear-gradient(90deg, rgba(28, 23, 18, .95) 0%, rgba(28, 23, 18, .9) 55%, rgba(28, 23, 18, .8) 100%), var(--couleur-texte) url(/assets/images/vraie/lanternes-1280.webp) center 42% / cover; }
+  .esp-vue[data-vue="demandes"] .esp-rec-tete--dossier .esp-rec-tete__titre { color: inherit; font-size: clamp(27px, 2.2vw, 32px); line-height: 1.12; }
+  .esp-vue[data-vue="demandes"] .esp-rec-tete--dossier .esp-rec-tete__titre:focus-visible { outline-color: #f3c97a; }
+  .esp-vue[data-vue="demandes"] .esp-rec-tete--dossier .esp-rec-tete__sous { color: rgba(255, 253, 248, .86); }
+  /* À la tablette, les faits tiennent sur une ligne de texte sous le titre ; leurs intitulés restent pour les lecteurs d'écran. Le point médian ferme chaque fait : il n'ouvre jamais une ligne. */
+  .esp-rec-faits { display: flex; flex-wrap: wrap; margin: 6px 0 0; }
+  .esp-rec-faits > div { display: flex; }
+  .esp-rec-faits > div:not(:last-child)::after { content: "\00a0·"; margin-right: 8px; }
+  .esp-rec-faits dt { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .esp-rec-faits dd { margin: 0; font-size: var(--e-t-corps); font-weight: 700; }
+  .esp-vue[data-vue="demandes"] .esp-rec-tete--dossier + .esp-rec-bande { margin-top: 10px; }
+}
+/* À l'ordinateur, les faits deviennent un petit tableau à droite du titre (le mot à gauche, le fait à droite) : l'en-tête ne grandit presque pas. */
+@media screen and (min-width: 1280px) {
+  .esp-vue[data-vue="demandes"] .esp-rec-tete--dossier { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); align-items: center; column-gap: 28px; }
+  .esp-vue[data-vue="demandes"] .esp-rec-tete--dossier :is(.esp-rec-tete__titre, .esp-rec-tete__sous) { grid-column: 1; }
+  .esp-vue[data-vue="demandes"] .esp-rec-tete--dossier .esp-rec-faits { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; align-items: baseline; grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  .esp-rec-faits > div { display: contents; }
+  .esp-rec-faits > div:not(:last-child)::after { content: none; }
+  .esp-rec-faits dt { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; white-space: normal; font-size: var(--e-t-petit); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 253, 248, .74); }
+}
