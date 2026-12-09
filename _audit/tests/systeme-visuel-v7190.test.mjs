@@ -18,7 +18,11 @@ test('les valeurs du système sont écrites une fois : six tailles, trois arrond
   assert.deepEqual(['petit', 'note', 'corps', 'fort', 'h4', 'h3'].map((t) => valeur(`--e-t-${t}`)), ['13px', '14px', '16px', '18px', '20px', '24px']);
   assert.deepEqual(['champ', 'carte', 'plein'].map((r) => valeur(`--e-r-${r}`)), ['8px', '16px', '999px']);
   assert.equal(valeur('--e-surface'), '#fffdf8'); assert.equal(valeur('--e-action'), 'var(--rouge, #b8322c)');
-  for (const nom of ['--e-t-petit', '--e-t-corps', '--e-r-carte', '--e-surface', '--e-action']) assert.equal(CSS.split(`${nom}:`).length - 1, 1, `${nom} n'est défini qu'une fois`);
+  /* v7.36.0 : ces valeurs restent écrites une fois dans `:root` (elles sont celles du site) ; le bloc « Clair et net » peut
+     en redonner une, une seule fois, pour la page de l'espace. Les tailles de texte et la couleur d'action n'y sont pas redéfinies. */
+  const clair = CSS.indexOf('v7.36.0 · '); assert.ok(clair > 0);
+  for (const nom of ['--e-t-petit', '--e-t-corps', '--e-r-carte', '--e-surface', '--e-action']) { assert.equal(CSS.slice(0, clair).split(`${nom}:`).length - 1, 1, `${nom} n'est défini qu'une fois avant la v7.36.0`); assert.ok(CSS.slice(clair).split(`${nom}:`).length - 1 <= 1, `${nom} est redéfini au plus une fois pour l'espace`); }
+  for (const nom of ['--e-t-petit', '--e-t-corps', '--e-action']) assert.equal(CSS.slice(clair).split(`${nom}:`).length - 1, 0, `${nom} n'est pas redéfini par la v7.36.0`);
   assert.match(CSS, /html\[data-page="espace"\] body \{ font-size: var\(--e-t-corps\); \}/);
 });
 
@@ -37,6 +41,8 @@ test('une règle de l\'espace ne réécrit pas un arrondi ni un fond blanc en du
   assert.deepEqual(blancs, []);
 });
 
+/* v7.36.0 : ces règles restent écrites telles quelles ; dans l'espace, le bloc « Clair et net » passe par-dessus et donne au
+   bouton principal l'encre ou la couleur de la rubrique (`clair-v7360.test.mjs`). Le vert reste un état acquis, jamais une action. */
 test('une couleur pour agir : le rouge de la maison ; le vert dit un état acquis, pas une action', () => {
   assert.match(CSS, /\.esp-bouton--ok, html\[data-page="espace"\] \.bouton:not\(\.bouton--contour\) \{ background: var\(--e-action\); border-color: var\(--e-action\); color: #fff; \}/);
   /* Le dernier mot sur le fond du bouton principal est celui du système : plus aucune règle ne le remet en vert après lui. */

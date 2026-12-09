@@ -1,6 +1,8 @@
 /* v7.26.0 · La rubrique Agenda dans le nouvel habillage (deuxième des cinq rubriques, « ok go » de Paul le 7 décembre 2026).
    Ces contrôles lisent les fichiers ; la mise en page est vérifiée à l'écran (`livraison-v7.26.0.md`) et par l'audit
    (parcours « prête à présenter » : la bande d'Agenda, l'en-tête de Service). */
+/* v7.36.0 (« Clair et net ») : les bandes ne sont plus sombres ; l'audit contrôle désormais un titre à l'encre sur carte blanche.
+   Les lignes de ce fichier qui citent ces contrôles de couleur suivent l'audit ; rien d'autre n'y change. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -58,8 +60,8 @@ test('consignes développées : les bandes de l\'agenda se resserrent, à l\'ord
 });
 
 test('l\'audit contrôle la bande d\'Agenda et l\'en-tête de Service, et rend l\'onglet de départ', () => {
-  assert.match(AUDIT, /faux\('Agenda : la bande, la semaine en tuiles et le bouton d\\'ajout', ag\.bande && ag\.jours === 7 && ag\.petits === 0 && ag\.choisis === 1 && ag\.clairChoisi && ag\.sombreAutres && ag\.titre && ag\.ajout > 0 && ag\.ajout <= ag\.nav/);
-  assert.match(AUDIT, /faux\('Agenda, Service : l\\'en-tête en bande à partir de 761 px, tel quel au téléphone', sv\.tete && \(taille\.w >= 761 \? sv\.texte > 200 && sv\.rayon >= 20 && sv\.choix > 0 && sv\.choix <= sv\.ecran : sv\.texte < 80 && sv\.rayon === 0\)/);
+  assert.match(AUDIT, /faux\('Agenda : la bande, la semaine en tuiles et le bouton d\\'ajout', ag\.bande && ag\.jours === 7 && ag\.petits === 0 && ag\.choisis === 1 && ag\.pleinChoisi && ag\.encreAutres && ag\.titre && ag\.ajout > 0 && ag\.ajout <= ag\.nav/);
+  assert.match(AUDIT, /faux\('Agenda, Service : l\\'en-tête en bande à partir de 761 px, tel quel au téléphone', sv\.tete && \(taille\.w >= 761 \? sv\.texte < 80 && sv\.rayon >= 20 && sv\.choix > 0 && sv\.choix <= sv\.ecran : sv\.texte < 80 && sv\.rayon === 0\)/);
   assert.match(AUDIT, /await og\(depart\); await aller\(page, 'demandes'\); \}/);
 });
 

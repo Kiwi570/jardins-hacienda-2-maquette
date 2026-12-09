@@ -1,6 +1,8 @@
 /* v7.27.0 · La rubrique Offres dans le nouvel habillage (troisième des cinq rubriques, « ok go » de Paul le 7 décembre 2026).
    Ces contrôles lisent les fichiers ; la mise en page est vérifiée à l'écran (`livraison-v7.27.0.md`) et par l'audit
    (parcours « prête à présenter » : la bande de La carte, du catalogue, des soirées et de l'ardoise). */
+/* v7.36.0 (« Clair et net ») : les bandes ne sont plus sombres ; l'audit contrôle désormais un titre à l'encre sur carte blanche.
+   La ligne de ce fichier qui cite ce contrôle de couleur suit l'audit ; rien d'autre n'y change. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -86,7 +88,7 @@ test('téléphone et consignes développées : l\'explication se lit une seule f
 
 test('l\'audit contrôle la bande des quatre écrans et rend l\'onglet de départ', () => {
   for (const t of ['Offres, La carte : la bande, le compte des plats, les rubriques en tuiles', 'Offres, Tout le catalogue : la bande, sept tuiles, deux boutons', 'Offres, Les soirées : la bande titre la liste à venir', 'Offres, L\\\'ardoise : la bande porte le titre de la carte']) assert.ok(AUDIT.includes(`faux('${t}', commun(o) && `), t);
-  assert.match(AUDIT, /commun = \(o\) => o\.bande && o\.premier && o\.clair && o\.aides === 1 && o\.petites === 0 && o\.petits === 0;/);
+  assert.match(AUDIT, /commun = \(o\) => o\.bande && o\.premier && o\.encre && o\.aides === 1 && o\.petites === 0 && o\.petits === 0;/);
   assert.match(AUDIT, /o\.tuiles === 7 && o\.actives === 1 && o\.comptes\[0\] === somme\(o\.comptes\.slice\(1\)\) && o\.boutons === 2/);
   assert.match(AUDIT, /await og\('ardoise'\); o = await of\(\);[\s\S]{0,400}await og\(depart\); await aller\(page, 'demandes'\); \}/);
 });

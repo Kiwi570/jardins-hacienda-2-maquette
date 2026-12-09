@@ -1,6 +1,8 @@
 /* v7.29.0 · La rubrique Site dans le nouvel habillage (cinquième des cinq rubriques ; demande de Paul du 7 décembre 2026,
    21 h 11 : finir l'habillage sans l'attendre). Ces contrôles lisent les fichiers ; la mise en page est vérifiée à
    l'écran (`livraison-v7.29.0.md`) et par l'audit (parcours « prête à présenter » : la bande, l'onglet Publication). */
+/* v7.36.0 (« Clair et net ») : les bandes ne sont plus sombres ; l'audit contrôle désormais un titre à l'encre sur carte blanche.
+   Les lignes de ce fichier qui citent ces contrôles de couleur suivent l'audit ; rien d'autre n'y change. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -62,7 +64,7 @@ test('les cartes des cinq onglets prennent l\'ombre de l\'habillage ; consignes 
 });
 
 test('l\'audit contrôle la bande et l\'onglet Publication, puis rend l\'onglet de départ', () => {
-  assert.ok(AUDIT.includes('faux(\'Site : la bande ouvre la rubrique, au-dessus des onglets\', s.bande && s.premier && s.avantOnglets && s.clair && s.marque && s.acces && s.petits === 0 && s.etat === (s.n ? `${s.n} à publier` : \'Tout est publié\')'));
+  assert.ok(AUDIT.includes('faux(\'Site : la bande ouvre la rubrique, au-dessus des onglets\', s.bande && s.premier && s.avantOnglets && s.encre && s.marque && s.acces && s.petits === 0 && s.etat === (s.n ? `${s.n} à publier` : \'Tout est publié\')'));
   assert.ok(AUDIT.includes('faux(\'Site : la bande compte ce qui attend dans Publication\', s.onglet === \'publication\' && s.n === s.attentes'));
   assert.match(AUDIT, /\[role="tab"\]\[data-onglet="\$\{depart\}"\]`\)\.click\(\); await attendre\(300\); await aller\(page, 'demandes'\); \}/);
 });
