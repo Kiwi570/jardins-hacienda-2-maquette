@@ -1,6 +1,8 @@
 /* v7.30.0 · Les restes de l'habillage (demande de Paul du 7 décembre 2026, 21 h 11 : finir l'habillage sans l'attendre).
    Trois écrans gardaient leur en-tête d'avant. Ces contrôles lisent les fichiers ; la mise en page est vérifiée à
    l'écran (`livraison-v7.30.0.md`) et par l'audit (parcours « prête à présenter »). */
+/* v7.36.0 (« Clair et net ») : les bandes ne sont plus sombres ; l'audit contrôle désormais un titre à l'encre sur carte blanche.
+   Les lignes de ce fichier qui citent ces contrôles de couleur suivent l'audit ; rien d'autre n'y change. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -44,7 +46,7 @@ test('les cartes de ces écrans prennent l\'ombre de l\'habillage', () => {
 
 test('l\'audit contrôle les trois en-têtes, à l\'ordinateur comme au téléphone, et rend l\'écran de départ', () => {
   for (const t of ['Demandes, Préparation et retraits : l\\\'en-tête en bande à partir de 761 px', 'Demandes, Cartes cadeaux émises : l\\\'en-tête en bande à partir de 761 px', 'Agenda, Bilan : la semaine en bande à partir de 761 px']) assert.ok(AUDIT.includes(`faux('${t}', bande(x) && `), t);
-  assert.match(AUDIT, /const bande = \(x\) => x\.tete && x\.titre && x\.petits === 0 && \(taille\.w >= 761 \? x\.texte > 200 && x\.rayon >= 20 : x\.texte < 80 && x\.rayon === 0\);/);
+  assert.match(AUDIT, /const bande = \(x\) => x\.tete && x\.titre && x\.petits === 0 && \(taille\.w >= 761 \? x\.texte < 80 && x\.rayon >= 20 : x\.texte < 80 && x\.rayon === 0\);/);
   assert.match(AUDIT, /await page\.locator\('\[data-com-acces\] \[data-com-retour="liste"\]'\)\.click\(\);/);
 });
 

@@ -19,7 +19,7 @@ défilent, l'assiette qui fume collée à côté), le lieu (cinq cartes qui file
 piscine, « Le Restaurant » (la vraie salle le soir qui s'ouvre en plein écran, le titre qui glisse à gauche avec les repères et les services de la semaine, la photo du coin du feu animée d'où partent les braises, puis la réservation ; v7.5.27), « En ce moment »
 (vraies affiches de Noël et de la Saint-Sylvestre, soirées à thème), « Offrir & emporter » (incontournables des fêtes,
 carte cadeau) et « Venir » (plan des distances). La terrasse du soir est sur la page Réceptions.
-Polices (v7.5, référence du client) : Fraunces pour les titres, Manrope pour le texte.
+Polices (v7.5, référence du client) : Fraunces pour les titres, Manrope pour le texte. Dans l'espace du restaurateur, depuis la v7.36.0, les titres sont aussi en Manrope.
 L'intro montre le monogramme de la maison, puis l'écran s'ouvre en cercle.
 
 ## Les pages, chacune à son heure
@@ -84,8 +84,10 @@ Transition entre les pages (v7.5) : un papier crème qui monte en cloche depuis 
 
 > **Site public, v7.21.0.** À l'ordinateur, les deux scènes de l'accueil qui restent à l'écran (« La carte de la semaine », « Le Restaurant ») demandent moins de défilement : l'accueil passe de 16 à 14,6 écrans. Réceptions : un rappel « Demander une réception » sous les espaces. Détail : `_exploitation/livraison-v7.21.0.md`.
 
-## L'espace restaurateur (démonstration, v7.24.0)
+## L'espace restaurateur (démonstration, allure v7.36.0)
 
+> **v7.36.0 — « Clair et net » : la nouvelle allure de l'espace.** À la demande de Paul (« sobre mais ultra moderne et ludique, à la Apple »), l'espace change d'allure, lui seul : fond gris très clair et cartes blanches, titres en Manrope gras, une couleur par rubrique en petites touches (icône de la barre, chiffres, bouton principal), barre de gauche claire, photos du lieu en vignettes, contrôles segmentés, pastilles. Le site public garde crème, Fraunces, rouge et or ; les documents imprimés aussi. Aucune règle ni donnée ne change. Détail : `_exploitation/livraison-v7.36.0.md`.
+>
 > **v7.35.0 — L'accueil du site public, deux fois moins de temps d'arrêt au défilement.** Les deux couleurs de l'en-tête sont posées sur l'en-tête, plus sur la racine de la page : le navigateur ne recalcule plus toute la page à chaque section. Rien ne change à l'écran ; le contrôle « fluidité » de l'audit échoue encore sur l'accueil. Mesures : `_exploitation/livraison-v7.35.0.md`.
 >
 > **v7.34.0 — Le dossier d'une réception, l'essentiel en tête.** L'en-tête d'un dossier donne les invités, les espaces et le montant de la proposition de référence, sur tous les onglets, et prend la bande de la rubrique Demandes à partir de 761 px. Détail : `_exploitation/livraison-v7.34.0.md`.

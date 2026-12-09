@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs';
 
 const lire = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const CSS = lire('assets/css/site.css'), VUE = lire('assets/js/espace-vue-receptions.js'), REGLES = lire('assets/js/espace-receptions.js'), AUDIT = lire('_audit/parcours-espace.mjs');
-const BLOC = CSS.slice(CSS.indexOf('v7.34.0 · Le dossier d\'une réception : l\'essentiel en tête'));
+/* v7.36.0 : le bloc est borné par le marqueur de la version suivante qui a écrit des styles. */
+const BLOC = CSS.slice(CSS.indexOf('v7.34.0 · Le dossier d\'une réception : l\'essentiel en tête'), CSS.indexOf('v7.36.0 · '));
 const T = '.esp-vue[data-vue="demandes"] .esp-rec-tete--dossier';
 const ech = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const blocDe = (debut) => { const i = BLOC.indexOf(debut); assert.ok(i >= 0, debut); return BLOC.slice(i, BLOC.indexOf('\n}\n', i)); };

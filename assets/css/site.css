@@ -7122,3 +7122,250 @@ html[data-page="espace"] body { font-size: var(--e-t-corps); }
   .esp-rec-faits > div:not(:last-child)::after { content: none; }
   .esp-rec-faits dt { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; white-space: normal; font-size: var(--e-t-petit); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 253, 248, .74); }
 }
+
+/* =====================================================================================================================
+   v7.36.0 · « Clair et net » : la nouvelle allure de l'espace (demande de Paul du 8 décembre 2026 : « sobre mais ultra
+   moderne et ludique, à la Apple » ; direction choisie par lui sur planches, le même soir). Le site public ne change pas.
+   Ce qui change, et qui remplace trois règles de départ pour l'espace seulement :
+   - le fond est un gris très clair (plus le crème), les cartes sont blanches, les ombres légères ;
+   - les titres sont en Manrope gras (plus en Fraunces) ;
+   - la couleur arrive par petites touches : une couleur par rubrique (son icône dans la barre, ses chiffres, son bouton
+     principal), des pastilles teintées. Pas de violet.
+   La barre de gauche est claire ; les bandes sombres à photo deviennent des cartes blanches avec la photo du lieu en
+   vignette ; les onglets et les choix sont des contrôles segmentés ; les boutons secondaires sont des pastilles grises.
+   Aucune règle, aucune donnée, aucun texte ne change, sauf la liste des clients : la suite de chaque ligne est écrite
+   fait par fait (`.esp-fait`).
+   Comment ce bloc est écrit : il habille par-dessus les blocs précédents sans les réécrire. Chaque sélecteur commence par
+   `html[data-page="espace"]:not(#_)` : ce `:not(#_)` ne retire rien (aucun élément ne porte cet identifiant) et donne au
+   sélecteur la priorité sur les règles antérieures, sans `!important`. Les valeurs communes sont redéfinies sur la page
+   de l'espace (les valeurs de `:root` restent celles du site).
+   ===================================================================================================================== */
+/* --- 1. Les valeurs, redéfinies pour l'espace seulement (l'en-tête du site, sur l'écran de connexion, garde les siennes) --- */
+html[data-page="espace"]:not(#_) .espace {
+  --fond: #f4f2ee; --couleur-fond: #f4f2ee; --accent: #0a62d6; --rouge: #d21f4b; --or: #f5a300; --or-fonce: #a85a00;
+  --police-titres: 'Manrope', 'Manrope Fallback', system-ui, sans-serif;
+  --couleur-texte-doux: color-mix(in oklab, var(--couleur-texte) 70%, var(--couleur-fond));
+  --couleur-ligne: rgba(28, 23, 18, .13);
+  --couleur-surface: #ebe8e2;
+  --e-surface: #ffffff; --e-r-champ: 12px; --e-r-carte: 20px; --e-r-grand: 28px;
+  --e-bouton: var(--couleur-texte); --e-bouton-fonce: #3a332c; --e-r-icone: 9px;
+  --e-ombre-carte: 0 1px 1px rgba(28, 23, 18, .03), 0 10px 30px rgba(28, 23, 18, .06);
+  --e-gris: #ebe8e2; --e-gris-fort: #e1ddd5; --e-filet: rgba(28, 23, 18, .09);
+  --e-c-jour: #a85a00; --e-c-demandes: #d21f4b; --e-c-resas: #0a62d6; --e-c-carte: #c24406; --e-c-clients: #0f7a37; --e-c-site: #0a7480;
+  --e-g-jour: linear-gradient(160deg, #ffd04a, #f59300); --e-g-demandes: linear-gradient(160deg, #ff7a8f, #e02650); --e-g-resas: linear-gradient(160deg, #5cb6ff, #0a6ae6);
+  --e-g-carte: linear-gradient(160deg, #ffa35c, #ef5a12); --e-g-clients: linear-gradient(160deg, #5fdc8c, #17a04a); --e-g-site: linear-gradient(160deg, #4fd6cf, #0b93a1);
+}
+html[data-page="espace"]:not(#_) .espace { --lien: var(--accent); --esp-carte: var(--e-surface); --esp-vert: #0f7a37; --esp-vert-clair: #e2f6e9; --esp-attente: #855600; --esp-attente-clair: #fff0cc; }
+/* La couleur de la rubrique : `--r` pour un texte ou un bouton, `--g` pour son icône, `--r-c` pour un fond léger. */
+html[data-page="espace"]:not(#_) :is(.esp-vue[data-vue="jour"], .esp-nav__lien[data-esp-vue="jour"]) { --r: var(--e-c-jour); --g: var(--e-g-jour); --r-c: #fff3d6; }
+html[data-page="espace"]:not(#_) :is(.esp-vue[data-vue="demandes"], .esp-nav__lien[data-esp-vue="demandes"]) { --r: var(--e-c-demandes); --g: var(--e-g-demandes); --r-c: #ffe6eb; }
+html[data-page="espace"]:not(#_) :is(.esp-vue[data-vue="resas"], .esp-nav__lien[data-esp-vue="resas"]) { --r: var(--e-c-resas); --g: var(--e-g-resas); --r-c: #e3f0ff; }
+html[data-page="espace"]:not(#_) :is(.esp-vue[data-vue="carte"], .esp-nav__lien[data-esp-vue="carte"]) { --r: var(--e-c-carte); --g: var(--e-g-carte); --r-c: #ffeadb; }
+html[data-page="espace"]:not(#_) :is(.esp-vue[data-vue="clients"], .esp-nav__lien[data-esp-vue="clients"]) { --r: var(--e-c-clients); --g: var(--e-g-clients); --r-c: #e2f6e9; }
+html[data-page="espace"]:not(#_) :is(.esp-vue[data-vue="site"], .esp-nav__lien[data-esp-vue="site"]) { --r: var(--e-c-site); --g: var(--e-g-site); --r-c: #dff4f5; }
+/* L'action principale prend la couleur de sa rubrique ; ailleurs (Aujourd'hui, fenêtres), elle est à l'encre. */
+html[data-page="espace"]:not(#_) .esp-vue:not([data-vue="jour"]) { --e-bouton: var(--r); --e-bouton-fonce: color-mix(in oklab, var(--r) 84%, #000); }
+
+html[data-page="espace"]:not(#_) .esp-vue:not([data-vue="jour"]) { --lien: var(--r); }
+
+/* --- 2. Les titres : nets, sans empattement --- */
+html[data-page="espace"]:not(#_) .espace :is(h2, h3, h4, .esp-bande__titre, .esp-hero__salut, .esp-nav__marque, .esp-conseil__titre):not(:is(.esp-doc, .esp-feuille, .esp-billet, .esp-com-feuille, .esp-ardoise) *) { font-weight: 800; letter-spacing: -.026em; }
+/* Les documents remis ou imprimés (proposition, fiche du jour J, feuille de service, bon de commande, carte cadeau), l'ardoise et
+   les aperçus du site gardent l'identité de la maison : ses titres en Fraunces, son rouge, son or. */
+html[data-page="espace"]:not(#_) :is(.esp-doc, .esp-feuille, .esp-billet, .esp-com-feuille, .esp-ardoise, [class*="annonce-site"], [class*="offres-site"]) { --police-titres: 'Fraunces', 'Fraunces Fallback', Georgia, serif; --rouge: #b8322c; --or: #e9a23b; --or-fonce: #9a5a12; }
+
+/* --- 3. Agir --- */
+html[data-page="espace"]:not(#_) .esp-bouton { border-color: transparent; background: var(--e-gris); color: var(--couleur-texte); }
+html[data-page="espace"]:not(#_) .esp-bouton:hover { border-color: transparent; background: var(--e-gris-fort); color: var(--couleur-texte); }
+html[data-page="espace"]:not(#_) .espace :is(.esp-bouton--ok, .bouton:not(.bouton--contour)) { border-color: transparent; background: var(--e-bouton); color: #fff; }
+html[data-page="espace"]:not(#_) .espace :is(.esp-bouton--ok, .bouton:not(.bouton--contour)):hover { border-color: transparent; background: var(--e-bouton-fonce); color: #fff; }
+html[data-page="espace"]:not(#_) .esp-bouton--discret { background: transparent; color: var(--couleur-texte); }
+html[data-page="espace"]:not(#_) .esp-bouton--discret:hover { background: var(--e-gris); }
+html[data-page="espace"]:not(#_) .esp-bouton[disabled], html[data-page="espace"]:not(#_) .esp-bouton[aria-disabled="true"] { opacity: .5; }
+html[data-page="espace"]:not(#_) .esp-rond { border-color: transparent; background: var(--e-gris); }
+html[data-page="espace"]:not(#_) .esp-rond:hover { background: var(--e-gris-fort); }
+html[data-page="espace"]:not(#_) .esp-ardoise .esp-rond { border-color: rgba(255, 255, 255, .3); background: transparent; }
+html[data-page="espace"]:not(#_) .esp-ardoise .esp-rond:hover { background: rgba(255, 255, 255, .12); }
+html[data-page="espace"]:not(#_) .esp-filtre { border-color: transparent; background: var(--e-gris); }
+html[data-page="espace"]:not(#_) .esp-filtre[aria-pressed="true"] { border-color: transparent; background: var(--couleur-texte); color: #fff; box-shadow: none; }
+/* Choisir entre deux ou trois vues, changer d'écran : le contrôle segmenté. */
+html[data-page="espace"]:not(#_) :is(.esp-onglets, .esp-rail) { width: fit-content; max-width: 100%; }
+html[data-page="espace"]:not(#_) :is(.esp-choix, .esp-onglets, .esp-rail) { gap: 2px; padding: 3px; border: 0; border-radius: var(--e-r-champ); background: var(--e-gris); box-shadow: none; }
+html[data-page="espace"]:not(#_) :is(.esp-choix__b, .esp-onglet, .esp-rail__onglet) { border: 0; border-radius: calc(var(--e-r-champ) - 3px); background: transparent; color: var(--couleur-texte); font-weight: 600; box-shadow: none; }
+html[data-page="espace"]:not(#_) :is(.esp-choix__b, .esp-onglet, .esp-rail__onglet):hover { background: rgba(255, 255, 255, .55); }
+html[data-page="espace"]:not(#_) :is(.esp-choix__b[aria-pressed="true"], .esp-onglet[aria-selected="true"], .esp-rail__onglet[aria-current], .esp-rail__onglet[aria-pressed="true"]) { background: var(--e-surface); color: var(--couleur-texte); font-weight: 800; box-shadow: 0 1px 3px rgba(28, 23, 18, .16); }
+/* Les champs */
+html[data-page="espace"]:not(#_) .espace :is(input:not([type="checkbox"]):not([type="file"]):not([type="radio"]):not([type="range"]), select, textarea) { border-color: transparent; border-radius: var(--e-r-champ); background-color: var(--e-gris); }
+html[data-page="espace"]:not(#_) .espace :is(.esp-carte, .esp-modale__boite) :is(input:not([type="checkbox"]):not([type="file"]):not([type="radio"]):not([type="range"]), select, textarea) { background-color: var(--couleur-fond); }
+html[data-page="espace"]:not(#_) .espace :is(input, select, textarea):focus-visible { outline-color: var(--accent); border-color: transparent; }
+html[data-page="espace"]:not(#_) .espace :focus-visible { outline-color: var(--accent); }
+
+/* --- 4. Les cartes --- */
+html[data-page="espace"]:not(#_) .esp-carte { border-color: transparent; box-shadow: var(--e-ombre-carte); }
+html[data-page="espace"]:not(#_) .esp-modale__boite { border-radius: var(--e-r-grand); }
+html[data-page="espace"]:not(#_) .esp-connexion__sceau { font-style: normal; font-weight: 800; }
+
+/* --- 5. Le haut de l'écran et les consignes de démonstration --- */
+html[data-page="espace"]:not(#_) .esp-demo, html[data-page="espace"]:not(#_) .esp-outils__demo { background: #fff0cc; color: #7d5000; }
+html[data-page="espace"]:not(#_) .esp-scene { border: 0; border-radius: var(--e-r-grand); background: var(--e-surface); color: var(--couleur-texte); box-shadow: var(--e-ombre-carte); }
+html[data-page="espace"]:not(#_) .esp-scene :is(.esp-scene__nom, .esp-scene__heure, .esp-scene__plus, summary, b, p, li, span, small, a) { color: inherit; }
+html[data-page="espace"]:not(#_) .esp-scene .esp-source { background: #fff0cc; color: #7d5000; }
+html[data-page="espace"]:not(#_) .esp-scene__essayer { border-radius: var(--e-r-champ); background: #fff7e3; color: var(--couleur-texte); }
+html[data-page="espace"]:not(#_) .esp-scene :is(.esp-scene__essayer b, small) { color: #855600; }
+html[data-page="espace"]:not(#_) .esp-scene .esp-bouton { border-color: transparent; background: var(--e-gris); color: var(--couleur-texte); }
+
+@media screen and (min-width: 1000px) {
+  /* La barre de gauche : claire ; la couleur est dans les icônes, comme dans les réglages d'un téléphone. */
+  html[data-page="espace"]:not(#_) .espace.est-connecte .esp-nav { border-right: 1px solid var(--e-filet); background: rgba(255, 255, 255, .8); color: var(--couleur-texte); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); }
+  html[data-page="espace"]:not(#_) .esp-nav__marque em { font-style: normal; color: inherit; }
+  html[data-page="espace"]:not(#_) .esp-nav__marque span { letter-spacing: 0; text-transform: none; font-weight: 600; color: var(--couleur-texte-doux); }
+  html[data-page="espace"]:not(#_) .espace.est-connecte .esp-nav__lien { gap: 12px; min-height: 46px; padding: 6px 10px; border-radius: var(--e-r-champ); color: var(--couleur-texte); font-weight: 600; }
+  html[data-page="espace"]:not(#_) .espace.est-connecte .esp-nav__lien:hover { background: rgba(28, 23, 18, .045); }
+  html[data-page="espace"]:not(#_) .espace.est-connecte .esp-nav__lien[aria-current] { background: rgba(28, 23, 18, .075); color: var(--couleur-texte); font-weight: 800; }
+  html[data-page="espace"]:not(#_) .esp-nav__lien .esp-ico { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--e-r-icone); background: var(--g); color: #fff; box-shadow: 0 2px 6px rgba(28, 23, 18, .18); }
+  html[data-page="espace"]:not(#_) .esp-nav__lien .esp-ico svg { width: 18px; height: 18px; }
+  html[data-page="espace"]:not(#_) .espace.est-connecte .esp-nav .esp-maison { background: var(--couleur-fond); color: var(--couleur-texte); }
+  html[data-page="espace"]:not(#_) .espace.est-connecte .esp-nav .esp-maison__lieu { color: var(--couleur-texte-doux); }
+  html[data-page="espace"]:not(#_) .espace.est-connecte .esp-quoi { border-color: transparent; border-radius: var(--e-r-champ); background: var(--e-gris); box-shadow: none; }
+  html[data-page="espace"]:not(#_) .espace.est-connecte .esp-outils__demo { background: #fff0cc; color: #7d5000; }
+  html[data-page="espace"]:not(#_) .espace.est-connecte .esp-menu__bouton { background: var(--e-surface); }
+}
+
+/* --- 6. La bande de chaque rubrique : une carte blanche, la photo du lieu en vignette --- */
+html[data-page="espace"]:not(#_) :is(.esp-bande, .esp-hero) { position: relative; border: 0; background: var(--e-surface); color: var(--couleur-texte); box-shadow: var(--e-ombre-carte); }
+@media (min-width: 761px) {
+  html[data-page="espace"]:not(#_) :is(.esp-vue[data-vue="resas"] .esp-service-tete, .esp-vue[data-vue="resas"] .esp-semaine--bilan, .esp-vue[data-vue="demandes"] :is([data-com-preparation], [data-com-cartes]) > .esp-rec-tete, .esp-vue[data-vue="demandes"] .esp-rec-tete--dossier) { position: relative; border: 0; background: var(--e-surface); color: var(--couleur-texte); box-shadow: var(--e-ombre-carte); }
+}
+html[data-page="espace"]:not(#_) :is(.esp-bande__aide, .esp-service-tete__resume, .esp-hero__resume, .esp-rec-tete__sous) { color: var(--couleur-texte-doux); }
+html[data-page="espace"]:not(#_) .esp-hero__resume b { color: var(--couleur-texte); }
+html[data-page="espace"]:not(#_) :is(.esp-hero__date, .esp-hero__chiffres .est-alerte b) { color: var(--r, var(--e-c-jour)); }
+html[data-page="espace"]:not(#_) .esp-hero__resume .est-alerte { color: var(--rouge); }
+html[data-page="espace"]:not(#_) .esp-hero__date { font-weight: 700; letter-spacing: 0; text-transform: none; }
+html[data-page="espace"]:not(#_) .esp-hero__chiffres li { border-color: transparent; background: var(--couleur-fond); }
+/* Ce qui était posé en clair sur la photo sombre : boutons, choix, « Voir comme », jours de la semaine. */
+html[data-page="espace"]:not(#_) :is(.esp-hero .esp-acc__raccourcis .esp-bouton, .esp-vue[data-vue="resas"] .esp-service-tete .esp-bouton:not(.esp-bouton--ok), .esp-bande--offres .esp-bouton:not(.esp-bouton--ok), .esp-hero .esp-metier-tel > summary, .esp-hero .esp-metier__info summary) { border-color: transparent; background: var(--e-gris); color: var(--couleur-texte); }
+html[data-page="espace"]:not(#_) :is(.esp-hero .esp-acc__raccourcis .esp-bouton, .esp-vue[data-vue="resas"] .esp-service-tete .esp-bouton:not(.esp-bouton--ok), .esp-bande--offres .esp-bouton:not(.esp-bouton--ok), .esp-hero .esp-metier-tel > summary, .esp-hero .esp-metier__info summary):hover { border-color: transparent; background: var(--e-gris-fort); }
+html[data-page="espace"]:not(#_) :is(.esp-bande--agenda, .esp-service-tete, .esp-semaine--bilan) .esp-rond { border-color: transparent; background: var(--e-gris); color: var(--couleur-texte); }
+html[data-page="espace"]:not(#_) :is(.esp-bande--agenda, .esp-service-tete, .esp-semaine--bilan) .esp-rond:hover { border-color: transparent; background: var(--e-gris-fort); }
+html[data-page="espace"]:not(#_) .esp-hero :is(.esp-metier__titre, .esp-metier__aide) { color: var(--couleur-texte); }
+html[data-page="espace"]:not(#_) .esp-hero .esp-metier__titre .esp-source { background: var(--e-gris); color: var(--couleur-texte-doux); }
+html[data-page="espace"]:not(#_) .esp-hero .esp-metier__choix { border: 0; background: var(--e-gris); }
+html[data-page="espace"]:not(#_) .esp-hero .esp-metier__bouton { color: var(--couleur-texte); }
+html[data-page="espace"]:not(#_) .esp-hero .esp-metier__bouton[aria-pressed="true"] { background: var(--e-surface); color: var(--couleur-texte); box-shadow: 0 1px 3px rgba(28, 23, 18, .16); }
+html[data-page="espace"]:not(#_) .esp-vue[data-vue="resas"] .esp-service-tete .esp-choix { border: 0; background: var(--e-gris); }
+html[data-page="espace"]:not(#_) .esp-vue[data-vue="resas"] .esp-service-tete .esp-choix__b { color: var(--couleur-texte); }
+html[data-page="espace"]:not(#_) .esp-bande--agenda .esp-jour { border-color: transparent; background: var(--couleur-fond); color: var(--couleur-texte); }
+html[data-page="espace"]:not(#_) .esp-bande--agenda .esp-jour :is(.esp-jour__nom, .esp-jour__n) { color: var(--couleur-texte-doux); }
+html[data-page="espace"]:not(#_) .esp-bande--agenda .esp-jour:hover { border-color: transparent; background: var(--e-gris); }
+html[data-page="espace"]:not(#_) .esp-bande--agenda .esp-jour.est-auj { box-shadow: inset 0 0 0 2px var(--r); }
+html[data-page="espace"]:not(#_) .esp-bande--agenda .esp-jour[aria-pressed="true"] { border-color: transparent; background: var(--r); color: #fff; box-shadow: none; }
+html[data-page="espace"]:not(#_) .esp-bande--agenda .esp-jour[aria-pressed="true"] :is(.esp-jour__nom, .esp-jour__n) { color: #fff; }
+html[data-page="espace"]:not(#_) .esp-bande--site .esp-mise__acces { border: 0; background: var(--e-gris); }
+html[data-page="espace"]:not(#_) .esp-bande--site .esp-mise__acces .esp-lien { color: var(--couleur-texte); }
+html[data-page="espace"]:not(#_) .esp-bande--site .esp-mise__acces span { color: var(--couleur-texte-doux); }
+html[data-page="espace"]:not(#_) .esp-bande--clients .esp-clients__champ input { background-color: var(--e-gris); }
+/* Les tuiles de filtre : sobres ; le chiffre à la couleur de la rubrique. */
+html[data-page="espace"]:not(#_) .esp-filtre--tuile { border-color: transparent; background: var(--couleur-fond); color: var(--couleur-texte); }
+html[data-page="espace"]:not(#_) .esp-filtre--tuile:hover { border-color: transparent; background: var(--e-gris); }
+html[data-page="espace"]:not(#_) .esp-filtre--tuile :is(.esp-filtre__nom, .esp-filtre__n, .esp-filtre__n span) { color: inherit; }
+html[data-page="espace"]:not(#_) .esp-filtre--tuile :is(.esp-filtre__n, .esp-filtre__n span) { color: var(--r); font-weight: 800; }
+html[data-page="espace"]:not(#_) .esp-filtre--tuile.est-zero :is(.esp-filtre__n, .esp-filtre__n span) { color: var(--couleur-texte-doux); opacity: 1; }
+html[data-page="espace"]:not(#_) .esp-filtre--tuile[aria-pressed="true"] { background: var(--couleur-texte); color: #fff; }
+html[data-page="espace"]:not(#_) .esp-filtre--tuile[aria-pressed="true"] :is(.esp-filtre__nom, .esp-filtre__n, .esp-filtre__n span) { color: #fff; }
+html[data-page="espace"]:not(#_) .esp-filtre--tuile.est-zero::after { color: var(--couleur-texte-doux); }
+html[data-page="espace"]:not(#_) .esp-filtre--tuile[aria-pressed="true"].est-zero::after { color: #fff; }
+html[data-page="espace"]:not(#_) :is(.esp-filtre__ico, .esp-dem__ico, .esp-dem.est-nouvelle .esp-dem__ico) { border-radius: var(--e-r-icone); background: var(--g, var(--e-g-demandes)); color: #fff; box-shadow: 0 2px 6px rgba(28, 23, 18, .14); }
+html[data-page="espace"]:not(#_) :is(.esp-dem__ico, .esp-dem.est-nouvelle .esp-dem__ico) { background: var(--e-g-demandes); }
+
+/* La vignette : à l'ordinateur, quand l'écran est assez large et assez haut pour qu'elle ne repousse rien sous le premier écran
+   (à 1366 × 768, la carte garde toute sa largeur : la première priorité et la première demande restent à l'écran). */
+@media screen and (min-width: 1400px) and (min-height: 820px) {
+  html[data-page="espace"]:not(#_) :is(.esp-bande, .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-hero, .esp-vue[data-vue="resas"] .esp-service-tete) { padding-right: calc(clamp(170px, 15vw, 236px) + 40px); }
+  html[data-page="espace"]:not(#_) :is(.esp-bande, .esp-scene[data-scenario]:not(.est-compacte):not([hidden]) ~ .esp-app .esp-hero, .esp-vue[data-vue="resas"] .esp-service-tete)::after { content: ""; position: absolute; top: 12px; right: 12px; bottom: 12px; width: clamp(170px, 15vw, 236px); border-radius: var(--e-r-carte); background: var(--e-photo, url(/assets/images/vraie/salle-baies-1280.webp)) center / cover; }
+  html[data-page="espace"]:not(#_) .esp-bande--demandes { --e-photo: url(/assets/images/vraie/lanternes-1280.webp); }
+  html[data-page="espace"]:not(#_) .esp-bande--agenda, html[data-page="espace"]:not(#_) .esp-vue[data-vue="resas"] .esp-service-tete { --e-photo: url(/assets/images/vraie/salle-nuit-1280.webp); }
+  html[data-page="espace"]:not(#_) .esp-bande--offres { --e-photo: url(/assets/images/vraie/plat-cheminee-1280.webp); }
+  html[data-page="espace"]:not(#_) .esp-bande--clients { --e-photo: url(/assets/images/vraie/salle-soleil-1280.webp); }
+  html[data-page="espace"]:not(#_) .esp-bande--site { --e-photo: url(/assets/images/vraie/piscine-pergola-1280.webp); }
+}
+/* Aujourd'hui avec ses trois tuiles (consignes réduites, ou hors démonstration) demande plus de largeur : sa vignette attend 1600 px. */
+@media screen and (min-width: 1600px) and (min-height: 820px) {
+  html[data-page="espace"]:not(#_) .esp-hero { padding-right: 232px; }
+  html[data-page="espace"]:not(#_) .esp-hero::after { content: ""; position: absolute; top: 12px; right: 12px; bottom: 12px; width: 180px; border-radius: var(--e-r-carte); background: url(/assets/images/vraie/salle-baies-1280.webp) center / cover; }
+}
+
+/* --- 7. Les listes et leurs lignes --- */
+html[data-page="espace"]:not(#_) .esp-acc__priorites .esp-conseil__concerne { color: var(--couleur-texte-doux); font-size: var(--e-t-note); letter-spacing: 0; text-transform: none; }
+/* Les clients : une liste groupée, comme un carnet de contacts. */
+html[data-page="espace"]:not(#_) .esp-initiales { background: #0f7a37 linear-gradient(160deg, #178541, #0c6b2f); color: #fff; font-weight: 800; }
+html[data-page="espace"]:not(#_) .esp-initiales--2 { background: #0a62d6 linear-gradient(160deg, #1a73e0, #0a56bd); }
+html[data-page="espace"]:not(#_) .esp-initiales--3 { background: #c91d49 linear-gradient(160deg, #e02650, #b91a41); }
+html[data-page="espace"]:not(#_) .esp-fait { display: inline-flex; align-items: center; min-height: 28px; margin: 2px 6px 2px 0; padding: 3px 12px; border-radius: var(--e-r-champ); line-height: 1.3; background: var(--e-gris); color: var(--couleur-texte); font-size: var(--e-t-note); font-weight: 700; }
+html[data-page="espace"]:not(#_) .esp-fait--jour { background: #fff0cc; color: #7d5000; }
+html[data-page="espace"]:not(#_) .esp-fait--venir { background: #e3f0ff; color: #0a56bd; }
+html[data-page="espace"]:not(#_) .esp-fait--demande, html[data-page="espace"]:not(#_) .esp-fait--alerte { background: #ffe6eb; color: #b91a41; }
+@media screen and (min-width: 1000px) {
+  html[data-page="espace"]:not(#_) .esp-vue[data-vue="clients"] .esp-clients { gap: 0; overflow: hidden; border-radius: var(--e-r-carte); background: var(--e-surface); box-shadow: var(--e-ombre-carte); }
+  html[data-page="espace"]:not(#_) .esp-vue[data-vue="clients"] .esp-cli { position: relative; padding: 12px 46px 12px 20px; border: 0; border-bottom: 1px solid var(--e-filet); border-radius: 0; background: none; box-shadow: none; }
+  html[data-page="espace"]:not(#_) .esp-vue[data-vue="clients"] .esp-cli:last-child { border-bottom: 0; }
+  html[data-page="espace"]:not(#_) .esp-vue[data-vue="clients"] .esp-cli:hover { background: rgba(28, 23, 18, .025); }
+  html[data-page="espace"]:not(#_) .esp-vue[data-vue="clients"] .esp-cli::after { content: ""; position: absolute; top: 50%; right: 22px; width: 9px; height: 9px; border-top: 2.5px solid #c4beb5; border-right: 2.5px solid #c4beb5; transform: translateY(-50%) rotate(45deg); pointer-events: none; }
+  html[data-page="espace"]:not(#_) .esp-vue[data-vue="clients"] .esp-cli__nom { text-decoration: none; }
+}
+
+/* --- 8. Les liens, les petites étiquettes, les graphiques --- */
+html[data-page="espace"]:not(#_) .esp-lien { color: var(--lien); text-decoration: none; }
+html[data-page="espace"]:not(#_) .esp-lien:hover { text-decoration: underline; }
+html[data-page="espace"]:not(#_) .esp-client { text-decoration: none; }
+html[data-page="espace"]:not(#_) .esp-client:hover { text-decoration: underline; text-decoration-color: currentColor; }
+html[data-page="espace"]:not(#_) .esp-client:focus-visible { outline-color: var(--accent); }
+html[data-page="espace"]:not(#_) :is(.esp-acc__sur, .esp-fil__type, .esp-tuile__titre, .esp-sous, .esp-jour__nom, .esp-scene__sous, .esp-rec-phase__titre, .esp-bilan__nom, .esp-plusnav__titre, .esp-rec-etats__quoi, .esp-rec-fiche h5, .esp-dem__details dt, .esp-rec-bande__detail dt, .esp-rec-faits dt, .esp-horaires th, .esp-bilan-table thead th, .esp-com-lignes thead th, .esp-rec-table thead th) { letter-spacing: 0; text-transform: none; color: var(--couleur-texte-doux); }
+html[data-page="espace"]:not(#_) .esp-vue.est-sous-ecran .esp-vue__titre { letter-spacing: 0; text-transform: none; }
+html[data-page="espace"]:not(#_) .esp-note-demo .esp-source { background: #fff0cc; color: #7d5000; }
+html[data-page="espace"]:not(#_) .esp-habitue { background: #fff0cc; color: #7d5000; }
+html[data-page="espace"]:not(#_) .esp-dem.est-nouvelle { border-color: var(--couleur-ligne); box-shadow: none; }
+html[data-page="espace"]:not(#_) .esp-vue[data-vue="demandes"] .esp-dem.est-nouvelle { box-shadow: var(--e-ombre-carte); }
+html[data-page="espace"]:not(#_) .esp-frise__bloc { background: var(--r, var(--or-fonce)); }
+html[data-page="espace"]:not(#_) .est-arrivee .esp-frise__bloc { background: var(--esp-vert); }
+html[data-page="espace"]:not(#_) .est-a-confirmer .esp-frise__bloc { background: var(--esp-attente-clair); color: var(--esp-attente); }
+html[data-page="espace"]:not(#_) .esp-charge__barre::before { background: color-mix(in oklab, var(--r, var(--e-c-resas)) 40%, #fff); }
+html[data-page="espace"]:not(#_) .esp-charge__barre.est-pic::before { background: var(--r, var(--e-c-resas)); }
+html[data-page="espace"]:not(#_) .esp-charge__barre:hover::before { background: var(--couleur-texte); }
+html[data-page="espace"]:not(#_) .esp-arrivees__barres i { background: color-mix(in oklab, var(--or) 42%, #fff); }
+html[data-page="espace"]:not(#_) .esp-arrivees__barres .est-pic i { background: var(--or); }
+html[data-page="espace"]:not(#_) .esp-jauge__barre { background: color-mix(in oklab, var(--r, var(--e-c-resas)) 14%, var(--couleur-fond)); }
+html[data-page="espace"]:not(#_) .esp-jauge__barre::after { background: var(--r, var(--e-c-resas)); }
+html[data-page="espace"]:not(#_) .esp-jauge.est-pleine .esp-jauge__barre::after { background: var(--rouge); }
+
+/* --- 9. À la tablette et au téléphone : la marque, la barre d'onglets du bas --- */
+html[data-page="espace"]:not(#_) .esp-tete__titre em { font-style: normal; font-weight: inherit; color: inherit; }
+@media (max-width: 999px) {
+  html[data-page="espace"]:not(#_) .espace.est-connecte .esp-nav { border-top-color: var(--e-filet); background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); }
+  html[data-page="espace"]:not(#_) .espace.est-connecte .esp-nav__lien[aria-current] { background: var(--r-c, var(--e-gris)); color: color-mix(in oklab, var(--r, var(--couleur-texte)) 82%, #000); }
+}
+
+/* --- 10. À l'impression : pas d'ombre, un filet --- */
+@media print {
+  html[data-page="espace"]:not(#_) :is(.esp-bande, .esp-hero, .esp-carte, .esp-scene, .esp-vue[data-vue="resas"] .esp-service-tete, .esp-vue[data-vue="resas"] .esp-semaine--bilan) { border: 1px solid var(--couleur-ligne); box-shadow: none; }
+}
+/* Sur un très petit téléphone, les tuiles de filtre laissent la place au mot : l'icône, décorative, s'efface. */
+@media (max-width: 359px) {
+  html[data-page="espace"]:not(#_) .esp-filtre--tuile .esp-filtre__ico { display: none; }
+}
+
+/* --- 11. Manrope est plus haute que Fraunces : de l'air là où un grand chiffre touchait la ligne suivante --- */
+html[data-page="espace"]:not(#_) .esp-tuile__valeur { margin-bottom: 6px; line-height: 1.1; }
+/* Au téléphone, l'en-tête du tableau des horaires est masqué (lu par les lecteurs d'écran) : il se range à droite du premier jour, là où rien n'est écrit. */
+@media (max-width: 700px) {
+  html[data-page="espace"]:not(#_) .esp-horaires thead { margin-left: 120px; }
+}
+/* La visite guidée, dans les consignes : un encart sombre, ses textes clairs. */
+html[data-page="espace"]:not(#_) .esp-scene .esp-visite { border-color: transparent; background: var(--couleur-texte); color: #f6f1e7; }
+/* Le catalogue, à la tablette : un prix long (« 120 € le menu · 170 € avec l'accord mets et vins ») passe sur deux lignes au lieu d'écraser le nom de l'offre. */
+@media (min-width: 761px) {
+  html[data-page="espace"]:not(#_) .esp-offre { grid-template-columns: minmax(260px, 1fr) minmax(0, auto) auto; }
+}
+/* Au téléphone, la marque en Manrope est plus large qu'en Fraunces : elle se resserre pour que « Plus d'actions » reste dans l'écran. */
+@media (max-width: 520px) {
+  html[data-page="espace"]:not(#_) .espace.est-connecte .esp-tete__titre { font-size: clamp(14px, 3.8vw, 16px); font-weight: 700; letter-spacing: -.04em; }
+}
