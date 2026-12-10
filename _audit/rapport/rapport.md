@@ -1,11 +1,11 @@
 # Rapport d’audit
 
-Projet : `jardins-hacienda-2-maquette` · 10/12/2026 15:56:23 · 1 min · 1 page(s) · audit complet ciblé sur /espace (étapes : fichiers, mesures)
+Projet : `jardins-hacienda-2-maquette` · 10/12/2026 20:13:08 · 1 min · 1 page(s) · audit complet ciblé sur /espace (étapes : fichiers, mesures)
 
 ## Résumé
 
 - Statut : **tout a tourné, aucun échec**
-- Passe : `20261210-145532-complet-cible-partiel` · version ?v=7
+- Passe : `20261210-191214-complet-cible-partiel` · version ?v=7
 - Échecs : **0**
 - À regarder : **0**
 - Non lancé : **0**
@@ -266,7 +266,31 @@ Chaque passe garde son rapport dans `_audit/passes/` : une relance ciblée ne fa
 | 20261210-143812-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
 | 20261210-144725-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
 | 20261210-145044-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
-| **20261210-145532-complet-cible-partiel** (celle-ci) | complet | /espace | fichiers, mesures | 0 | 0 | 0 | complet |
+| 20261210-145532-complet-cible-partiel | complet | /espace | fichiers, mesures | 0 | 0 | 0 | complet |
+| 20261210-160140-complet-cible-partiel | complet | /espace | fichiers, mesures | 0 | 0 | 0 | complet |
+| 20261210-160244-complet-cible-partiel | complet | /espace | parcours | 20 | 0 | 0 | échecs |
+| 20261210-161039-complet-cible-partiel | complet | /espace | parcours | 2 | 0 | 0 | échecs |
+| 20261210-161905-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-163037-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-163404-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-163854-complet-cible-partiel | complet | /espace | parcours | 1 | 0 | 0 | échecs |
+| 20261210-164811-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-165000-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 1 | INCOMPLET |
+| 20261210-170610-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-171533-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-172503-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-172835-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-173331-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-173520-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-174716-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-175229-complet-cible-partiel | complet | /espace | parcours | 2 | 0 | 0 | échecs |
+| 20261210-180543-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-181106-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-182908-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-184128-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-185729-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-190653-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| **20261210-191214-complet-cible-partiel** (celle-ci) | complet | /espace | fichiers, mesures | 0 | 0 | 0 | complet |
 
 ## Échecs
 

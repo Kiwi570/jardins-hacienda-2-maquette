@@ -7455,3 +7455,149 @@ html[data-page="espace"]:not(#_) .esp-initiales--5 { background: #0a7480 linear-
   html[data-page="espace"]:not(#_) .esp-nav__lien:hover .esp-ico { transform: scale(1.14) rotate(-7deg); }
   html[data-page="espace"]:not(#_) .esp-nav__lien[aria-current]:hover .esp-ico { transform: scale(1.16) rotate(-7deg); }
 }
+
+/* =====================================================================================================================
+   v7.38.0 · L'espace réorganisé (remarque de Paul du 10 décembre 2026, deux captures à l'appui : « pas mal de bugs
+   visuels, des textes qui dépassent, des éléments mal positionnés, l'organisation visuelle de l'ensemble est à revoir,
+   pas assez ludique, pas assez moderne à la Apple » ; ses choix sur maquette en pages entières : on y va, bandes en
+   couleur pleine, fond gris neutre, les six rubriques d'abord).
+   - Fond gris neutre #f5f5f7 (remplace le gris chaud du 8 décembre), plus de lueur ; cartes sans bord, ombre légère.
+   - Boutons à plat : plus d'ombre colorée sous les boutons.
+   - Bandes de tête à la couleur pleine de la rubrique (à partir de 761 px) ; sur Aujourd'hui, la bande du bonjour en
+     jaune, texte à l'encre.
+   - Listes groupées : plats, clients, réservations et demandes dans une seule carte, des filets fins entre les lignes.
+   - À partir de 1200 px : une réservation tient sur une ligne ; Aujourd'hui en grille (le prochain service en bande
+     horizontale, les demandes à gauche sur une ligne chacune, trois blocs à droite) ; dans l'Agenda, le service fermé se
+     range sur le côté ; dans Site, deux moitiés de page.
+   Écriture : préfixe à deux identifiants, pour passer devant les deux blocs précédents sans `!important`. Aucune
+   animation nommée nouvelle : la feuille du site public reste identique.
+   ===================================================================================================================== */
+/* 1. Le fond, les cartes, la profondeur */
+html[data-page="espace"]:not(#_):not(#__) .espace { --fond: #f5f5f7; --couleur-fond: #f5f5f7; --e-gris: #e9e9ee; --e-gris-fort: #dedee5; --couleur-surface: #ececf1; --e-filet-fin: rgba(60, 60, 67, .13); --e-ombre-carte: 0 0 0 .5px rgba(0, 0, 0, .05), 0 1px 2px rgba(0, 0, 0, .03), 0 14px 32px -18px rgba(0, 0, 0, .12); --e-etat: 0 0 0 0 transparent; --e-sep: 0 0 0 0 transparent; }
+html[data-page="espace"]:not(#_):not(#__) .espace.est-connecte { background-image: none; background-color: #f5f5f7; }
+html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-carte, .esp-conseil, .esp-service) { box-shadow: var(--e-ombre-carte); border-radius: var(--e-r-carte); }
+/* le bord d'un pixel reste, invisible : le retirer décalait chaque écran de quelques pixels */
+html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-conseil, .esp-service) { border-color: transparent; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-tete { background: rgba(245, 245, 247, .78); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+
+/* 2. Les boutons : à plat */
+html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-bouton, .bouton), html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-bouton, .bouton):hover { box-shadow: none; }
+
+/* 3. Les têtes d'écran : la couleur de la rubrique, en plein (à l'écran, à partir de 761 px ; à l'impression, le titre resterait blanc sur le papier) */
+@media screen and (min-width: 761px) {
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) { --t: color-mix(in oklab, var(--r) 72%, #1c1712); --t-s: color-mix(in oklab, var(--r) 62%, #1c1712); --t-e: color-mix(in oklab, var(--r) 80%, #000); background: var(--r) linear-gradient(135deg, var(--r) 0%, color-mix(in oklab, var(--r) 76%, #1c1712) 100%); color: #fff; border: 0; border-radius: var(--e-r-carte); box-shadow: 0 18px 40px -22px color-mix(in oklab, var(--r) 70%, transparent); position: relative; overflow: hidden; isolation: isolate; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier))::before { content: ""; position: absolute; z-index: -1; inset: auto -90px -210px auto; width: 420px; height: 420px; border-radius: 50%; background: rgba(255, 255, 255, .07); box-shadow: -150px 60px 0 40px rgba(255, 255, 255, .045); pointer-events: none; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) :is(h2, h3, h4, p, small, label, b, strong, a, summary, .esp-lien, span):not(:is(.esp-onglets, .esp-pastille, .esp-source, .esp-filtre, .esp-jour, .esp-bouton, .bouton, .esp-rond, .esp-segment, select, [role="tablist"]) *, .esp-pastille, .esp-source) { color: #fff; }
+  /* les tuiles de filtre et les jours : en creux, le choix en blanc */
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) .esp-bande :is(.esp-filtre--tuile, .esp-jour):not([aria-pressed="true"]) { background: var(--t); color: #fff; border-color: transparent; box-shadow: none; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) .esp-bande :is(.esp-filtre--tuile, .esp-jour):not([aria-pressed="true"]) :is(.esp-filtre__nom, .esp-filtre__n, .esp-filtre__n span, .esp-jour__nom, .esp-jour__n, .esp-jour > b) { color: #fff; opacity: 1; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) .esp-bande :is(.esp-filtre--tuile, .esp-jour):not([aria-pressed="true"]):hover { background: var(--t-s); }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) .esp-bande :is(.esp-filtre--tuile, .esp-jour)[aria-pressed="true"], html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) .esp-bande :is(.esp-filtre--tuile, .esp-jour)[aria-pressed="true"]:hover { background: var(--e-surface); color: var(--t-e); border-color: transparent; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .4); }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) .esp-bande :is(.esp-filtre--tuile, .esp-jour)[aria-pressed="true"] :is(.esp-filtre__nom, .esp-filtre__n, .esp-filtre__n span, .esp-jour__nom, .esp-jour__n, .esp-jour > b) { color: var(--t-e); }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) .esp-bande .esp-filtre--tuile.est-zero:not([aria-pressed="true"])::after { color: color-mix(in oklab, #fff 74%, var(--t)); }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) .esp-bande .esp-filtre--tuile.est-zero[aria-pressed="true"]::after { color: var(--t-e); }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) .esp-bande .esp-filtre--tuile[aria-pressed="true"] .esp-filtre__ico { background: var(--r); color: #fff; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) .esp-bande .esp-filtre--tuile:not([aria-pressed="true"]) .esp-filtre__ico { background: rgba(255, 255, 255, .16); color: #fff; }
+  /* les boutons d'une tête : le plein devient blanc, le teinté passe en creux */
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) :is(.bouton, .esp-bouton--ok, .esp-ajouter) { background: var(--e-surface); color: var(--t-e); border-color: transparent; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) :is(.bouton, .esp-bouton--ok, .esp-ajouter):hover { background: color-mix(in oklab, var(--r) 10%, #fff); color: var(--t-e); }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) :is(.bouton, .esp-bouton--ok, .esp-ajouter) * { color: inherit; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) :is(.esp-bouton:not(.esp-bouton--ok):not(.esp-ajouter), .esp-rond, .esp-mise__acces) { background: var(--t); color: #fff; border-color: transparent; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) :is(.esp-bouton:not(.esp-bouton--ok):not(.esp-ajouter), .esp-rond, .esp-mise__acces):hover { background: var(--t-s); color: #fff; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) :is(.esp-bouton:not(.esp-bouton--ok):not(.esp-ajouter), .esp-rond, .esp-mise__acces) * { color: #fff; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) :is(input, select) { background: var(--e-surface); border-color: transparent; color: #1c1712; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) :is(.esp-pastille, .esp-source) { background: var(--e-surface); color: var(--t-e); border-color: transparent; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue[data-vue="site"] .esp-bande { padding-top: 18px; padding-bottom: 18px; }
+  /* Aujourd'hui : la bande du bonjour, au soleil, texte à l'encre */
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue[data-vue="jour"] .esp-hero { background: #ffd155 linear-gradient(135deg, #ffe28f 0%, #ffc02e 100%); border: 0; color: #1c1712; box-shadow: 0 18px 40px -24px rgba(214, 140, 0, .7); position: relative; overflow: hidden; isolation: isolate; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue[data-vue="jour"] .esp-hero::before { content: ""; position: absolute; z-index: -1; inset: -170px -60px auto auto; width: 380px; height: 380px; border-radius: 50%; background: rgba(255, 255, 255, .28); box-shadow: 0 0 0 46px rgba(255, 255, 255, .13), 0 0 0 96px rgba(255, 255, 255, .07); pointer-events: none; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue[data-vue="jour"] .esp-hero :is(.esp-hero__date, .esp-hero__phrase, .esp-metier__titre) { color: #1c1712; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue[data-vue="jour"] .esp-hero .esp-hero__chiffres li { background: var(--e-surface); border: 0; box-shadow: 0 8px 20px -14px rgba(120, 70, 0, .6); }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue[data-vue="jour"] .esp-hero .esp-hero__chiffres li b { font-size: 48px; font-weight: 800; letter-spacing: -.03em; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue[data-vue="jour"] .esp-hero .esp-acc__raccourcis .esp-bouton { background: var(--e-surface); border-color: transparent; }
+}
+
+/* 4. Les listes groupées : une seule carte, des filets fins ; le filet d'état à gauche reste */
+html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-plats, .esp-clients, .esp-resas, .esp-dems, .esp-evs, .esp-offres, .esp-frise__liste, .esp-att-liste) { gap: 0; border-radius: var(--e-r-carte); box-shadow: var(--e-ombre-carte); }
+html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-plat, .esp-cli, .esp-resa, .esp-dem, .esp-ev, .esp-offre, .esp-frise__ligne, .esp-att) { background: var(--e-surface); border: 0; border-radius: 0; margin: 0; box-shadow: var(--e-etat), var(--e-sep); }
+html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-plat, .esp-cli, .esp-resa, .esp-dem, .esp-ev, .esp-offre, .esp-frise__ligne, .esp-att):first-child { border-top-left-radius: var(--e-r-carte); border-top-right-radius: var(--e-r-carte); }
+html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-plat, .esp-cli, .esp-resa, .esp-dem, .esp-ev, .esp-offre, .esp-frise__ligne, .esp-att):last-child { border-bottom-left-radius: var(--e-r-carte); border-bottom-right-radius: var(--e-r-carte); }
+html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-plat, .esp-cli, .esp-resa, .esp-dem, .esp-ev, .esp-offre, .esp-frise__ligne, .esp-att) + :is(.esp-plat, .esp-cli, .esp-resa, .esp-dem, .esp-ev, .esp-offre, .esp-frise__ligne, .esp-att) { --e-sep: inset 0 1px 0 var(--e-filet-fin); }
+html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-resa, .esp-frise__ligne).est-a-confirmer, html[data-page="espace"]:not(#_):not(#__) .espace .esp-frise__ligne.est-p-arrive, html[data-page="espace"]:not(#_):not(#__) .espace .esp-vue[data-vue="demandes"] .esp-dem.est-nouvelle { --e-etat: inset 4px 0 0 var(--or); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-frise__ligne:is(.est-p-retard, .est-p-non-traitee), html[data-page="espace"]:not(#_):not(#__) .espace .esp-att.est-expiree { --e-etat: inset 4px 0 0 var(--rouge); }
+/* les tables à confirmer et les autres demandes : deux listes, une seule carte */
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-resas:has(+ .esp-dems) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .05); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-resas:has(+ .esp-dems) > li:last-child { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-resas + .esp-dems { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-resas + .esp-dems > li:first-child { border-top-left-radius: 0; border-top-right-radius: 0; --e-sep: inset 0 1px 0 var(--e-filet-fin); }
+/* dans une carte, la liste n'est pas une carte de plus */
+html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-service, .esp-carte) :is(.esp-resas, .esp-dems) { box-shadow: none; border-radius: 0; }
+html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-service, .esp-carte) :is(.esp-resa, .esp-dem) { background: transparent; border-radius: 0; padding-left: 0; padding-right: 0; }
+html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-service, .esp-carte) :is(.esp-resa, .esp-dem):is(.est-a-confirmer, .est-nouvelle) { --e-etat: 0 0 0 0 transparent; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-evs--passes > .esp-ev { background: var(--e-surface); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-pub--net { background: transparent; border: 0; padding-left: 4px; }
+html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-resa__heure, .esp-frise__heure) { white-space: nowrap; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-resa__heure small { white-space: normal; }
+@media (max-width: 760px) { html[data-page="espace"]:not(#_):not(#__) .espace .esp-resa__heure { font-size: var(--e-t-note); letter-spacing: -.02em; } }
+
+@media (min-width: 761px) {
+  /* 5. Une réservation = une ligne */
+  html[data-page="espace"]:not(#_):not(#__) .esp-service .esp-resa, html[data-page="espace"]:not(#_):not(#__) .esp-acc__attente .esp-resa { grid-template-columns: 84px minmax(0, 1fr) auto auto; align-items: center; column-gap: 16px; row-gap: 0; padding-top: 10px; padding-bottom: 10px; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-service .esp-resa__qui, html[data-page="espace"]:not(#_):not(#__) .esp-acc__attente .esp-resa__qui { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; row-gap: 0; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-service .esp-resa__qui > *, html[data-page="espace"]:not(#_):not(#__) .esp-acc__attente .esp-resa__qui > * { margin: 0; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-service .esp-resa__actions, html[data-page="espace"]:not(#_):not(#__) .esp-acc__attente .esp-resa__actions { grid-column: auto; grid-row: auto; margin: 0; justify-content: flex-end; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-service .esp-resa__statut, html[data-page="espace"]:not(#_):not(#__) .esp-acc__attente .esp-resa__statut { grid-column: auto; grid-row: auto; margin: 0; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-service .esp-resa__message, html[data-page="espace"]:not(#_):not(#__) .esp-acc__attente .esp-resa__message { grid-column: 1 / -1; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc__attente .esp-dem { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc__attente .esp-dem__tete { grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc__attente { --r: var(--e-c-demandes); --r-c: #ffe6eb; --e-bouton: var(--e-c-demandes); }
+}
+@media (min-width: 1200px) {
+  /* 6. Aujourd'hui : des blocs rangés sur une grille de douze colonnes */
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: start; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio > * { grid-column: 1 / -1; width: auto; max-width: none; min-width: 0; margin: 0; flex: none; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio > :is(.esp-acc__fil, .esp-acc__taches, .esp-acc__site) { grid-column: span 4; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio > .esp-acc__service { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; column-gap: 44px; row-gap: 4px; padding: 28px 32px; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio > .esp-acc__service > * { grid-column: 1; margin: 0; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio > .esp-acc__service > h3 { font-size: 34px; letter-spacing: -.03em; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio > .esp-acc__service > .esp-arrivees { grid-row: 3 / span 3; margin-top: 14px; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio > .esp-acc__service > .esp-acc__presence { margin-top: 12px; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio > .esp-acc__service > .esp-acc__chiffres { grid-column: 2; grid-row: 1 / span 5; align-self: center; gap: 0; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio > .esp-acc__service > .esp-acc__savoir { grid-column: 3; grid-row: 1 / span 2; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio > .esp-acc__service > [data-acc-allergies] { grid-column: 3; grid-row: 3; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio > .esp-acc__service > [data-acc-autour] { grid-column: 3; grid-row: 4; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio > .esp-acc__service > .esp-acc__actions { grid-column: 3; grid-row: 5; align-self: end; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio > .esp-acc__service .esp-acc__chiffres > li:not(.est-second) { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 4px 18px 14px; row-gap: 6px; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio > .esp-acc__service .esp-acc__chiffres > li:not(.est-second) + li:not(.est-second) { box-shadow: inset 1px 0 0 var(--e-filet-fin); }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio > .esp-acc__service .esp-acc__chiffres > li:not(.est-second) b { font-size: 44px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio > .esp-acc__service .esp-acc__chiffres > li.est-second { padding: 6px 18px; box-shadow: inset 0 1px 0 var(--e-filet-fin); border-radius: 0; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio > .esp-acc__service .esp-acc__chiffres > li.est-second.est-alerte { border-radius: var(--e-r-champ); box-shadow: none; margin-top: 4px; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc__fil .esp-fil__item { grid-template-columns: 52px minmax(0, 1fr); background: transparent; padding-left: 0; padding-right: 0; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc__fil .esp-fil__item > :nth-child(n + 3) { grid-column: 2; justify-self: start; }
+
+  /* 7. Agenda : le service fermé se range sur le côté */
+  html[data-page="espace"]:not(#_):not(#__) .esp-services { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-services:has(> .esp-service:nth-child(2) .esp-vide):not(:has(> .esp-service:nth-child(1) .esp-vide)) { grid-template-columns: minmax(0, 1fr) 360px; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-services:has(> .esp-service:nth-child(1) .esp-vide):not(:has(> .esp-service:nth-child(2) .esp-vide)) { grid-template-columns: 360px minmax(0, 1fr); }
+
+  /* 8. Site : deux moitiés de page */
+  html[data-page="espace"]:not(#_):not(#__) .esp-grille--textes > .esp-carte:not(.esp-carte--large) { grid-column: span 2; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-form-fermeture { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-form-fermeture > .esp-champ--large, html[data-page="espace"]:not(#_):not(#__) .esp-form-fermeture > p:last-child { grid-column: 1 / -1; }
+
+  /* 9. Offres : une ligne par plat, « Modifier » en simple lien */
+  html[data-page="espace"]:not(#_):not(#__) .esp-plat { padding: 14px 22px; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-plat [data-editer-plat] { background: transparent; }
+}
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-ardoise { background-color: #2a302e; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-resa__sep { font-style: normal; font-weight: 400; color: var(--couleur-texte-doux); }
+@media (min-width: 1200px) { html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio:not(:has(> .esp-acc__attente)):not(:has(> .esp-acc__site)) > :is(.esp-acc__fil, .esp-acc__taches) { grid-column: span 6; } }
+@media (min-width: 1440px) {
+  /* à partir de 1440 px : les demandes à gauche, trois blocs empilés à droite */
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio:has(> .esp-acc__attente) > .esp-acc__attente { grid-column: 1 / span 8; grid-row: span 3; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc--trio:has(> .esp-acc__attente) > :is(.esp-acc__fil, .esp-acc__taches, .esp-acc__site) { grid-column: 9 / -1; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc__fil .esp-fil__item { grid-template-columns: 56px minmax(0, 1fr) auto; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-acc__fil .esp-fil__item > :nth-child(n + 3) { grid-column: auto; justify-self: auto; }
+}
+html[data-page="espace"]:not(#_):not(#__) .esp-vue[data-vue="jour"] .esp-hero .esp-hero__resume b.est-alerte { color: #9a1035; }
+@media print { html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-carte, .esp-conseil, .esp-service, .esp-plats, .esp-clients, .esp-resas, .esp-dems, .esp-evs, .esp-offres, .esp-frise__liste, .esp-att-liste) { box-shadow: none; } }

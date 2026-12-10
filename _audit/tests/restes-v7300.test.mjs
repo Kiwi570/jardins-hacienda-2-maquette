@@ -46,7 +46,7 @@ test('les cartes de ces écrans prennent l\'ombre de l\'habillage', () => {
 
 test('l\'audit contrôle les trois en-têtes, à l\'ordinateur comme au téléphone, et rend l\'écran de départ', () => {
   for (const t of ['Demandes, Préparation et retraits : l\\\'en-tête en bande à partir de 761 px', 'Demandes, Cartes cadeaux émises : l\\\'en-tête en bande à partir de 761 px', 'Agenda, Bilan : la semaine en bande à partir de 761 px']) assert.ok(AUDIT.includes(`faux('${t}', bande(x) && `), t);
-  assert.match(AUDIT, /const bande = \(x\) => x\.tete && x\.titre && x\.petits === 0 && \(taille\.w >= 761 \? x\.texte < 80 && x\.rayon >= 20 : x\.texte < 80 && x\.rayon === 0\);/);
+  assert.match(AUDIT, /const bande = \(x\) => x\.tete && x\.titre && x\.petits === 0 && \(taille\.w >= 761 \? x\.texte > 200 && x\.rayon >= 20 : x\.texte < 80 && x\.rayon === 0\);/);
   assert.match(AUDIT, /await page\.locator\('\[data-com-acces\] \[data-com-retour="liste"\]'\)\.click\(\);/);
 });
 
