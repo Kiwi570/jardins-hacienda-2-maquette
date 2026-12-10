@@ -9,13 +9,14 @@ import { readFileSync } from 'node:fs';
 
 const lire = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const CSS = lire('assets/css/site.css'), PUBLIC = lire('assets/css/site-public.css'), ESPACE = lire('assets/js/espace.js'), ACCUEIL = lire('assets/js/espace-vue-accueil.js');
-const debut = CSS.indexOf('v7.38.0 · L\'espace réorganisé'); const BLOC = CSS.slice(CSS.indexOf('*/', debut) + 2);
+/* v7.39.0 : le bloc s'arrête où commence celui de la version suivante (« les écrans secondaires »), contrôlé par `secondaires-v7390.test.mjs`. */
+const debut = CSS.indexOf('v7.38.0 · L\'espace réorganisé'); const suite = CSS.indexOf('/* =====================================================================================================================\n   v7.39.0 · '); const BLOC = CSS.slice(CSS.indexOf('*/', debut) + 2, suite);
 const P = 'html[data-page="espace"]:not(#_):not(#__)';
 const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
 const contraste = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
 
 test('le bloc existe, après celui de la v7.37.0, et il n\'habille que l\'espace', () => {
-  assert.ok(debut > CSS.indexOf('v7.37.0 · « Clair et net », plus vivant')); assert.equal(CSS.indexOf('v7.39.0 · '), -1, 'ce test borne le bloc à la fin de la feuille : à revoir quand une version suivante écrit des styles');
+  assert.ok(debut > CSS.indexOf('v7.37.0 · « Clair et net », plus vivant')); assert.ok(suite > debut, 'le bloc v7.39.0 suit celui-ci');
   const sans = BLOC.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media[^{]+\{/g, '');
   const couper = (liste) => { const out = []; let d = 0, c = ''; for (const ch of liste) { if (ch === '(') d += 1; if (ch === ')') d -= 1; if (ch === ',' && d === 0) { out.push(c); c = ''; } else c += ch; } out.push(c); return out.map((x) => x.trim()).filter(Boolean); };
   const selecteurs = [...sans.matchAll(/([^{}]+)\{[^{}]*\}/g)].flatMap((m) => couper(m[1]));
@@ -33,8 +34,8 @@ test('le fond est neutre, la lueur a disparu, les boutons sont à plat', () => {
 });
 
 test('les têtes en couleur : blanc sur la couleur de chaque rubrique, encre sur le jaune du bonjour', () => {
-  const tete = `${P} .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier))`;
-  assert.ok(BLOC.includes(`${tete} { --t: color-mix(in oklab, var(--r) 72%, #1c1712);`), 'la tête prend la couleur de la rubrique ; le dossier de réception garde la sienne');
+  const tete = `${P} .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete)`;
+  assert.ok(BLOC.includes(`${tete} { --t: color-mix(in oklab, var(--r) 72%, #1c1712);`), 'la tête prend la couleur de la rubrique (v7.39.0 : le dossier de réception aussi)');
   assert.ok(BLOC.indexOf('@media screen and (min-width: 761px)') > 0 && BLOC.indexOf('@media screen and (min-width: 761px)') < BLOC.indexOf(tete), 'à l\'écran, à partir de 761 px seulement : imprimé, un titre blanc ne se lirait pas');
   assert.ok(!/\.espace :is\(\.esp-carte, \.esp-conseil, \.esp-service\) \{ border: 0/.test(BLOC), 'le bord d\'un pixel des cartes reste (invisible) : le retirer décale chaque écran');
   assert.match(BLOC, /@media print \{[^}]*box-shadow: none; \} \}/);

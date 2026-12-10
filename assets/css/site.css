@@ -7469,6 +7469,7 @@ html[data-page="espace"]:not(#_) .esp-initiales--5 { background: #0a7480 linear-
    - À partir de 1200 px : une réservation tient sur une ligne ; Aujourd'hui en grille (le prochain service en bande
      horizontale, les demandes à gauche sur une ligne chacune, trois blocs à droite) ; dans l'Agenda, le service fermé se
      range sur le côté ; dans Site, deux moitiés de page.
+   v7.39.0 : le dossier de réception reçoit lui aussi la tête en couleur (il gardait son en-tête blanc).
    Écriture : préfixe à deux identifiants, pour passer devant les deux blocs précédents sans `!important`. Aucune
    animation nommée nouvelle : la feuille du site public reste identique.
    ===================================================================================================================== */
@@ -7485,9 +7486,9 @@ html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-bouton, .bouton), htm
 
 /* 3. Les têtes d'écran : la couleur de la rubrique, en plein (à l'écran, à partir de 761 px ; à l'impression, le titre resterait blanc sur le papier) */
 @media screen and (min-width: 761px) {
-  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) { --t: color-mix(in oklab, var(--r) 72%, #1c1712); --t-s: color-mix(in oklab, var(--r) 62%, #1c1712); --t-e: color-mix(in oklab, var(--r) 80%, #000); background: var(--r) linear-gradient(135deg, var(--r) 0%, color-mix(in oklab, var(--r) 76%, #1c1712) 100%); color: #fff; border: 0; border-radius: var(--e-r-carte); box-shadow: 0 18px 40px -22px color-mix(in oklab, var(--r) 70%, transparent); position: relative; overflow: hidden; isolation: isolate; }
-  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier))::before { content: ""; position: absolute; z-index: -1; inset: auto -90px -210px auto; width: 420px; height: 420px; border-radius: 50%; background: rgba(255, 255, 255, .07); box-shadow: -150px 60px 0 40px rgba(255, 255, 255, .045); pointer-events: none; }
-  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) :is(h2, h3, h4, p, small, label, b, strong, a, summary, .esp-lien, span):not(:is(.esp-onglets, .esp-pastille, .esp-source, .esp-filtre, .esp-jour, .esp-bouton, .bouton, .esp-rond, .esp-segment, select, [role="tablist"]) *, .esp-pastille, .esp-source) { color: #fff; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete) { --t: color-mix(in oklab, var(--r) 72%, #1c1712); --t-s: color-mix(in oklab, var(--r) 62%, #1c1712); --t-e: color-mix(in oklab, var(--r) 80%, #000); background: var(--r) linear-gradient(135deg, var(--r) 0%, color-mix(in oklab, var(--r) 76%, #1c1712) 100%); color: #fff; border: 0; border-radius: var(--e-r-carte); box-shadow: 0 18px 40px -22px color-mix(in oklab, var(--r) 70%, transparent); position: relative; overflow: hidden; isolation: isolate; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete)::before { content: ""; position: absolute; z-index: -1; inset: auto -90px -210px auto; width: 420px; height: 420px; border-radius: 50%; background: rgba(255, 255, 255, .07); box-shadow: -150px 60px 0 40px rgba(255, 255, 255, .045); pointer-events: none; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete) :is(h2, h3, h4, p, small, label, b, strong, a, summary, dt, dd, .esp-lien, span):not(:is(.esp-onglets, .esp-pastille, .esp-source, .esp-filtre, .esp-jour, .esp-bouton, .bouton, .esp-rond, .esp-segment, select, [role="tablist"]) *, .esp-pastille, .esp-source) { color: #fff; }
   /* les tuiles de filtre et les jours : en creux, le choix en blanc */
   html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) .esp-bande :is(.esp-filtre--tuile, .esp-jour):not([aria-pressed="true"]) { background: var(--t); color: #fff; border-color: transparent; box-shadow: none; }
   html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) .esp-bande :is(.esp-filtre--tuile, .esp-jour):not([aria-pressed="true"]) :is(.esp-filtre__nom, .esp-filtre__n, .esp-filtre__n span, .esp-jour__nom, .esp-jour__n, .esp-jour > b) { color: #fff; opacity: 1; }
@@ -7499,14 +7500,14 @@ html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-bouton, .bouton), htm
   html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) .esp-bande .esp-filtre--tuile[aria-pressed="true"] .esp-filtre__ico { background: var(--r); color: #fff; }
   html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) .esp-bande .esp-filtre--tuile:not([aria-pressed="true"]) .esp-filtre__ico { background: rgba(255, 255, 255, .16); color: #fff; }
   /* les boutons d'une tête : le plein devient blanc, le teinté passe en creux */
-  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) :is(.bouton, .esp-bouton--ok, .esp-ajouter) { background: var(--e-surface); color: var(--t-e); border-color: transparent; }
-  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) :is(.bouton, .esp-bouton--ok, .esp-ajouter):hover { background: color-mix(in oklab, var(--r) 10%, #fff); color: var(--t-e); }
-  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) :is(.bouton, .esp-bouton--ok, .esp-ajouter) * { color: inherit; }
-  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) :is(.esp-bouton:not(.esp-bouton--ok):not(.esp-ajouter), .esp-rond, .esp-mise__acces) { background: var(--t); color: #fff; border-color: transparent; }
-  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) :is(.esp-bouton:not(.esp-bouton--ok):not(.esp-ajouter), .esp-rond, .esp-mise__acces):hover { background: var(--t-s); color: #fff; }
-  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) :is(.esp-bouton:not(.esp-bouton--ok):not(.esp-ajouter), .esp-rond, .esp-mise__acces) * { color: #fff; }
-  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) :is(input, select) { background: var(--e-surface); border-color: transparent; color: #1c1712; }
-  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete:not(.esp-rec-tete--dossier)) :is(.esp-pastille, .esp-source) { background: var(--e-surface); color: var(--t-e); border-color: transparent; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete) :is(.bouton, .esp-bouton--ok, .esp-ajouter) { background: var(--e-surface); color: var(--t-e); border-color: transparent; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete) :is(.bouton, .esp-bouton--ok, .esp-ajouter):hover { background: color-mix(in oklab, var(--r) 10%, #fff); color: var(--t-e); }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete) :is(.bouton, .esp-bouton--ok, .esp-ajouter) * { color: inherit; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete) :is(.esp-bouton:not(.esp-bouton--ok):not(.esp-ajouter), .esp-rond, .esp-mise__acces) { background: var(--t); color: #fff; border-color: transparent; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete) :is(.esp-bouton:not(.esp-bouton--ok):not(.esp-ajouter), .esp-rond, .esp-mise__acces):hover { background: var(--t-s); color: #fff; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete) :is(.esp-bouton:not(.esp-bouton--ok):not(.esp-ajouter), .esp-rond, .esp-mise__acces) * { color: #fff; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete) :is(input, select) { background: var(--e-surface); border-color: transparent; color: #1c1712; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete) :is(.esp-pastille, .esp-source) { background: var(--e-surface); color: var(--t-e); border-color: transparent; }
   html[data-page="espace"]:not(#_):not(#__) .esp-vue[data-vue="site"] .esp-bande { padding-top: 18px; padding-bottom: 18px; }
   /* Aujourd'hui : la bande du bonjour, au soleil, texte à l'encre */
   html[data-page="espace"]:not(#_):not(#__) .esp-vue[data-vue="jour"] .esp-hero { background: #ffd155 linear-gradient(135deg, #ffe28f 0%, #ffc02e 100%); border: 0; color: #1c1712; box-shadow: 0 18px 40px -24px rgba(214, 140, 0, .7); position: relative; overflow: hidden; isolation: isolate; }
@@ -7601,3 +7602,62 @@ html[data-page="espace"]:not(#_):not(#__) .espace .esp-resa__sep { font-style: n
 }
 html[data-page="espace"]:not(#_):not(#__) .esp-vue[data-vue="jour"] .esp-hero .esp-hero__resume b.est-alerte { color: #9a1035; }
 @media print { html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-carte, .esp-conseil, .esp-service, .esp-plats, .esp-clients, .esp-resas, .esp-dems, .esp-evs, .esp-offres, .esp-frise__liste, .esp-att-liste) { box-shadow: none; } }
+
+/* =====================================================================================================================
+   v7.39.0 · Les écrans secondaires (suite de la v7.38.0 : « ok, go la suite », Paul, 10 décembre 2026).
+   Le style est celui que Paul a validé sur maquette pour les six rubriques ; il est appliqué ici à la fiche client, au
+   dossier de réception, au plan de salle et aux bilans.
+   - Dossier de réception : tête en couleur (dans le bloc v7.38.0) ; bande d'avancement en carte sans bord ; liste des
+     espaces groupée ; fiche du jour J sur deux colonnes larges à partir de 1200 px (elle tenait sur quatre colonnes
+     étroites) ; le point médian ne commence plus une ligne (code).
+   - Fiche client : chiffres à plat, séparés par des filets ; le formulaire dans un panneau gris, champs blancs.
+   - Plan de salle : la liste des réservations groupée (à partir de 1340 px, où elle est en colonne) ; le choix et le
+     repérage gardent leur cadre.
+   - Bilans : tuiles sans bord sur fond gris, chiffres en gras, « Comment est-ce compté ? » en lien ; le choix de la
+     période en contrôle segmenté.
+   Même écriture et même préfixe que le bloc v7.38.0. Aucune animation nommée nouvelle.
+   ===================================================================================================================== */
+/* 1. Dossier de réception */
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-rec-bande { border-color: transparent; background: var(--e-surface); box-shadow: var(--e-ombre-carte); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-rec-espaces ul { gap: 0; border-radius: var(--e-r-carte); box-shadow: inset 0 0 0 1px var(--e-filet-fin); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-rec-espaces label { border-color: transparent; border-radius: 0; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-rec-espaces li:first-child label { border-top-left-radius: var(--e-r-carte); border-top-right-radius: var(--e-r-carte); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-rec-espaces li:last-child label { border-bottom-left-radius: var(--e-r-carte); border-bottom-right-radius: var(--e-r-carte); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-rec-espaces li + li label:not(:has(input:checked)) { box-shadow: inset 0 1px 0 var(--e-filet-fin); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-rec-espaces label:has(input:checked) { border-color: var(--esp-vert); }
+@media (min-width: 1200px) {
+  html[data-page="espace"]:not(#_):not(#__) .esp-rec-fiche { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 44px; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-rec-fiche dl div { grid-template-columns: minmax(0, 190px) minmax(0, 1fr); }
+}
+
+/* 2. Fiche client */
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-fiche__chiffres { gap: 0; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-fiche__chiffres li { background: transparent; border-radius: 0; padding: 4px 18px 8px; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-fiche__chiffres li:first-child { padding-left: 0; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-fiche__chiffres li + li { box-shadow: inset 1px 0 0 var(--e-filet-fin); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-fiche__chiffres b { font-weight: 800; letter-spacing: -.03em; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-fiche__form { background: var(--couleur-fond); border-color: transparent; box-shadow: none; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-fiche__form :is(textarea, input:not([type="checkbox"])) { background-color: var(--e-surface); }
+
+/* 3. Plan de salle : la liste des réservations, groupée quand elle est en colonne */
+@media screen and (min-width: 1340px) {
+  html[data-page="espace"]:not(#_):not(#__) .esp-salle-carte > .esp-salle__resas { gap: 0; border-radius: var(--e-r-carte); box-shadow: inset 0 0 0 1px var(--e-filet-fin); }
+  html[data-page="espace"]:not(#_):not(#__) .esp-salle-carte > .esp-salle__resas .esp-etiquette { border-radius: 0; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-salle-carte > .esp-salle__resas .esp-etiquette:first-child { border-top-left-radius: var(--e-r-carte); border-top-right-radius: var(--e-r-carte); }
+  html[data-page="espace"]:not(#_):not(#__) .esp-salle-carte > .esp-salle__resas .esp-etiquette:last-child { border-bottom-left-radius: var(--e-r-carte); border-bottom-right-radius: var(--e-r-carte); }
+  html[data-page="espace"]:not(#_):not(#__) .esp-salle-carte > .esp-salle__resas .esp-etiquette:not([aria-pressed="true"]):not(.est-reperee) { border-color: transparent; background: transparent; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-salle-carte > .esp-salle__resas .esp-etiquette + .esp-etiquette:not([aria-pressed="true"]):not(.est-reperee) { box-shadow: inset 0 1px 0 var(--e-filet-fin); }
+  html[data-page="espace"]:not(#_):not(#__) .esp-salle-carte > .esp-salle__resas .esp-etiquette:not([aria-pressed="true"]):not(.est-reperee):hover { background: var(--couleur-fond); }
+}
+
+/* 4. Bilans */
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-bilan__tuile { border-color: transparent; background: var(--couleur-fond); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-bilan__tuile:hover { border-color: transparent; background: var(--e-gris); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-bilan__tuile[aria-expanded="true"] { border-color: transparent; background: var(--e-surface); box-shadow: inset 0 0 0 2px var(--couleur-texte); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-bilan__ind.est-nd .esp-bilan__tuile { border-color: var(--couleur-ligne); background: transparent; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-bilan__valeur b { font-weight: 800; letter-spacing: -.03em; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-bilan__voir { color: var(--lien); text-decoration: none; font-weight: 700; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-bilan__tuile:hover .esp-bilan__voir { text-decoration: underline; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-bilan__periodes { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: var(--e-r-champ); background: var(--e-gris); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-bilan__periodes .esp-metier__bouton { border-color: transparent; background: transparent; color: var(--couleur-texte); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-bilan__periodes .esp-metier__bouton[aria-pressed="true"] { background: var(--e-surface); color: var(--couleur-texte); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
