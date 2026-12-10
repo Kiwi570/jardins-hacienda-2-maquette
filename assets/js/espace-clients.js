@@ -40,7 +40,7 @@ const slug = (nom) => simplifier(nom || '').replace(/[^a-z0-9]+/g, '-').replace(
 export function initiales(nom) {
   const mots = /^sans nom$/i.test(String(nom || '').trim()) ? [] : String(nom || '').split(/[\s\-]+/).map((m) => m.replace(/^[dl]['’]/i, '')).filter((m) => /^\p{L}/u.test(m) && !/^(et|de|du|des|la|le|les)$/i.test(m));
   const lettres = mots.length ? (mots[0][0] + (mots.length > 1 ? mots[mots.length - 1][0] : '')).toUpperCase() : '?';
-  return { lettres, teinte: mots.length ? ([...mots.join('')].reduce((n, c, i) => n + c.codePointAt(0) * (i + 1), 0) % 3) + 1 : 1 };
+  return { lettres, teinte: mots.length ? ([...mots.join('')].reduce((n, c, i) => n + c.codePointAt(0) * (i + 1), 0) % 5) + 1 : 1 };
 }
 export const cleNom = (nom) => (slug(nom) ? `n-${slug(nom)}` : '');
 /**

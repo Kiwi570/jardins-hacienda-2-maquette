@@ -9,7 +9,8 @@ const CSS = lire('assets/css/site.css'), PAGE = lire('source/pages/espace.mjs'),
 const REC = lire('assets/js/espace-vue-receptions.js'), COM = lire('assets/js/espace-vue-commerce.js'), DEM = lire('assets/js/espace-vue-demandes.js'), SALLE = lire('assets/js/espace-vue-salle.js');
 
 test('la ligne du titre d\'un écran est souple et garde une place pour les outils de l\'écran', () => {
-  assert.match(PAGE, /class="esp-vue__tete"><h2 class="esp-vue__titre"[^>]*>\$\{nom\}<\/h2><div class="esp-vue__outils" data-esp-outils-vue="\$\{id\}"><\/div>/);
+  /* v7.37.0 : le titre porte l'icône de la rubrique, muette pour les lecteurs d'écran. */
+  assert.match(PAGE, /class="esp-vue__tete"><h2 class="esp-vue__titre"[^>]*><span class="esp-vue__ico" aria-hidden="true">\$\{brut\(ico\)\}<\/span>\$\{nom\}<\/h2><div class="esp-vue__outils" data-esp-outils-vue="\$\{id\}"><\/div>/);
   assert.match(CSS, /\.esp-vue__tete \{ display: flex; flex-wrap: wrap;/);
   assert.doesNotMatch(CSS, /\.esp-metier(--ordi|-tel) \{[^}]*position: absolute/, '« Voir comme » n\'est pas fixé à un endroit de la page');
 });

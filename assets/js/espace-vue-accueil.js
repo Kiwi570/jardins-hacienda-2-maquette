@@ -89,8 +89,10 @@ export function creerAccueil(X) {
     /* Les demandes en attente sont listées juste dessous, la plus ancienne d'abord : seule leur carte d'ensemble est une priorité. */
     const { ligneResa } = X, att = X.enAttente(), autres = [...X.demandesEnAttente()].sort((x, y) => String(x.cree).localeCompare(String(y.cree))), total = att.length + autres.length;
     const l = prioritesVues(a, vue), vus = etat.prioToutes ? l : l.slice(0, 4);
-    const carte = (c) => `<li class="esp-conseil" data-conseil="${e(c.id)}" data-prio-genre="${e(c.genre)}"><div class="esp-conseil__texte"><p class="esp-conseil__titre">${e(typo(c.titre))}</p><p class="esp-conseil__detail">${e(typo(c.raison))}</p>
-          ${c.concerne ? `<p class="esp-conseil__concerne" data-prio-concerne><span>Concerne</span> ${e(typo(c.concerne))}</p>` : ''}</div>
+    /* v7.37.0 : la carte porte la rubrique où elle mène (sa couleur) et, devant « Concerne », l'icône de cette rubrique, reprise de la barre de navigation. */
+    const icoRubrique = (v) => (v ? `<i class="esp-conseil__ico" aria-hidden="true">${document.querySelector(`.esp-nav__lien[data-esp-vue="${v}"] .esp-ico`)?.innerHTML || ''}</i>` : '');
+    const carte = (c) => `<li class="esp-conseil" data-conseil="${e(c.id)}" data-prio-genre="${e(c.genre)}" data-prio-rubrique="${e(c.rubrique || '')}"><div class="esp-conseil__texte"><p class="esp-conseil__titre">${e(typo(c.titre))}</p><p class="esp-conseil__detail">${e(typo(c.raison))}</p>
+          ${c.concerne ? `<p class="esp-conseil__concerne" data-prio-concerne>${icoRubrique(c.rubrique)}<span>Concerne</span> ${e(typo(c.concerne))}</p>` : ''}</div>
         <p class="esp-conseil__actions"><button type="button" class="esp-bouton esp-bouton--ok" ${c.directe ? `data-faire-priorite="${e(c.id)}"` : `data-faire-conseil="${e(c.id)}"`}>${e(c.bouton)}</button><button type="button" class="esp-bouton esp-bouton--discret" data-taire-conseil="${e(c.id)}" aria-label="Plus tard : ${e(c.titre)}">Plus tard</button></p></li>`;
     const prio = vus.length ? `<ol class="esp-conseils__liste esp-prio" data-prio-liste>${vus.map(carte).join('')}</ol>
         ${l.length > 4 ? `<p class="esp-plus esp-conseils__reste"><button type="button" class="esp-lien" data-prio-toutes aria-expanded="${etat.prioToutes}">${etat.prioToutes ? 'Ne garder que les quatre premières' : `Voir les ${l.length - 4 > 1 ? `${l.length - 4} autres priorités` : 'la priorité suivante'}`.replace('Voir les la', 'Voir la')}</button></p>` : ''}
@@ -178,11 +180,11 @@ export function creerAccueil(X) {
        « Voir comme », et les raccourcis de la vue. La photo vient de la feuille de style (vraie photo de la salle). */
     const nbPrio = prioritesVues(a, vue).length;
     const phrase = `${p ? `${p.nom.toLowerCase().replace(/^./, (c) => c.toUpperCase())}, les arrivées vont de ${heure(hhmm(servicesDe(ctx().R).find((s) => s.id === p.service).d))} à ${heure(hhmm(servicesDe(ctx().R).find((s) => s.id === p.service).f))}.` : 'Pas de service à venir.'} ${nbPrio ? `${nbPrio > 1 ? `${pluriel(nbPrio, 'priorité')} demandent` : 'Une priorité demande'} votre attention.` : 'Rien ne presse.'}`;
-    const tuile = (n, mot, alerte = false) => `<li${alerte && n ? ' class="est-alerte"' : ''}><b>${n}</b> <span>${mot}</span></li>`;
+    const tuile = (n, mot, alerte = false, teinte = '') => `<li${alerte && n ? ' class="est-alerte"' : ''}${teinte ? ` data-teinte="${teinte}"` : ''}><b>${n}</b> <span>${mot}</span></li>`;
     /* Les chiffres du jour, sous deux formes qui disent les mêmes nombres : trois tuiles sur grand écran, une phrase en dessous
        de 1280 px (la feuille de style n'en montre qu'une). Sans service à venir, il reste les demandes s'il y en a. */
-    const chiffres = [...(p ? [[p.confirmees + p.accueillies, p.confirmees + p.accueillies > 1 ? 'réservations' : 'réservation'], [p.couvertsAttendus, p.couvertsAttendus > 1 ? 'couverts attendus' : 'couvert attendu']] : []),
-      ...(p || nbDem ? [[nbDem, `${nbDem > 1 ? 'demandes' : 'demande'} à traiter, toutes activités confondues`, true]] : [])];
+    const chiffres = [...(p ? [[p.confirmees + p.accueillies, p.confirmees + p.accueillies > 1 ? 'réservations' : 'réservation', false, 'resas'], [p.couvertsAttendus, p.couvertsAttendus > 1 ? 'couverts attendus' : 'couvert attendu', false, 'couverts']] : []),
+      ...(p || nbDem ? [[nbDem, `${nbDem > 1 ? 'demandes' : 'demande'} à traiter, toutes activités confondues`, true, 'demandes']] : [])];
     const bandeau = (raccourcis) => `<header class="esp-hero esp-bonjour${metier && !raccourcis ? ' esp-hero--coin' : ''}" data-hero>
         <div class="esp-hero__texte">
           <p class="esp-hero__date">${e(maj(fmt(A.iso)))}</p>

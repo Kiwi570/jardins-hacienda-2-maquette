@@ -136,7 +136,10 @@ export function priorites(ctx, S, salle, minute) {
   const svDit = ps ? nomService(ctx, ps.date, ps.service) : '';
   const concerne = (c) => c.concerne || (/^(placer|installer|retard|table|remettre)-/.test(c.id) ? `Service : ${svDit.toLowerCase()}` : /^venue-/.test(c.id) ? 'Une réservation' : c.genre === 'attente' ? 'Liste d\'attente' : c.genre === 'dossier' ? 'Dossier de réception'
     : c.genre === 'complet' ? 'Un service de la semaine' : c.genre === 'table' ? 'Demandes de table' : c.genre === 'evenement' ? 'Une soirée' : c.genre === 'annonce' ? 'Le site' : GENRES[c.genre] ? `Demande · ${GENRES[c.genre].nom.toLowerCase()}` : '');
-  return out.filter((c) => tu[c.id] !== ctx.auj).map((c) => ({ ...c, raison: c.raison || c.detail || '', concerne: concerne(c), directe: /^(placer|taches|installer|retard|table|remettre|attente|venue|rec|cmd|demandes)-/.test(c.id) }));
+  /* v7.37.0 : la rubrique où mène la priorité, pour sa couleur et son icône. Rien d'autre n'en dépend ; sans rubrique, la carte reste à l'encre. */
+  const rubrique = (c) => (/^(placer|installer|retard|table|remettre|venue)-/.test(c.id) || c.genre === 'attente' || c.genre === 'complet' ? 'resas' : c.genre === 'evenement' ? 'carte' : c.genre === 'annonce' ? 'site'
+    : c.genre === 'dossier' || c.genre === 'table' || GENRES[c.genre] || /^(rec|cmd|demandes)-/.test(c.id) || /^(Commande|Retraits|Demandes)/.test(c.concerne || '') ? 'demandes' : '');
+  return out.filter((c) => tu[c.id] !== ctx.auj).map((c) => ({ ...c, raison: c.raison || c.detail || '', concerne: concerne(c), rubrique: rubrique(c), directe: /^(placer|taches|installer|retard|table|remettre|attente|venue|rec|cmd|demandes)-/.test(c.id) }));
 }
 
 /**

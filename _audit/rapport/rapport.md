@@ -1,15 +1,15 @@
 # Rapport d’audit
 
-Projet : `jardins-hacienda-2-maquette` · 09/12/2026 03:18:12 · 16 min · 1 page(s) · audit complet ciblé sur /espace (étapes : parcours)
+Projet : `jardins-hacienda-2-maquette` · 10/12/2026 15:56:23 · 1 min · 1 page(s) · audit complet ciblé sur /espace (étapes : fichiers, mesures)
 
 ## Résumé
 
 - Statut : **tout a tourné, aucun échec**
-- Passe : `20261209-020227-complet-cible-partiel` · version ?v=7
+- Passe : `20261210-145532-complet-cible-partiel` · version ?v=7
 - Échecs : **0**
 - À regarder : **0**
 - Non lancé : **0**
-- Contrôles passés : intro accélérable et passable (7), menu (1), clavier (1), liens et boutons (1), liens profonds (4), liens vers la page en cours (1), espace : mesures (5), espace : balayage (1), parcours du projet (1)
+- Contrôles passés : vercel.json (1), .vercelignore (1), robots.txt (1), numéro de version (1), langues (1), mesures (39), balayage (1)
 
 ## Passes de cette version (?v=7)
 
@@ -248,7 +248,25 @@ Chaque passe garde son rapport dans `_audit/passes/` : une relance ciblée ne fa
 | 20261209-012019-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
 | 20261209-013727-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
 | 20261209-014633-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
-| **20261209-020227-complet-cible-partiel** (celle-ci) | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261209-020227-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-123746-complet-cible-partiel | complet | /espace | fichiers, mesures | 0 | 0 | 0 | complet |
+| 20261210-123914-complet-cible-partiel | complet | /espace | parcours | 1 | 0 | 0 | échecs |
+| 20261210-124946-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-130041-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-130404-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-130852-complet-cible-partiel | complet | /espace | parcours | 2 | 0 | 0 | échecs |
+| 20261210-131801-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-131948-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 1 | INCOMPLET |
+| 20261210-132250-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-133443-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-133950-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-135150-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-135707-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-142844-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-143812-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-144725-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261210-145044-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| **20261210-145532-complet-cible-partiel** (celle-ci) | complet | /espace | fichiers, mesures | 0 | 0 | 0 | complet |
 
 ## Échecs
 
@@ -265,9 +283,13 @@ Tout a été lancé.
 
 ## Repères
 
+- Numéro de version des fichiers : ?v=7
+- Journal v7 : 13 étape(s) notée(s), 532 min de travail pour 515 min de budget, 0 min d’attente de l’utilisateur.
+- Journal : « audit standard (deux passages) et corrections » 79 min pour 35 prévues.
+- Journal : « test « vrai visiteur » (7 missions, deux formats) et « regard neuf » (agents séparés) » 48 min pour 30 prévues.
+- Journal : « corrections d'après le visiteur et le regard neuf (assiette en vraie photo, agenda, Saint-Sylvestre, heures, typographie, ancres) » 45 min pour 30 prévues.
+- Journal : « audit complet, corrections et contre-audit ciblé » 64 min pour 30 prévues.
 - Accessibilité : axe-core 4.14.1 en plus des contrôles intégrés.
-- Changements de hauteur /espace : aucun effet ScrollTrigger, rien à recalculer.
-- Mode calme retiré de la maquette (config.sansModeCalme) : étape sans objet.
 
 ## Fichiers
 

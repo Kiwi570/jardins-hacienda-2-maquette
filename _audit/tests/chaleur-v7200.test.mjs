@@ -16,8 +16,8 @@ test('les initiales d\'une fiche : deux lettres au plus, tirées du nom tel qu\'
   assert.equal(l('Jean-Pierre d\'Ormesson'), 'JO'); assert.equal(l('élodie'), 'É'); assert.equal(l('de la Tour'), 'T');
   /* Sans nom lisible : un point d'interrogation, jamais des lettres inventées. */
   for (const n of ['', null, undefined, 'Sans nom', '06 12 34 56 78']) assert.equal(l(n), '?');
-  /* La teinte ne dépend que du nom : la même pour un même nom, entre 1 et 3. */
-  for (const n of ['Aurélie et Marc', 'Famille Weber', 'Hugo S.', '']) { const t = initiales(n).teinte; assert.ok([1, 2, 3].includes(t)); assert.equal(initiales(n).teinte, t); }
+  /* La teinte ne dépend que du nom : la même pour un même nom, entre 1 et 5 (v7.37.0 : cinq couleurs d'initiales au lieu de trois). */
+  for (const n of ['Aurélie et Marc', 'Famille Weber', 'Hugo S.', '']) { const t = initiales(n).teinte; assert.ok([1, 2, 3, 4, 5].includes(t)); assert.equal(initiales(n).teinte, t); }
 });
 
 test('les jauges d\'Aujourd\'hui comparent deux nombres du service, jamais une capacité supposée', () => {

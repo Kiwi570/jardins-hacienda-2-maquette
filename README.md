@@ -84,8 +84,10 @@ Transition entre les pages (v7.5) : un papier crème qui monte en cloche depuis 
 
 > **Site public, v7.21.0.** À l'ordinateur, les deux scènes de l'accueil qui restent à l'écran (« La carte de la semaine », « Le Restaurant ») demandent moins de défilement : l'accueil passe de 16 à 14,6 écrans. Réceptions : un rappel « Demander une réception » sous les espaces. Détail : `_exploitation/livraison-v7.21.0.md`.
 
-## L'espace restaurateur (démonstration, allure v7.36.0)
+## L'espace restaurateur (démonstration, allure v7.37.0)
 
+> **v7.37.0 — « Clair et net », plus vivant.** Après avoir vu la v7.36.0 sur son écran, Paul l'a voulue plus moderne et plus ludique. L'espace gagne de la couleur (une lueur et des bandes à la teinte de la rubrique, des tuiles colorées, des priorités à la couleur de leur rubrique), perd du gris (boutons teintés, choix actif coloré) et s'anime au survol, au clic et au changement d'écran. Les vignettes photo des bandes sont retirées. Le site public ne change pas. Détail : `_exploitation/livraison-v7.37.0.md`.
+>
 > **v7.36.0 — « Clair et net » : la nouvelle allure de l'espace.** À la demande de Paul (« sobre mais ultra moderne et ludique, à la Apple »), l'espace change d'allure, lui seul : fond gris très clair et cartes blanches, titres en Manrope gras, une couleur par rubrique en petites touches (icône de la barre, chiffres, bouton principal), barre de gauche claire, photos du lieu en vignettes, contrôles segmentés, pastilles. Le site public garde crème, Fraunces, rouge et or ; les documents imprimés aussi. Aucune règle ni donnée ne change. Détail : `_exploitation/livraison-v7.36.0.md`.
 >
 > **v7.35.0 — L'accueil du site public, deux fois moins de temps d'arrêt au défilement.** Les deux couleurs de l'en-tête sont posées sur l'en-tête, plus sur la racine de la page : le navigateur ne recalcule plus toute la page à chaque section. Rien ne change à l'écran ; le contrôle « fluidité » de l'audit échoue encore sur l'accueil. Mesures : `_exploitation/livraison-v7.35.0.md`.
