@@ -84,8 +84,10 @@ Transition entre les pages (v7.5) : un papier crème qui monte en cloche depuis 
 
 > **Site public, v7.21.0.** À l'ordinateur, les deux scènes de l'accueil qui restent à l'écran (« La carte de la semaine », « Le Restaurant ») demandent moins de défilement : l'accueil passe de 16 à 14,6 écrans. Réceptions : un rappel « Demander une réception » sous les espaces. Détail : `_exploitation/livraison-v7.21.0.md`.
 
-## L'espace restaurateur (démonstration, allure v7.38.0)
+## L'espace restaurateur (démonstration, allure v7.39.0)
 
+> **v7.39.0 — Les écrans secondaires.** Le style de la v7.38.0 gagne les écrans mis de côté : le dossier de réception (tête en couleur, fiche du jour J sur deux colonnes larges, liste des espaces groupée), le plan de salle (liste groupée), la fiche client (chiffres à plat) et les bilans (tuiles sans bord, période en contrôle segmenté). Le site public ne change pas. Détail : `_exploitation/livraison-v7.39.0.md`.
+>
 > **v7.38.0 — L'espace réorganisé.** Paul a relevé sur son écran des textes qui dépassent, des éléments mal placés et une allure datée. L'espace est rangé : Aujourd'hui sur une grille, une ligne par réservation, des listes groupées dans une seule carte, « Site » en deux moitiés de page. L'allure suit : fond gris neutre, boutons à plat, tête de chaque écran à la couleur pleine de sa rubrique. Le site public ne change pas. Détail : `_exploitation/livraison-v7.38.0.md`.
 >
 > **v7.37.0 — « Clair et net », plus vivant.** Après avoir vu la v7.36.0 sur son écran, Paul l'a voulue plus moderne et plus ludique. L'espace gagne de la couleur (une lueur et des bandes à la teinte de la rubrique, des tuiles colorées, des priorités à la couleur de leur rubrique), perd du gris (boutons teintés, choix actif coloré) et s'anime au survol, au clic et au changement d'écran. Les vignettes photo des bandes sont retirées. Le site public ne change pas. Détail : `_exploitation/livraison-v7.37.0.md`.
