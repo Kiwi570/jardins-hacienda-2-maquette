@@ -26,7 +26,7 @@ test('le bandeau d\'Aujourd\'hui : la date, le salut, une phrase, les chiffres d
   assert.match(VUE, /const bandeau = \(raccourcis\) => `<header class="esp-hero esp-bonjour\$\{metier && !raccourcis \? ' esp-hero--coin' : ''\}" data-hero>/);
   assert.match(VUE, /<p class="esp-hero__date">\$\{e\(maj\(fmt\(A\.iso\)\)\)\}<\/p>/);
   /* Les chiffres viennent du service et des demandes : les mêmes nombres que le reste de l'écran. Sans service, il reste les demandes. */
-  assert.match(VUE, /const chiffres = \[\.\.\.\(p \? \[\[p\.confirmees \+ p\.accueillies, [^\]]*\], \[p\.couvertsAttendus, [^\]]*\]\] : \[\]\),\s*\.\.\.\(p \|\| nbDem \? \[\[nbDem, `\$\{nbDem > 1 \? 'demandes' : 'demande'\} à traiter, toutes activités confondues`, true\]\] : \[\]\)\];/);
+  assert.match(VUE, /const chiffres = \[\.\.\.\(p \? \[\[p\.confirmees \+ p\.accueillies, [^\]]*\], \[p\.couvertsAttendus, [^\]]*\]\] : \[\]\),\s*\.\.\.\(p \|\| nbDem \? \[\[nbDem, `\$\{nbDem > 1 \? 'demandes' : 'demande'\} à traiter, toutes activités confondues`, true, 'demandes'\]\] : \[\]\)\];/);
   /* Une seule liste alimente les trois tuiles et la phrase : elles ne peuvent pas diverger. */
   assert.match(VUE, /<ul class="esp-hero__chiffres" data-hero-chiffres>\$\{chiffres\.map\(\(c\) => tuile\(\.\.\.c\)\)\.join\(''\)\}<\/ul>\s*<p class="esp-hero__resume" data-hero-resume>\$\{chiffres\.map\(/);
   assert.match(BLOC, /\.esp-hero__resume \{ display: none;/);
@@ -55,7 +55,8 @@ test('le site public ne reçoit rien du nouvel habillage', () => {
 
 test('le titre de la rubrique reste dans la page, masqué à l\'œil sur Aujourd\'hui, et revient en repère sur un écran secondaire', () => {
   assert.match(ESPACE, /const t = \$\('\.esp-vue\[data-vue="jour"\] > \.esp-vue__tete', root\); if \(t\) t\.classList\.toggle\('visuellement-cache', !t\.parentElement\.classList\.contains\('est-sous-ecran'\)\);/);
-  assert.match(PAGE, /<div class="esp-vue__tete"><h2 class="esp-vue__titre" id="vue-jour" tabindex="-1">Aujourd(?:'|&#39;|&#x27;)hui<\/h2>/);
+  /* v7.37.0 : devant le nom, l'icône de la rubrique (muette). */
+  assert.match(PAGE, /<div class="esp-vue__tete"><h2 class="esp-vue__titre" id="vue-jour" tabindex="-1"><span class="esp-vue__ico" aria-hidden="true"><svg[\s\S]*?<\/svg><\/span>Aujourd(?:'|&#39;|&#x27;)hui<\/h2>/);
   /* Pas de masquage par la feuille de style : la classe du socle fait foi (l'audit la connaît). */
   assert.doesNotMatch(BLOC, /\.esp-vue\[data-vue="jour"\] > \.esp-vue__tete \{/);
 });

@@ -151,8 +151,8 @@ export default (c) => {
         </div>
       </nav>
       <div class="esp-vues">
-        ${VUES.map(([id, nom], i) => html`<section class="esp-vue" data-vue="${id}" aria-labelledby="vue-${id}"${i ? brut(' hidden') : ''}>
-          <div class="esp-vue__tete"><h2 class="esp-vue__titre" id="vue-${id}" tabindex="-1">${nom}</h2><div class="esp-vue__outils" data-esp-outils-vue="${id}"></div></div>
+        ${VUES.map(([id, nom, , ico], i) => html`<section class="esp-vue" data-vue="${id}" aria-labelledby="vue-${id}"${i ? brut(' hidden') : ''}>
+          <div class="esp-vue__tete"><h2 class="esp-vue__titre" id="vue-${id}" tabindex="-1"><span class="esp-vue__ico" aria-hidden="true">${brut(ico)}</span>${nom}</h2><div class="esp-vue__outils" data-esp-outils-vue="${id}"></div></div>
           <div class="esp-vue__corps" data-esp-rendu="${id}"></div>
         </section>`)}
       </div>

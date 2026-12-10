@@ -4,24 +4,25 @@
    documents imprimés gardent l'identité de la maison. L'apparence elle-même est vérifiée à l'écran par l'audit. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 
 const lire = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const CSS = lire('assets/css/site.css'), PUBLIC = lire('assets/css/site-public.css'), V = lire('assets/js/espace-vue-clients.js');
 /* Le bloc : ce qui suit son commentaire d'en-tête, jusqu'à la fin de la feuille. */
-const debut = CSS.indexOf('v7.36.0 · « Clair et net »'); const BLOC = CSS.slice(CSS.indexOf('*/', debut) + 2);
+/* v7.37.0 : le bloc s'arrête où commence celui de la version suivante (« plus vivant »), écrit de la même façon et contrôlé par `vivant-v7370.test.mjs`. */
+const debut = CSS.indexOf('v7.36.0 · « Clair et net »'); const suite = CSS.indexOf('/* =====================================================================================================================\n   v7.37.0 · '); const BLOC = CSS.slice(CSS.indexOf('*/', debut) + 2, suite);
 const P = 'html[data-page="espace"]:not(#_)';
 const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
 const contraste = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
 const valeur = (nom) => (BLOC.match(new RegExp(`${nom}:\\s*([^;]+);`)) || [])[1];
 
-test('le bloc existe, il est le dernier de la feuille, et il n\'habille que l\'espace', () => {
-  assert.ok(debut > 0); assert.equal(CSS.indexOf('v7.37.0 · '), -1, 'ce test borne le bloc à la fin de la feuille : à revoir quand une version suivante écrit des styles');
+test('le bloc existe et il n\'habille que l\'espace', () => {
+  assert.ok(debut > 0); assert.ok(suite > debut);
   const sans = BLOC.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media[^{]+\{/g, '');
   /* Une liste de sélecteurs se coupe aux virgules du premier niveau, pas à celles d'un `:is(…)`. */
   const couper = (liste) => { const out = []; let d = 0, c = ''; for (const ch of liste) { if (ch === '(') d += 1; if (ch === ')') d -= 1; if (ch === ',' && d === 0) { out.push(c); c = ''; } else c += ch; } out.push(c); return out.map((x) => x.trim()).filter(Boolean); };
   const selecteurs = [...sans.matchAll(/([^{}]+)\{[^{}]*\}/g)].flatMap((m) => couper(m[1]));
-  assert.ok(selecteurs.length > 150, `${selecteurs.length} sélecteurs`);
+  assert.ok(selecteurs.length > 130, `${selecteurs.length} sélecteurs`);
   assert.deepEqual(selecteurs.filter((s) => !s.startsWith(P)), [], 'chaque sélecteur commence par le préfixe de l\'espace');
   assert.doesNotMatch(BLOC.replace(/\/\*[\s\S]*?\*\//g, ''), /!important/);
   /* La feuille du site public est fabriquée sans les règles de l'espace : elle ne reçoit rien de ce bloc. */
@@ -58,17 +59,10 @@ test('les pastilles, les initiales et la barre du téléphone restent lisibles',
   assert.match(BLOC, /@media \(max-width: 999px\) \{[\s\S]*?\.esp-nav__lien\[aria-current\] \{ background: var\(--r-c, var\(--e-gris\)\); color: color-mix\(in oklab, var\(--r, var\(--couleur-texte\)\) 82%, #000\); \}/);
 });
 
-test('les vignettes des bandes sont de vraies photos du lieu, sur grand écran seulement', () => {
-  const photos = [...new Set([...BLOC.matchAll(/url\((\/assets\/images\/vraie\/[^)]+)\)/g)].map((m) => m[1]))];
-  assert.ok(photos.length >= 5, photos.join(' ')); for (const f of photos) assert.ok(existsSync(new URL(`../..${f}`, import.meta.url)), f);
-  /* La vignette n'apparaît que sur un écran assez large et assez haut : à 1366 × 768, la carte garde toute sa largeur, pour que la
-     première priorité et la première demande restent dans le premier écran. Aujourd'hui avec ses trois tuiles attend 1600 px. */
-  const i = BLOC.indexOf('::after { content: ""; position: absolute; top: 12px; right: 12px;'); assert.ok(i > 0);
-  assert.match(BLOC.slice(BLOC.lastIndexOf('@media', i), i), /^@media screen and \(min-width: 1400px\) and \(min-height: 820px\) \{/);
-  const j = BLOC.indexOf('.esp-hero::after { content: "";'); assert.ok(j > i);
-  assert.match(BLOC.slice(BLOC.lastIndexOf('@media', j), j), /^@media screen and \(min-width: 1600px\) and \(min-height: 820px\) \{/);
-  /* Hors de ces requêtes, aucune règle du bloc n'élargit la marge droite d'une bande. */
-  assert.doesNotMatch(BLOC.replace(/@media screen and \(min-width: 1[46]00px\)[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, ''), /padding-right: (calc|2\d\dpx)/);
+test('v7.37.0 : plus de vignette photo dans les bandes (choix de Paul du 10 décembre : la couleur fait le travail)', () => {
+  assert.ok(!BLOC.includes('--e-photo')); assert.doesNotMatch(BLOC, /url\(\/assets\/images\//); assert.doesNotMatch(BLOC, /min-height: 820px/);
+  /* Plus aucune règle du bloc n'élargit la marge droite d'une bande : la carte garde toute sa largeur, à toutes les tailles d'écran. */
+  assert.doesNotMatch(BLOC, /padding-right: (calc|2\d\dpx)/);
 });
 
 test('les documents remis ou imprimés, l\'ardoise et les aperçus du site gardent l\'identité de la maison', () => {

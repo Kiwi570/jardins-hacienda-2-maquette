@@ -1,10 +1,11 @@
 {
- "id": "20261209-020227-complet-cible-partiel",
- "date": "2026-12-09T02:18:12.658Z",
+ "id": "20261210-145532-complet-cible-partiel",
+ "date": "2026-12-10T14:56:23.170Z",
  "niveau": "complet",
  "pages": "/espace",
  "etapes": [
-  "parcours"
+  "fichiers",
+  "mesures"
  ],
  "version": "7",
  "echecs": 0,
