@@ -30,8 +30,8 @@ export function creerMise(X) {
     X.corps('jour').innerHTML = typo(`
       <p class="esp-retour"><button type="button" class="esp-lien" data-mise-retour-jour><span aria-hidden="true">←</span> Aujourd'hui</button></p>
       <section class="esp-carte esp-carte--large esp-mise" aria-labelledby="mise-titre" data-mise-ecran>
-        <h3 id="mise-titre" tabindex="-1">${e(TITRE)}</h3>
-        <p class="esp-mise__intro">Un parcours facultatif, à faire dans l'ordre que vous voulez. Rien ne se règle sur cette page : chaque rubrique résume les valeurs actuelles et ouvre l'écran où elles se modifient. Revenez ici ensuite : le résumé relit les valeurs.</p>
+        <header class="esp-mise__tete"><h3 id="mise-titre" tabindex="-1">${e(TITRE)}</h3>
+        <p class="esp-mise__intro">Un parcours facultatif, à faire dans l'ordre que vous voulez. Rien ne se règle sur cette page : chaque rubrique résume les valeurs actuelles et ouvre l'écran où elles se modifient. Revenez ici ensuite : le résumé relit les valeurs.</p></header>
         ${connecte ? '<p class="esp-note-demo"><span class="esp-source">Site d\'essai</span> Les horaires sont ceux du serveur, partagés avec l\'équipe. Les capacités, la période des retraits, les offres et les cartes cadeaux restent sur cet appareil : ce ne sont pas des réglages partagés.</p>'
           : `<p class="esp-note-demo"><span class="esp-source">Démonstration</span> ${c.scenario ? 'Ce que vous changez ici reste dans ce scénario fictif.' : 'Ce que vous changez reste dans ce navigateur : la maquette n\'a pas de serveur.'} Une valeur présente n'est pas une valeur confirmée par le restaurant.</p>`}
         <p class="esp-mise__repere" data-mise-repere role="status">${e(repereDit(m.repere))}</p>
