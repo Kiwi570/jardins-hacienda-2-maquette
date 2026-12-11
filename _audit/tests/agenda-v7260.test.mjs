@@ -61,7 +61,7 @@ test('consignes développées : les bandes de l\'agenda se resserrent, à l\'ord
 
 test('l\'audit contrôle la bande d\'Agenda et l\'en-tête de Service, et rend l\'onglet de départ', () => {
   assert.match(AUDIT, /faux\('Agenda : la bande, la semaine en tuiles et le bouton d\\'ajout', ag\.bande && ag\.jours === 7 && ag\.petits === 0 && ag\.choisis === 1 && ag\.pleinChoisi && ag\.encreAutres && ag\.titre && ag\.ajout > 0 && ag\.ajout <= ag\.nav/);
-  assert.match(AUDIT, /faux\('Agenda, Service : l\\'en-tête en bande à partir de 761 px, tel quel au téléphone', sv\.tete && \(taille\.w >= 761 \? sv\.texte > 200 && sv\.rayon >= 20 && sv\.choix > 0 && sv\.choix <= sv\.ecran : sv\.texte < 80 && sv\.rayon === 0\)/);
+  assert.match(AUDIT, /faux\('Agenda, Service : l\\'en-tête en bande à partir de 761 px, tel quel au téléphone', sv\.tete && \(sv\.texte > 200 && sv\.rayon >= 20 && \(taille\.w < 761 \|\| \(sv\.choix > 0 && sv\.choix <= sv\.ecran\)\)\)/);
   assert.match(AUDIT, /await og\(depart\); await aller\(page, 'demandes'\); \}/);
 });
 

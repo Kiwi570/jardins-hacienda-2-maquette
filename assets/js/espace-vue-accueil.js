@@ -81,7 +81,7 @@ export function creerAccueil(X) {
   /* v7.17.0 : « À faire d'abord ». Le rappel de la première priorité, avec son action ; son bouton actionne celui de la liste, plus bas (une seule action, un seul chemin). */
   function dabord(a, vue) {
     const l = prioritesVues(a, vue), c = l[0]; if (!c) return '';
-    return `<section class="esp-carte esp-carte--large esp-acc__dabord" aria-labelledby="t-dabord" data-dabord="${e(c.id)}"><div class="esp-acc__dabord-texte"><p class="esp-acc__sur" id="t-dabord">À faire d'abord${l.length > 1 ? ` <span>· 1 sur ${l.length}</span>` : ''}</p>
+    return `<section class="esp-carte esp-carte--large esp-acc__dabord" aria-labelledby="t-dabord" data-dabord="${e(c.id)}" data-prio-rubrique="${e(c.rubrique || '')}"><div class="esp-acc__dabord-texte"><p class="esp-acc__sur" id="t-dabord">À faire d'abord${l.length > 1 ? ` <span>· 1 sur ${l.length}</span>` : ''}</p>
         <p class="esp-conseil__titre">${e(typo(c.titre))}</p><p class="esp-conseil__detail">${e(typo(c.raison))}</p></div>
       <p class="esp-acc__dabord-actions"><button type="button" class="esp-bouton esp-bouton--ok" data-dabord-faire="${e(c.id)}">${e(c.bouton)}</button>${l.length > 1 ? `<button type="button" class="esp-lien" data-dabord-toutes>Voir les ${l.length} priorités</button>` : ''}</p></section>`;
   }

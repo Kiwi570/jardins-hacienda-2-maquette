@@ -39,7 +39,7 @@ export function creerAttente(X) {
       : x.etat === 'refusee' ? `<p class="esp-att__rien">Le client a décliné la proposition de ${heure(p.heure || x.heure)}.</p><p class="esp-att__actions"><button type="button" class="esp-bouton" data-attente-reponse="${e(x.id)}" data-reponse="en-attente">Remettre en attente</button></p>`
       : x.etat === 'perimee' ? '<p class="esp-att__rien">La date est passée : aucune place ne s\'est libérée.</p>' : '<p class="esp-att__rien">Inscription retirée.</p>';
     return `<li class="esp-att est-${x.etat}" data-attente="${e(x.id)}">
-      <div class="esp-att__tete"><p class="esp-att__nom"><b>${e(x.nom)}</b> · ${pluriel(x.couverts, 'personne')} <span class="esp-pastille esp-pastille--att-${x.etat}">${ETATS_ATTENTE[x.etat]}</span>${x.source === 'demo' ? ' <span class="esp-source">Exemple</span>' : x.source === 'site' ? ' <span class="esp-source">Depuis le site</span>' : ''}</p>
+      <div class="esp-att__tete"><p class="esp-att__nom"><b>${e(x.nom)}</b>&nbsp;· ${pluriel(x.couverts, 'personne')} <span class="esp-pastille esp-pastille--att-${x.etat}">${ETATS_ATTENTE[x.etat]}</span>${x.source === 'demo' ? ' <span class="esp-source">Exemple</span>' : x.source === 'site' ? ' <span class="esp-source">Depuis le site</span>' : ''}</p>
         <p class="esp-att__souhait">${e(jourDit(x.date))}, ${x.periode === 'midi' ? 'le midi' : 'le soir'}, ${e(souplesseDite(x))}${x.espaces?.length ? ` · ${e(x.espaces.map((k) => ESPACES_ATTENTE[k]).join(' ou ').toLowerCase())}` : ''}</p>
         <p class="esp-att__meta">${[rangDit(x), `inscrit le ${e(quandDit(x.cree))}`, contact ? e(contact) : '', x.note ? `« ${e(x.note)} »` : ''].filter(Boolean).join(' · ')}</p></div>
       ${suite}

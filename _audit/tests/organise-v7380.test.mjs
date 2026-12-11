@@ -36,7 +36,7 @@ test('le fond est neutre, la lueur a disparu, les boutons sont à plat', () => {
 test('les têtes en couleur : blanc sur la couleur de chaque rubrique, encre sur le jaune du bonjour', () => {
   const tete = `${P} .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete)`;
   assert.ok(BLOC.includes(`${tete} { --t: color-mix(in oklab, var(--r) 72%, #1c1712);`), 'la tête prend la couleur de la rubrique (v7.39.0 : le dossier de réception aussi)');
-  assert.ok(BLOC.indexOf('@media screen and (min-width: 761px)') > 0 && BLOC.indexOf('@media screen and (min-width: 761px)') < BLOC.indexOf(tete), 'à l\'écran, à partir de 761 px seulement : imprimé, un titre blanc ne se lirait pas');
+  assert.ok(BLOC.indexOf('@media screen {') > 0 && BLOC.indexOf('@media screen {') < BLOC.indexOf(tete), 'à l\'écran seulement (v7.40.0 : à toutes les largeurs, téléphone compris) : imprimé, un titre blanc ne se lirait pas');
   assert.ok(!/\.espace :is\(\.esp-carte, \.esp-conseil, \.esp-service\) \{ border: 0/.test(BLOC), 'le bord d\'un pixel des cartes reste (invisible) : le retirer décale chaque écran');
   assert.match(BLOC, /@media print \{[^}]*box-shadow: none; \} \}/);
   for (const r of ['demandes', 'resas', 'carte', 'clients', 'site']) { const m = CSS.match(new RegExp(`--e-c-${r}: (#[0-9a-f]{6})`)); assert.ok(m, r); assert.ok(contraste('#ffffff', m[1]) >= 4.5, `${r} : blanc sur ${m[1]} = ${contraste('#ffffff', m[1]).toFixed(2)}`); }
