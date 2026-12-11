@@ -789,6 +789,10 @@ export function init(root) {
     if (t.closest('[data-editeur]')) apercuBillet(t.closest('[data-editeur]'));
   });
   root.addEventListener('change', (ev) => { if (ev.target.closest('[data-form-horaires]')) sauverHoraires(); else if (!vBilan.change(ev.target) && !vReceptions.change(ev.target) && !vAttente.change(ev.target)) vSalle.change(ev.target); });
+  /* v7.40.0 : le double clic sur le bouton d'envoi d'un formulaire. Le premier clic envoie, l'écran se redessine, et le second clic retombait sur ce qui avait pris la place du bouton (l'audit l'a montré sur une carte cadeau, au téléphone). Le second clic d'un double clic est ignoré pendant 700 ms s'il ne retombe pas dans le formulaire envoyé. Un clic simple, même rapide, n'est jamais ignoré. */
+  let envoi = { form: null, t: 0 };
+  root.addEventListener('submit', (ev) => { envoi = { form: ev.target, t: performance.now() }; }, true);
+  document.addEventListener('click', (ev) => { if (ev.detail >= 2 && envoi.form && performance.now() - envoi.t < 700 && !(envoi.form.isConnected && envoi.form.contains(ev.target))) { ev.preventDefault(); ev.stopPropagation(); } }, true);
   root.addEventListener('submit', (ev) => {
     ev.preventDefault(); const f = ev.target;
     if (vOffres.soumis(f) || vCommerce.soumettre(f)) return;

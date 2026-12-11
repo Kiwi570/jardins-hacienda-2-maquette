@@ -19,6 +19,8 @@ const ICO = {
 const ico = (g) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICO[g] || ICO.question}</svg>`;
 const FILTRES = [['tout', 'Tout'], ['table', 'Tables'], ['reception', 'Réceptions'], ['traiteur', 'Traiteur'], ['cadeau', 'Cartes cadeaux'], ['question', 'Questions']];
 const FINIES = ['signe', 'retiree', 'envoyee', 'repondue', 'emise', 'prete'], PERDUES = ['perdue', 'annulee', 'refusee'];
+/* v7.40.0 : dans une suite « a · b · c », le mot qui précède un point médian et ce point restent ensemble : la ligne ne peut plus commencer par le point. Le texte lu (`textContent`) est inchangé, à l'espace près. */
+const lier = (h) => h.replace(/(\S+) · /g, '<span class="esp-nb">$1 ·</span> ');
 const classePastille = (s) => (s === 'nouvelle' ? 'a-confirmer' : FINIES.includes(s) ? 'confirmee' : PERDUES.includes(s) ? 'refusee' : 'cours');
 
 export function creerDemandes(X) {
@@ -31,7 +33,7 @@ export function creerDemandes(X) {
   function carte(d, { compacte = false } = {}) {
     const g = GENRES[d.genre], com = ['traiteur', 'cadeau'].includes(d.genre), s = com ? null : suite(d.genre, d.statut), ouverte = !compacte && etat.demandeOuverte === d.id, msg = ouverte ? messageDemande(S(), d, D.telephone) : null;
     const src = d.source === 'demo' ? '<span class="esp-source">Exemple</span>' : '<span class="esp-source esp-source--site">Depuis le site</span>';
-    const tete = `<span class="esp-dem__ico">${ico(d.genre)}</span><span class="esp-dem__qui"><span class="esp-dem__nom">${e(d.qui)} ${src}</span><span class="esp-dem__titre">${e(g.nom)} · ${e(d.titre)}</span></span>
+    const tete = `<span class="esp-dem__ico">${ico(d.genre)}</span><span class="esp-dem__qui"><span class="esp-dem__nom">${e(d.qui)} ${src}</span><span class="esp-dem__titre">${lier(`${e(g.nom)} · ${e(d.titre)}`)}</span></span>
       <span class="esp-dem__etat"><span class="esp-pastille esp-pastille--${classePastille(d.statut)}">${e(libelleEtape(d.genre, d.statut))}</span><span class="esp-dem__recue">reçue ${e(recue(d.cree, A.iso))}</span></span>`;
     /* v7.14.0 : une commande à emporter ou une carte cadeau se suit dans son dossier (le bon bouton au bon moment), pas étape par étape ici. */
     const etapes = !ouverte || com ? '' : `<div class="esp-dem__bloc"><p class="esp-champ__titre" id="et-${e(d.id)}">Où elle en est</p>

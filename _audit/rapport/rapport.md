@@ -1,11 +1,11 @@
 # Rapport d’audit
 
-Projet : `jardins-hacienda-2-maquette` · 10/12/2026 23:15:16 · 1 min · 1 page(s) · audit complet ciblé sur /espace (étapes : fichiers, mesures)
+Projet : `jardins-hacienda-2-maquette` · 11/12/2026 14:54:45 · 1 min · 1 page(s) · audit complet ciblé sur /espace (étapes : fichiers, mesures)
 
 ## Résumé
 
 - Statut : **tout a tourné, aucun échec**
-- Passe : `20261210-221424-complet-cible-partiel` · version ?v=7
+- Passe : `20261211-135352-complet-cible-partiel` · version ?v=7
 - Échecs : **0**
 - À regarder : **0**
 - Non lancé : **0**
@@ -301,7 +301,18 @@ Chaque passe garde son rapport dans `_audit/passes/` : une relance ciblée ne fa
 | 20261210-214112-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
 | 20261210-215311-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
 | 20261210-215828-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
-| **20261210-221424-complet-cible-partiel** (celle-ci) | complet | /espace | fichiers, mesures | 0 | 0 | 0 | complet |
+| 20261210-221424-complet-cible-partiel | complet | /espace | fichiers, mesures | 0 | 0 | 0 | complet |
+| 20261211-123340-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261211-124308-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261211-125231-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261211-125600-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261211-130054-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261211-130243-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261211-131435-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261211-131944-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261211-133154-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| 20261211-133715-complet-cible-partiel | complet | /espace | parcours | 0 | 0 | 0 | complet |
+| **20261211-135352-complet-cible-partiel** (celle-ci) | complet | /espace | fichiers, mesures | 0 | 0 | 0 | complet |
 
 ## Échecs
 

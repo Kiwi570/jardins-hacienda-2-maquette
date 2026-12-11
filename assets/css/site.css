@@ -7485,7 +7485,7 @@ html[data-page="espace"]:not(#_):not(#__) .espace .esp-tete { background: rgba(2
 html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-bouton, .bouton), html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-bouton, .bouton):hover { box-shadow: none; }
 
 /* 3. Les têtes d'écran : la couleur de la rubrique, en plein (à l'écran, à partir de 761 px ; à l'impression, le titre resterait blanc sur le papier) */
-@media screen and (min-width: 761px) {
+@media screen {
   html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete) { --t: color-mix(in oklab, var(--r) 72%, #1c1712); --t-s: color-mix(in oklab, var(--r) 62%, #1c1712); --t-e: color-mix(in oklab, var(--r) 80%, #000); background: var(--r) linear-gradient(135deg, var(--r) 0%, color-mix(in oklab, var(--r) 76%, #1c1712) 100%); color: #fff; border: 0; border-radius: var(--e-r-carte); box-shadow: 0 18px 40px -22px color-mix(in oklab, var(--r) 70%, transparent); position: relative; overflow: hidden; isolation: isolate; }
   html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete)::before { content: ""; position: absolute; z-index: -1; inset: auto -90px -210px auto; width: 420px; height: 420px; border-radius: 50%; background: rgba(255, 255, 255, .07); box-shadow: -150px 60px 0 40px rgba(255, 255, 255, .045); pointer-events: none; }
   html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-bande, .esp-service-tete, .esp-semaine--bilan, .esp-rec-tete) :is(h2, h3, h4, p, small, label, b, strong, a, summary, dt, dd, .esp-lien, span):not(:is(.esp-onglets, .esp-pastille, .esp-source, .esp-filtre, .esp-jour, .esp-bouton, .bouton, .esp-rond, .esp-segment, select, [role="tablist"]) *, .esp-pastille, .esp-source) { color: #fff; }
@@ -7661,3 +7661,35 @@ html[data-page="espace"]:not(#_):not(#__) .espace .esp-bilan__tuile:hover .esp-b
 html[data-page="espace"]:not(#_):not(#__) .espace .esp-bilan__periodes { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: var(--e-r-champ); background: var(--e-gris); }
 html[data-page="espace"]:not(#_):not(#__) .espace .esp-bilan__periodes .esp-metier__bouton { border-color: transparent; background: transparent; color: var(--couleur-texte); }
 html[data-page="espace"]:not(#_):not(#__) .espace .esp-bilan__periodes .esp-metier__bouton[aria-pressed="true"] { background: var(--e-surface); color: var(--couleur-texte); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
+
+/* =====================================================================================================================
+   v7.40.0 · Les petits défauts connus (« ok, go pour le point 2 », Paul, 11 décembre 2026).
+   - Au téléphone, la tête de chaque écran prend elle aussi la couleur de sa rubrique : dans le bloc v7.38.0, la règle
+     des têtes vaut maintenant à toutes les largeurs d'écran (elle commençait à 761 px). Ici, les marges qu'il lui
+     faut sous 761 px.
+   - « À faire d'abord » (Aujourd'hui, au téléphone) : carte blanche, bouton à la couleur de la rubrique concernée.
+   - `.esp-nb` : dans une suite « a · b · c », un mot et le point médian qui le suit restent ensemble (code).
+   Même écriture et même préfixe que les blocs v7.38.0 et v7.39.0. Aucune animation nommée nouvelle.
+   ===================================================================================================================== */
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-nb { white-space: nowrap; }
+@media screen and (max-width: 760px) {
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) :is(.esp-service-tete, .esp-semaine--bilan, .esp-rec-tete) { padding: 14px 16px; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) .esp-service-tete { padding-left: 12px; padding-right: 12px; }
+}
+/* « À faire d'abord » */
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-acc__dabord { background: var(--e-surface); border-color: transparent; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-acc__dabord[data-prio-rubrique="resas"] { --pc: var(--e-c-resas); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-acc__dabord[data-prio-rubrique="demandes"] { --pc: var(--e-c-demandes); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-acc__dabord[data-prio-rubrique="carte"] { --pc: var(--e-c-carte); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-acc__dabord[data-prio-rubrique="site"] { --pc: var(--e-c-site); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-acc__dabord .esp-bouton--ok { background: var(--pc, var(--e-bouton)); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-acc__dabord .esp-acc__sur { color: var(--pc, var(--couleur-texte)); }
+@media screen and (max-width: 480px) {
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue:not([data-vue="jour"]) .esp-service-tete .esp-jourtete h3 { font-size: 4.7vw; }
+  /* la demande d'une réservation (« Chaise haute ») prend sa ligne : elle s'écrivait un mot par ligne dans une colonne étroite */
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-resa__detail .esp-resa__demande, html[data-page="espace"]:not(#_):not(#__) .espace .esp-resa__detail .esp-resa__allergie { flex-basis: 100%; }
+}
+/* La barre de consignes des démonstrations : les étapes étaient dessinées pour l'ancienne barre sombre (cercle crème, étape faite en beige clair), illisibles sur la barre blanche */
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-scene__coche { border-color: #8e8e93; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-scene__etapes li.est-faite .esp-scene__coche { background: #1f7a4d; border-color: #1f7a4d; color: #fff; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-scene__etapes li.est-faite > span:last-child { color: var(--couleur-texte-doux); }

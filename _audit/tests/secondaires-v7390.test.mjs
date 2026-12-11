@@ -9,11 +9,12 @@ import { readFileSync } from 'node:fs';
 
 const lire = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const CSS = lire('assets/css/site.css'), PUBLIC = lire('assets/css/site-public.css'), REC = lire('assets/js/espace-vue-receptions.js');
-const d38 = CSS.indexOf('v7.38.0 · L\'espace réorganisé'), debut = CSS.indexOf('v7.39.0 · Les écrans secondaires'); const BLOC = CSS.slice(CSS.indexOf('*/', debut) + 2), B38 = CSS.slice(CSS.indexOf('*/', d38) + 2, debut);
+/* v7.40.0 : le bloc s'arrête où commence celui de la version suivante, contrôlé par `defauts-v7400.test.mjs`. */
+const d38 = CSS.indexOf('v7.38.0 · L\'espace réorganisé'), debut = CSS.indexOf('v7.39.0 · Les écrans secondaires'), suite = CSS.indexOf('/* =====================================================================================================================\n   v7.40.0 · '); const BLOC = CSS.slice(CSS.indexOf('*/', debut) + 2, suite), B38 = CSS.slice(CSS.indexOf('*/', d38) + 2, debut);
 const P = 'html[data-page="espace"]:not(#_):not(#__)';
 
 test('le bloc existe, après celui de la v7.38.0, et il n\'habille que l\'espace', () => {
-  assert.ok(debut > d38 && d38 > 0); assert.equal(CSS.indexOf('v7.40.0 · '), -1, 'ce test borne le bloc à la fin de la feuille : à revoir quand une version suivante écrit des styles');
+  assert.ok(debut > d38 && d38 > 0); assert.ok(suite > debut, 'le bloc v7.40.0 suit celui-ci');
   const sans = BLOC.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media[^{]+\{/g, '');
   const couper = (liste) => { const out = []; let d = 0, c = ''; for (const ch of liste) { if (ch === '(') d += 1; if (ch === ')') d -= 1; if (ch === ',' && d === 0) { out.push(c); c = ''; } else c += ch; } out.push(c); return out.map((x) => x.trim()).filter(Boolean); };
   const selecteurs = [...sans.matchAll(/([^{}]+)\{[^{}]*\}/g)].flatMap((m) => couper(m[1]));
