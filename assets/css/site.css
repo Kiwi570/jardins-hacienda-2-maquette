@@ -7693,3 +7693,96 @@ html[data-page="espace"]:not(#_):not(#__) .espace .esp-acc__dabord .esp-acc__sur
 html[data-page="espace"]:not(#_):not(#__) .espace .esp-scene__coche { border-color: #8e8e93; }
 html[data-page="espace"]:not(#_):not(#__) .espace .esp-scene__etapes li.est-faite .esp-scene__coche { background: #1f7a4d; border-color: #1f7a4d; color: #fff; }
 html[data-page="espace"]:not(#_):not(#__) .espace .esp-scene__etapes li.est-faite > span:last-child { color: var(--couleur-texte-doux); }
+
+/* =====================================================================================================================
+   v7.41.0 · Les derniers écrans (« ok go », Paul, 11 décembre 2026).
+   Les écrans qui n'avaient pas encore été repris un par un : la fiche d'une commande, celle d'une demande de carte
+   cadeau, celle d'une carte émise, la préparation des retraits, la mise en main, les fenêtres de modification.
+   - La tête colorée des trois fiches reçoit ses marges intérieures : depuis la v7.38.0 elle était colorée sans marge,
+     le titre touchait le bord (défaut trouvé par le crible, règle « collé au bord » ajoutée ce jour).
+   - Dans une carte blanche, les lignes (commandes, cartes, productions, utilisations) deviennent une liste à filets,
+     sans boîte grise ; les encadrés (motif, effets, capacités) deviennent des plages grises à plat, champs blancs.
+   - À partir de 1200 px, les deux dernières sections d'une fiche (le client ou la demande, l'historique) vont côte à côte.
+   - La mise en main : tête à la couleur d'Aujourd'hui, sommaire en pastilles, tableaux en listes groupées.
+   Même écriture et même préfixe que les blocs v7.38.0 à v7.40.0. Aucune animation nommée nouvelle.
+   ===================================================================================================================== */
+@media screen and (min-width: 761px) {
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue[data-vue="demandes"] .esp-com:not([data-com-preparation], [data-com-cartes]) > .esp-rec-tete { padding: 18px clamp(18px, 2.6vw, 36px) 20px; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue[data-vue="demandes"] .esp-com:not([data-com-preparation], [data-com-cartes]) > .esp-rec-tete .esp-rec-tete__titre { font-size: clamp(26px, 2.2vw, 32px); line-height: 1.12; }
+  html[data-page="espace"]:not(#_):not(#__) .esp-vue[data-vue="demandes"] .esp-com:not([data-com-preparation], [data-com-cartes]) > .esp-rec-tete .esp-rec-tete__sous { margin-top: 6px; }
+}
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-etats li { border-color: transparent; background: var(--e-surface); box-shadow: var(--e-ombre-carte); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-cartes, html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-usages { gap: 0; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-ligne, html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-usage { padding: 12px 0; border: 0; border-radius: 0; background: transparent; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-ligne + .esp-com-ligne, html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-usage + .esp-com-usage { box-shadow: inset 0 1px 0 var(--e-filet-fin); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-cartes > .esp-com-ligne:first-child, html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-usages > .esp-com-usage:first-child { padding-top: 4px; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-cartes > .esp-com-ligne:last-child, html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-usages > .esp-com-usage:last-child { padding-bottom: 4px; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-usage.est-annulee { background: transparent; }
+html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-com-motif, .esp-com-effets, .esp-com-cap-produits, .esp-com-fiche) { border-color: transparent; background: var(--couleur-fond); }
+html[data-page="espace"]:not(#_):not(#__) .espace :is(.esp-com-motif, .esp-com-cap-produits) :is(textarea, input:not([type="checkbox"]), select) { background-color: var(--e-surface); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-lignes :is(th, td) { border-bottom-color: var(--e-filet-fin); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-lignes tfoot :is(th, td) { padding-top: 12px; font-size: var(--e-t-h4); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-dispo ul { margin: 6px 0; padding-left: 18px; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-dispo li + li { margin-top: 4px; }
+@media screen and (min-width: 1200px) {
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-com:not([data-com-preparation], [data-com-cartes]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-com:not([data-com-preparation], [data-com-cartes]) > * { grid-column: 1 / -1; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-com > section:is([aria-labelledby="cmd-client-titre"], [aria-labelledby="cad-detail-titre"], [aria-labelledby="carte-liens-titre"]) { grid-column: 1; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-com > section:is([aria-labelledby="cmd-histo-titre"], [aria-labelledby="cad-histo-titre"], [aria-labelledby="carte-histo-titre"]) { grid-column: 2; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-com > section:is([aria-labelledby="cad-detail-titre"], [aria-labelledby="carte-liens-titre"]) .esp-dem__details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-cap-produits { padding-top: 16px; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-mise { display: grid; gap: 14px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-mise > :is(p, nav, section, div, header) { margin: 0; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-mise__tete h3 { margin: 0 0 8px; font-size: clamp(26px, 2.2vw, 32px); line-height: 1.12; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-mise__tete .esp-mise__intro { margin: 0; }
+@media screen {
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-mise__tete { padding: 22px clamp(18px, 2.6vw, 36px) 24px; border-radius: var(--e-r-carte); background: #ffd155 linear-gradient(135deg, #ffe28f 0%, #ffc02e 100%); color: #1c1712; box-shadow: 0 18px 40px -24px rgba(214, 140, 0, .7); }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-mise__tete :is(h3, p) { color: #1c1712; }
+}
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-mise__repere { padding: 12px 16px; border: 0; border-radius: var(--e-r-champ); background: var(--e-surface); box-shadow: var(--e-ombre-carte); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-mise__sommaire ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-mise__sommaire li { padding: 4px 16px 12px; border: 0; border-radius: var(--e-r-champ); background: var(--e-surface); box-shadow: var(--e-ombre-carte); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-mise__rubrique, html[data-page="espace"]:not(#_):not(#__) .espace .esp-mise__legende { padding: 20px 22px 22px; border: 0; border-radius: var(--e-r-carte); background: var(--e-surface); box-shadow: var(--e-ombre-carte); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-mise__num { background: #1c1712; color: #fff; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-mise__lignes { border: 0; border-radius: var(--e-r-champ); background: var(--couleur-fond); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-mise__ligne { padding: 12px 16px; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-mise__ligne + .esp-mise__ligne { border-top-color: var(--e-filet-fin); }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-mise__manques { border: 0; border-radius: var(--e-r-champ); background: var(--esp-attente-clair); }
+@media (max-width: 760px) {
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-mise__tete { padding: 16px 16px 18px; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-mise__rubrique, html[data-page="espace"]:not(#_):not(#__) .espace .esp-mise__legende { padding: 16px; }
+}
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-rec-tete__titre :is([data-cmd-ref], [data-cad-ref]) { white-space: nowrap; }
+html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-cap-produits legend { float: left; grid-column: 1 / -1; width: 100%; margin: 0; padding: 0; }
+@media (max-width: 480px) {
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-feuille__papier { padding: 12px 10px; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-feuille__papier :is(th, td) { padding: 6px 3px; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-com-feuille__papier :is(th, td):first-child { width: 58%; }
+}
+@media (max-width: 380px) {
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-acc__chiffres { grid-template-columns: minmax(0, 1fr); }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-acc__chiffres > li:not(.est-second) { grid-template-columns: 48px minmax(0, 1fr); column-gap: 10px; align-items: center; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-acc__chiffres > li:not(.est-second) > b { grid-row: 1 / span 3; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-acc__chiffres > li:not(.est-second) > :not(b) { grid-column: 2; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-resas > .esp-resa { grid-template-columns: minmax(0, 1fr) auto; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-resas > .esp-resa > .esp-resa__heure { grid-column: 1; grid-row: 1; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-resas > .esp-resa > .esp-resa__statut { grid-column: 2; grid-row: 1; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-resas > .esp-resa > .esp-resa__qui { grid-column: 1 / -1; grid-row: 2; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-resas > .esp-resa > .esp-resa__actions { grid-column: 1 / -1; grid-row: 3; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-plats > .esp-plat { grid-template-columns: minmax(0, 1fr); }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-plats > .esp-plat > .esp-plat__prix { grid-column: 1; justify-self: start; }
+}
+@media (max-width: 380px) { html[data-page="espace"]:not(#_):not(#__) .espace .esp-acc__raccourcis > * { flex-basis: 100%; } }
+@media (min-width: 701px) and (max-width: 1239px) {
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-horaires { display: block; min-width: 0; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-horaires thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-horaires tbody { display: block; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-horaires tbody tr { display: grid; grid-template-columns: 130px minmax(0, 1fr); align-items: center; gap: 0 12px; padding: 8px 0; box-shadow: inset 0 1px 0 var(--e-filet-fin); }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-horaires tbody tr:first-child { box-shadow: none; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-horaires :is(td, tbody th) { display: block; padding: 2px 0; border: 0; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-horaires tbody th { grid-row: 1 / span 2; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-horaires td { grid-column: 2; }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-form-fermeture { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  html[data-page="espace"]:not(#_):not(#__) .espace .esp-form-fermeture input[type="date"] { width: 100%; min-width: 0; }
+}

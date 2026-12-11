@@ -115,7 +115,7 @@ export function creerOffres(X) {
     const actions = x.ou === 'offre' ? `${x.archive ? `<button type="button" class="esp-bouton" data-offre-remettre="${e(x.id)}">Remettre au catalogue</button>` : `<button type="button" class="esp-bouton" data-offre-editer="${e(x.id)}" aria-expanded="${ouvert}">Modifier</button><button type="button" class="esp-bouton esp-bouton--discret" data-offre-archiver="${e(x.id)}" aria-expanded="${arch}">Archiver</button>`}`
       : x.ou === 'carte' ? `<button type="button" class="esp-bouton" data-offre-aller="carte" data-offre-cle="${e(x.id)}">Ouvrir dans La carte</button>` : x.ou === 'soirees' ? `<button type="button" class="esp-bouton" data-offre-aller="soirees" data-offre-cle="${e(x.id)}">Ouvrir dans Les soirées</button>` : '';
     return `<li class="esp-offre${x.archive ? ' est-archive' : ''}${ouvert ? ' est-ouvert' : ''}" data-offre="${e(x.id)}" data-offre-type="${e(x.type)}">
-      <div class="esp-offre__texte"><p class="esp-offre__nom"><b>${e(x.nom)}</b></p><p class="esp-offre__etats" data-offre-etats>${pastilles}</p><p class="esp-offre__detail">${e(TYPES[x.type])} · ${e(x.categorie)} · sert pour : ${e(ou)}</p></div>
+      <div class="esp-offre__texte"><p class="esp-offre__nom"><b>${e(x.nom)}</b></p><p class="esp-offre__etats" data-offre-etats>${pastilles}</p><p class="esp-offre__detail">${e(TYPES[x.type])}&nbsp;· ${e(x.categorie)}&nbsp;· sert pour : ${e(ou)}</p></div>
       <p class="esp-offre__prix" data-offre-prix>${e(x.prix)}</p>
       <p class="esp-offre__actions">${actions}</p>
       ${x.ou === 'offre' && !x.archive ? barre('offre', x.id, { discret: true }) : ''}

@@ -84,8 +84,10 @@ Transition entre les pages (v7.5) : un papier crème qui monte en cloche depuis 
 
 > **Site public, v7.21.0.** À l'ordinateur, les deux scènes de l'accueil qui restent à l'écran (« La carte de la semaine », « Le Restaurant ») demandent moins de défilement : l'accueil passe de 16 à 14,6 écrans. Réceptions : un rappel « Demander une réception » sous les espaces. Détail : `_exploitation/livraison-v7.21.0.md`.
 
-## L'espace restaurateur (démonstration, allure v7.40.0)
+## L'espace restaurateur (démonstration, allure v7.41.0)
 
+> **v7.41.0 — Les derniers écrans.** Les fiches d'une commande, d'une carte cadeau et d'une carte émise, puis la mise en main, reçoivent le style de la v7.38.0 ; la tête rouge des fiches a enfin ses marges (défaut venu de la v7.38.0). À la tablette, le tableau des horaires ne sort plus de sa carte. Sur un très petit téléphone (380 px et moins), les réservations, les plats et les chiffres d'Aujourd'hui ne s'écrivent plus dans des colonnes étroites. Le site public ne change pas. Détail : `_exploitation/livraison-v7.41.0.md`.
+>
 > **v7.40.0 — Les petits défauts connus.** Au téléphone, les têtes d'écran prennent la couleur de leur rubrique, comme sur ordinateur. Un double clic sur « Enregistrer » ne peut plus atteindre le bouton qui se trouve dessous. Les points médians ne commencent plus une ligne dans le titre d'une demande ni dans la liste d'attente. Les étapes de la barre de consignes des démonstrations redeviennent lisibles. Le site public ne change pas. Détail : `_exploitation/livraison-v7.40.0.md`.
 >
 > **v7.39.0 — Les écrans secondaires.** Le style de la v7.38.0 gagne les écrans mis de côté : le dossier de réception (tête en couleur, fiche du jour J sur deux colonnes larges, liste des espaces groupée), le plan de salle (liste groupée), la fiche client (chiffres à plat) et les bilans (tuiles sans bord, période en contrôle segmenté). Le site public ne change pas. Détail : `_exploitation/livraison-v7.39.0.md`.

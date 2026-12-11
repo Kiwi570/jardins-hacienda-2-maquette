@@ -113,7 +113,7 @@ export function creerAccueil(X) {
     return `<section class="esp-carte esp-acc__fil" aria-labelledby="t-fil"><h3 id="t-fil">Le fil de la journée</h3>
       ${l.length ? `<ol class="esp-fil">${l.map((x) => `<li class="esp-fil__item est-${x.type}${x.ferme ? '' : ' est-demande'}">
           <span class="esp-fil__heure">${x.heureConnue ? heure(x.heure) : (x.detail && /midi|soir/i.test(x.detail) ? e(x.detail.replace(/^(À|Le) /, '')) : 'Dans la journée')}</span>
-          <span class="esp-fil__quoi"><span class="esp-fil__type">${e(x.libelleType)}</span><b>${e(x.titre)}</b>${x.detail && x.heureConnue ? `<small>${e(typo(x.detail))}</small>` : x.detail && !/^(À midi|Le soir)$/.test(x.detail) ? `<small>${e(typo(x.detail))}</small>` : ''}
+          <span class="esp-fil__quoi"><span class="esp-fil__type">${e(x.libelleType)}</span><b>${e(x.titre)}</b>${x.detail && x.heureConnue ? `<small>${e(typo(x.detail)).replaceAll(' · ', '&nbsp;· ')}</small>` : x.detail && !/^(À midi|Le soir)$/.test(x.detail) ? `<small>${e(typo(x.detail)).replaceAll(' · ', '&nbsp;· ')}</small>` : ''}
             ${x.engagement && x.type !== 'service' ? `<small class="esp-fil__engagement" data-fil-engagement>${e(typo(x.engagement))}</small>` : ''}</span>
           ${x.statut ? `<span class="esp-pastille${x.ferme ? '' : ' esp-pastille--a-confirmer'}">${e(x.statut)}</span>` : ''}
           <button type="button" class="esp-lien" data-fil="${e(x.cle)}" aria-label="Ouvrir : ${e(x.titre)}">Ouvrir</button></li>`).join('')}</ol>`
